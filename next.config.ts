@@ -21,6 +21,20 @@ const nextConfig: NextConfig = {
     the more expensive of the two.
   */
   productionBrowserSourceMaps: true,
+  /*
+    THE LEGAL PAGES LIVE ON THE WEBSITE (2026-11-28). The launch review found
+    app.thisisdub.club/privacy answering "This page does not exist" while the app collects
+    email, push and learning data. The policy is real and current at www (dub-site, written
+    from its data inventory), so this host forwards rather than keeping a second copy that
+    would drift. Temporary (307), so the day the app grows its own page nothing is cached.
+  */
+  async redirects() {
+    return ['privacy', 'terms', 'support'].map((page) => ({
+      source: '/' + page,
+      destination: 'https://www.thisisdub.club/' + page,
+      permanent: false,
+    }))
+  },
 }
 
 export default nextConfig

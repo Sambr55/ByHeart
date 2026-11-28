@@ -724,6 +724,18 @@ export function SetUp({ onDone }: { onDone?: () => void } = {}) {
                     <p className="text-xs leading-relaxed text-muted">{d.a}</p>
                   </div>
                 ))}
+                <p className="text-xs leading-relaxed text-muted" data-testid="consent-policy">
+                  {CONSENT.policy.lead}{' '}
+                  {CONSENT.policy.links.map((l, i) => (
+                    <span key={l.href}>
+                      {i > 0 ? ' and ' : null}
+                      <a href={l.href} target="_blank" rel="noopener" className="text-accent underline underline-offset-2">
+                        {l.label}
+                      </a>
+                    </span>
+                  ))}
+                  .
+                </p>
               </div>
             ) : null}
             {/*

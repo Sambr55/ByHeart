@@ -99,9 +99,17 @@ export function Pro() {
                 THE FIRST WEEK FREE (Sam, 2026-11-05). Said once and plainly, with the way out in
                 the same breath: a trial nobody can see the end of is the thing that loses trust.
               */}
-              <p className="mt-3 text-sm leading-relaxed text-muted" data-testid="pro-trial">
-                Your first week is free. Cancel any time in that week, from Account, and you pay nothing.
-              </p>            </div>
+              {/*
+                SAID ONLY WHEN IT IS TRUE (2026-11-28). The website says "free while we're in early
+                access, no card"; this said "your first week is free" on a page with nothing to buy.
+                Two offers for one product. The trial line now shows only once billing is open.
+              */}
+              {access.billingReady ? (
+                <p className="mt-3 text-sm leading-relaxed text-muted" data-testid="pro-trial">
+                  Your first week is free. Cancel any time in that week, from Account, and you pay nothing.
+                </p>
+              ) : null}
+            </div>
 
             <section className="rounded border border-line bg-bg-elev p-5">
               <p className="eyebrow text-accent">{PLANS.pro.name ?? 'DUB'}</p>
@@ -115,6 +123,15 @@ export function Pro() {
                 ))}
               </ul>
 
+              {/*
+                THE PRICE IS ALWAYS ON THE PAGE (2026-11-28). The launch review found /pro, logged
+                out, with no price and no button: the whole box waited on access.known, so a
+                stranger deciding whether DUB is worth it saw a list of benefits and no number.
+                The number does not depend on who is looking.
+              */}
+              <p className="mt-4 text-sm font-semibold" data-testid="pro-price">
+                £{PRICING.annual.gbp} a year, or £{PRICING.monthly.gbp} a month.
+              </p>
               {!access.known ? null : access.billingReady ? (
                 <div className="mt-6 flex flex-wrap gap-3">
                   <button
@@ -138,8 +155,9 @@ export function Pro() {
                 </div>
               ) : (
                 <p className="mt-6 text-xs leading-relaxed text-muted">
-                  Memberships are not open yet. Nothing here is for sale today — this page
-                  exists so you know what is coming and what it pays for.
+                  Memberships are not open yet, and everything is free while DUB is in early
+                  access. Nothing here is for sale today — this page exists so you know what is
+                  coming and what it pays for.
                 </p>
               )}
               {error ? <p className="mt-3 text-xs text-accent">{error}</p> : null}

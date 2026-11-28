@@ -113,6 +113,23 @@ export const CONSENT = {
   /** Both missing, so the screen asks for both rather than one at a time. */
   bothNudge: 'Add your name and tick the box, and your Legend starts.',
   more: 'What exactly?',
+  /**
+   * THE WHOLE POLICY, ONE TAP FURTHER — inside the fold, never instead of it (2026-11-28).
+   *
+   * The fold stays the answer: a policy behind a link is a page nobody opens. But a consent
+   * screen that cannot reach the policy it consents under is the gap the launch review found,
+   * so the full text is linked at the bottom of the longer answer, in a new tab so set-up is
+   * still here when they come back. The pages live on the website (dub-site), which keeps the
+   * data inventory they are written from; /privacy, /terms and /support here forward there
+   * (next.config.ts).
+   */
+  policy: {
+    lead: 'The full version:',
+    links: [
+      { label: 'privacy policy', href: 'https://www.thisisdub.club/privacy' },
+      { label: 'terms', href: 'https://www.thisisdub.club/terms' },
+    ],
+  },
   /** The longer answer, for anybody who taps. Still not a wall. */
   detail: [
     {
