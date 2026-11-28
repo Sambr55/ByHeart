@@ -86,6 +86,31 @@ export async function GET(req: Request) {
      limit 100
   `
 
+  /*
+    THE LAUNCH FUNNEL (2026-11-28). The launch review set five numbers to judge DUB by on
+    28 December, written down before any data came in. Every phone that first opened DUB in
+    the last thirty days, followed down the steps it can take. Paid counts real Stripe
+    memberships only: comps and device grants are gifts, not demand.
+  */
+  const [funnel] = await sql<Row[]>`
+    with c as (
+      select l.device_id, l.user_id, l.created_at, l.state from learners l
+       where l.created_at > now() - interval '30 days'
+    )
+    select
+      (select count(*) from c)::int as started,
+      (select count(*) from c where c.state->>'deal_accepted_at' is not null)::int as consented,
+      (select count(*) from c where jsonb_array_length(coalesce(c.state->'finished_cards', '[]'::jsonb)) > 0)::int as first_room,
+      (select count(*) from c where exists (
+        select 1 from events e where e.device_id = c.device_id and e.at >= c.created_at::date + 1))::int as came_back,
+      (select count(*) from c where c.created_at < now() - interval '7 days' and exists (
+        select 1 from events e where e.device_id = c.device_id and e.at >= c.created_at + interval '7 days'))::int as day7,
+      (select count(*) from c where c.created_at < now() - interval '7 days')::int as day7_eligible,
+      (select count(*) from c where c.user_id is not null)::int as signed_in,
+      (select count(*) from c join subscriptions s on s.user_id = c.user_id
+        where s.source = 'stripe' and s.plan = 'pro' and s.status in ('active', 'trialing'))::int as paid
+  `
+
   type State = { finished_cards?: string[]; purpose?: Purpose | null; chapter?: string; display_name?: string }
   const shape = (st: unknown) => {
     const s = (st ?? null) as State | null
@@ -96,6 +121,7 @@ export async function GET(req: Request) {
   return NextResponse.json({
     now,
     totals,
+    funnel,
     days,
     people: people.map(({ state, ...p }) => ({ ...p, ...shape(state) })),
     devices: devices.map(({ state, device_id, ...d }) => ({
