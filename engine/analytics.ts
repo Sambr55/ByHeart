@@ -10,6 +10,8 @@
 
 export type EventName =
   | 'session_start'
+  /* The quiet membership line under the path (2026-11-29): who goes to Pro unprompted. */
+  | 'member_link'
   /* Notifications (2026-11-04): opened from the lock screen, the ask after a room, and the settings. */
   | 'push_opened'
   | 'gem_directions'

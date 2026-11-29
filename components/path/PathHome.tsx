@@ -366,6 +366,23 @@ export function PathHome() {
             dealt onto each level's board as surprises (content/surprises.ts), the same in all
             three views, and everything opened lands in Yours.
           */}
+          {/*
+            ONE QUIET WAY TO PAY (Sam, 2026-11-29: "I don't know where payment is naturally
+            dropping in"). Membership surfaced only at the cap — a level-3 room, a sixth
+            vibe — days in, and in Settings. Somebody arriving ready to pay had no door. One
+            line under the path, not a row: free learners only, and only once billing is
+            open (hasFullAccess is true until it is, so this stays hidden till then).
+          */}
+          {access.known && !member ? (
+            <Link
+              href="/pro"
+              data-testid="path-member-link"
+              onClick={() => track('member_link')}
+              className="tap-target eyebrow block text-center text-xs text-muted underline-offset-4 hover:underline"
+            >
+              Become a member · first week free
+            </Link>
+          ) : null}
         </div>
         <BottomNavSpace />
       </main>
