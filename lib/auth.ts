@@ -92,7 +92,7 @@ const codeHash = (email: string, code: string) => sha('code:' + email + ':' + co
  * start with a slash, and a rule clever enough to allow /vibes?open=top_gun is a rule
  * somebody has to keep being right about.
  */
-const CAN_RETURN_TO = new Set(['/vibes', '/club', '/profile', '/legend', '/line', '/proof', '/vocab', '/drops'])
+const CAN_RETURN_TO = new Set(['/vibes', '/club', '/profile', '/legend', '/line', '/proof', '/vocab', '/drops', '/pro'])
 
 export function returnTo(path: string | null | undefined): string {
   const want = (path ?? '').trim()

@@ -26,6 +26,9 @@ import { useEntitlements } from '@/engine/useEntitlements'
  * not produce speakers, and a paywall that contradicts the deal screen is the product
  * arguing with itself at the till.
  */
+/** Where a price sends someone without an account: sign in, then back to this page. */
+const SIGN_IN_FOR_PRO = '/signin?next=%2Fpro'
+
 export function Pro() {
   const access = useEntitlements()
   const [busy, setBusy] = useState<string | null>(null)
@@ -41,6 +44,15 @@ export function Pro() {
    * buttons are gated behind billing being configured, which it is not yet.
    */
   async function go(path: string, body?: Record<string, string>) {
+    /*
+     * SIGN-IN COMES FIRST, AND IT IS A STEP, NOT AN ERROR (2026-11-29). Checkout needs an
+     * account, and a learner without one tapped a price and got the route's 401 printed in
+     * link colour — "sign in first" — that went nowhere. Send them to sign in, and back here.
+     */
+    if (!access.signedIn) {
+      window.location.assign(SIGN_IN_FOR_PRO)
+      return
+    }
     setBusy(path)
     setError(null)
     try {
@@ -49,6 +61,10 @@ export function Pro() {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify(body ?? {}),
       })
+      if (res.status === 401) {
+        window.location.assign(SIGN_IN_FOR_PRO)
+        return
+      }
       const reply = (await res.json()) as { url?: string; error?: string }
       if (reply.url) window.location.href = reply.url
       else setError(reply.error ?? 'That did not work.')
@@ -151,7 +167,10 @@ export function Pro() {
                   >
                     MONTHLY · £{PRICING.monthly.gbp} A MONTH
                   </button>
-                  <p className="w-full text-xs text-muted">First week free on either. No charge until day 8.</p>
+                  <p className="w-full text-xs text-muted">
+                    First week free on either. No charge until day 8.
+                    {access.signedIn ? null : ' You sign in with your email first, then come straight back here.'}
+                  </p>
                 </div>
               ) : (
                 <p className="mt-6 text-xs leading-relaxed text-muted">
