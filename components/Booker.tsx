@@ -87,9 +87,21 @@ type ToCode = (typeof TO)[number]['code']
 /* The arc the plane flies, in the 320×90 box of the route strip. */
 const ARC = 'M 34 70 Q 160 -18 286 70'
 
+/*
+  MOVERS FIRST, BEHIND A FLAG (2026-11-28). The launch review argued the paying customer is
+  somebody who has moved to Lisbon, not a four-day visitor, and suggested the pass start on
+  "Moving there". That reverses the 1 Nov visitor-first decision, so it is Sam's call: with
+  NEXT_PUBLIC_DUB_LEAD=movers the pass pre-selects Moving there and lists it first; unset,
+  nothing changes. Purpose routing is untouched either way — only the default and the order.
+*/
+const MOVERS_FIRST = process.env.NEXT_PUBLIC_DUB_LEAD === 'movers'
+const REASONS = MOVERS_FIRST
+  ? [...GOAL_QUESTION.options.filter((o) => o.id === 'moving'), ...GOAL_QUESTION.options.filter((o) => o.id !== 'moving')]
+  : GOAL_QUESTION.options
+
 export function Booker({ onDone }: { onDone: () => void }) {
   const learner = useLearner()
-  const [reason, setReason] = useState<string>(learner.profile?.goal ?? 'trip')
+  const [reason, setReason] = useState<string>(learner.profile?.goal ?? (MOVERS_FIRST ? 'moving' : 'trip'))
   const [from, setFrom] = useState(learner.profile?.here_from ?? '')
   const [to, setTo] = useState(learner.profile?.here_to ?? '')
   const [company, pick] = useState<Company | null>((learner.profile?.company as Company | undefined) ?? null)
@@ -196,7 +208,7 @@ export function Booker({ onDone }: { onDone: () => void }) {
           <fieldset>
             <legend className="eyebrow mb-2 text-[0.6rem] text-[#14243a]/50">Reason for travel</legend>
             <div className="grid grid-cols-3 gap-2">
-              {GOAL_QUESTION.options.map((o) => {
+              {REASONS.map((o) => {
                 const r = REASON_LABEL[o.id] ?? { label: o.label, icon: '' }
                 const on = reason === o.id
                 return (

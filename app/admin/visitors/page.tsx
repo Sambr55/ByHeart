@@ -6,6 +6,16 @@ import { PageShell } from '@/components/PageShell'
 interface Data {
   now: { devices: number; signed_in: number }
   totals: { devices: number; consented: number; accounts: number; push_live: number; visitors_week: number }
+  funnel: {
+    started: number
+    consented: number
+    first_room: number
+    came_back: number
+    day7: number
+    day7_eligible: number
+    signed_in: number
+    paid: number
+  }
   days: { day: string; visitors: number; new_devices: number; sign_ins: number; new_accounts: number }[]
   people: {
     email: string
@@ -103,6 +113,8 @@ export default function PeoplePage() {
             <Stat n={data.totals.accounts} label="Accounts" note={sum('sign_ins') + ' sign-ins this week'} />
             <Stat n={data.totals.push_live} label="Notifications on" note={data.totals.consented + ' of ' + data.totals.devices + ' devices agreed'} />
           </section>
+
+          <Funnel f={data.funnel} />
 
           <section className="rounded-2xl border border-line bg-bg-elev p-4">
             <p className="eyebrow text-accent">Visitors a day · last 30</p>
@@ -231,4 +243,47 @@ function ago(iso: string): string {
   if (h < 24) return h + ' h ago'
   const d = Math.round(h / 24)
   return d === 1 ? 'yesterday' : d + ' days ago'
+}
+
+/*
+  THE LAUNCH FUNNEL (2026-11-28). The numbers the launch review set for 28 December, so they
+  are read on the page that already gets opened rather than in a dashboard nobody visits. Each
+  step shows its count and its share of the step above it; the target and the rethink line
+  are the ones written down before any data came in. Day 7 is out of the phones old enough
+  to have had a day 7.
+*/
+function Funnel({ f }: { f: Data['funnel'] }) {
+  const pct = (n: number, of: number) => (of > 0 ? Math.round((n / of) * 100) + '%' : '—')
+  const rows: { label: string; n: number; of: number; ofLabel: string; target?: string }[] = [
+    { label: 'Started', n: f.started, of: f.started, ofLabel: '', target: '300 by 28 Dec (rethink under 100)' },
+    { label: 'Agreed to the terms', n: f.consented, of: f.started, ofLabel: 'of started' },
+    { label: 'Finished a first room', n: f.first_room, of: f.consented, ofLabel: 'of agreed', target: '60% (rethink under 35%)' },
+    { label: 'Came back another day', n: f.came_back, of: f.first_room, ofLabel: 'of first room' },
+    { label: 'Back on day 7+', n: f.day7, of: f.day7_eligible, ofLabel: 'of phones 7+ days old', target: '15% (rethink under 7%)' },
+    { label: 'Signed in', n: f.signed_in, of: f.started, ofLabel: 'of started' },
+    { label: 'Paying (Stripe)', n: f.paid, of: f.signed_in, ofLabel: 'of signed in', target: '50 founding members (rethink under 10)' },
+  ]
+  const max = Math.max(1, f.started)
+  return (
+    <section className="rounded-2xl border border-line bg-bg-elev p-4" data-testid="admin-funnel">
+      <p className="eyebrow text-accent">Launch funnel · phones first seen in the last 30 days</p>
+      <div className="mt-3 flex flex-col gap-2">
+        {rows.map((r) => (
+          <div key={r.label}>
+            <div className="flex items-baseline justify-between gap-3 text-sm">
+              <span>{r.label}</span>
+              <span className="tabular-nums">
+                <span className="font-semibold">{r.n}</span>
+                {r.ofLabel ? <span className="text-muted"> · {pct(r.n, r.of)} {r.ofLabel}</span> : null}
+              </span>
+            </div>
+            <div className="mt-1 h-2 rounded bg-surface">
+              <div className="h-2 rounded bg-accent/80" style={{ width: Math.max(1, (r.n / max) * 100) + '%' }} />
+            </div>
+            {r.target ? <p className="mt-1 text-xs text-muted">Target: {r.target}</p> : null}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 }

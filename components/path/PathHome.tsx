@@ -308,7 +308,7 @@ export function PathHome() {
       */}
       <main className="mx-auto w-full max-w-md px-5 py-6 md:max-w-xl">
         <div className="needs-learner flex flex-col gap-6">
-          <LevelBar level={shown} left={leftToOpen} toggle={<ViewToggle mode={mode} onChange={chooseMode} />} />
+          <LevelBar level={shown} left={leftToOpen} toggle={ONE_VIEW ? null : <ViewToggle mode={mode} onChange={chooseMode} />} />
 
           {/* The gold "Your first board" note went (review, 2026-11-10): the key above Board 1 says the same, and the first lesson has to be on the first screen. */}
           {mode === 'board' ? (
@@ -406,7 +406,16 @@ function UnderstoodChip({ count }: { count: number }) {
 export type PathMode = 'panel' | 'road' | 'board'
 export const PATH_MODE_KEY = 'dub.path.view'
 
+/*
+  ONE VIEW, BEHIND A FLAG (2026-11-28). The launch review counted fifteen-odd ideas on the
+  first board and suggested one view instead of three. With NEXT_PUBLIC_DUB_ONE_VIEW=on the
+  Board/Panel/Road toggle is hidden and the path is always the Board; unset, nothing changes
+  and a saved Panel or Road preference still wins.
+*/
+const ONE_VIEW = process.env.NEXT_PUBLIC_DUB_ONE_VIEW === 'on'
+
 function readPathMode(): PathMode {
+  if (ONE_VIEW) return 'board'
   try {
     const m = window.localStorage.getItem(PATH_MODE_KEY)
     return m === 'road' || m === 'panel' ? m : 'board'
