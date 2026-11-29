@@ -315,11 +315,17 @@ export const PLANS = {
     id: 'pro' as const,
     name: 'DUB Pro',
     price: null, // filled from Stripe at render time
-    line: 'Every room in the city, every vibe, and the voices to go with them.',
+    /*
+      NOTHING SOLD THAT IS NOT BUILT (2026-11-28). This sold "the voices to go with them" and
+      "Real Lisbon voices, recorded properly" while public/audio/pt-PT held only a manifest.
+      The recordings are what the membership pays for (see PRICING.founding.line), so that
+      is what it says until they exist.
+    */
+    line: 'Every room in the city and every vibe — and it pays for the Lisbon voices.',
     includes: [
       'Every room in Lisbon — the market, the fado house, the train to Sintra and the rest',
       'Every vibe, no limit — and every vibe DUB writes from now on',
-      'Real Lisbon voices, recorded properly — including your own Legend, read back',
+      'The Lisbon voice recordings as they are made: your membership is what pays for them',
       'The morning line and every live drop, same as free',
       'Share anything you can say',
     ],

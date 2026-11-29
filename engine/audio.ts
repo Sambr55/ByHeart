@@ -71,12 +71,19 @@ if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
   window.speechSynthesis.addEventListener?.('voiceschanged', warmVoices)
 }
 
+/*
+  LISBON'S VOICE OR NONE (2026-11-28). This used to fall back to any `pt*` voice on the
+  argument that a Brazilian voice is audible and honest about being a fallback. The launch
+  review disagreed: DUB's whole pitch is "every big app teaches Brazilian; this is Lisbon's",
+  and most desktop browsers and many Androids ship only pt-BR — so the first sound a new
+  member heard was the thing DUB exists to correct, with nothing saying so. Same rule as an
+  English voice (below): when the device has voices and none is pt-PT, stay quiet and the
+  button says how to add one.
+*/
 function pickVoice(): SpeechSynthesisVoice | undefined {
   if (!voices.length) warmVoices()
   const norm = (l: string) => l.toLowerCase().replace('_', '-')
-  return (
-    voices.find((v) => norm(v.lang) === 'pt-pt') ?? voices.find((v) => norm(v.lang).startsWith('pt'))
-  )
+  return voices.find((v) => norm(v.lang) === 'pt-pt')
 }
 
 /*

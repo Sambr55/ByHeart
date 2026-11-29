@@ -151,9 +151,9 @@ function NoVoice({ onClose }: { onClose: () => void }) {
       className="fixed inset-x-3 z-[70] mx-auto max-w-md rounded-2xl border border-line bg-bg-elev p-4 text-left text-fg shadow-xl"
       style={{ bottom: 'calc(var(--bar-h, 64px) + 12px)' }}
     >
-      <p className="eyebrow text-[0.65rem] text-accent">No Portuguese voice on this device</p>
+      <p className="eyebrow text-[0.65rem] text-accent">No Lisbon voice on this device</p>
       <p className="mt-1 text-sm leading-relaxed">
-        This line hasn&apos;t been recorded yet, and your device would read it in an English accent — so it stays quiet. To hear it now: {steps}
+        This line hasn&apos;t been recorded yet, and your device would read it in an English or Brazilian accent — so it stays quiet. To hear it now: {steps}
       </p>
       <button type="button" onClick={onClose} className="tap-target eyebrow mt-2 text-xs text-accent">
         OK

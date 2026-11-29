@@ -1,4 +1,6 @@
 import type { Metadata } from 'next'
+import { notFound } from 'next/navigation'
+import { adminKeyValid } from '@/lib/auth'
 import { BRAND } from '@/content/brand'
 import {
   COLLISIONS,
@@ -30,7 +32,16 @@ export const metadata: Metadata = { title: 'DUB — European Portuguese QA sheet
  * the learner meets it — the cue, the Portuguese, the pieces, the branches, the build.
  * A reviewer needs the context to judge naturalness, which a flat word list destroys.
  */
-export default function QaPage() {
+/*
+  NOT A PUBLIC PAGE IN PRODUCTION (2026-11-28). The launch review found the whole sheet open
+  at app.thisisdub.club/qa. It is the reviewer's tool, so production asks for the admin key
+  (FEEDBACK_ADMIN_KEY) as ?key=, which is a link you can hand a native reviewer; preview and
+  local builds stay open.
+*/
+export default async function QaPage({ searchParams }: { searchParams: Promise<{ key?: string }> }) {
+  /* Read first, so the page is never prerendered: the check belongs to the request, not the build. */
+  const { key } = await searchParams
+  if (process.env.VERCEL_ENV === 'production' && !adminKeyValid(key)) notFound()
   const crates = CRATES.filter((c) => (ROOTS_BY_FAMILY[c.id] ?? []).length > 0)
   const total = crates.reduce((n, c) => n + (ROOTS_BY_FAMILY[c.id] ?? []).length, 0)
 
