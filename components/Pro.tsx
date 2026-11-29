@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { PLANS, PRICING } from '@/lib/entitlements'
 import { BottomNav, BottomNavSpace } from '@/components/BottomNav'
 import { Back } from '@/components/Back'
@@ -75,6 +75,27 @@ export function Pro() {
   }
 
   const pro = access.entitlements.plan === 'pro'
+
+  /*
+   * THE FOUNDING OFFER, WHEN IT IS OPEN (2026-11-29). £29 a year for the first 500, and the
+   * button only appears while places are left — counted at Stripe, never guessed. When it
+   * is open it leads, because it is the one thing on this page that runs out.
+   */
+  const [founding, setFounding] = useState<{ open: boolean; left: number } | null>(null)
+  useEffect(() => {
+    if (!access.billingReady || pro) return
+    let live = true
+    fetch('/api/billing/founding')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d: { open?: boolean; left?: number } | null) => {
+        if (live && d) setFounding({ open: Boolean(d.open), left: d.left ?? 0 })
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [access.billingReady, pro])
+  const foundingOpen = Boolean(founding?.open)
 
   return (
     <main
@@ -150,12 +171,35 @@ export function Pro() {
               </p>
               {!access.known ? null : access.billingReady ? (
                 <div className="mt-6 flex flex-wrap gap-3">
+                  {foundingOpen ? (
+                    <div className="w-full rounded border border-accent/40 p-4" data-testid="pro-founding-box">
+                      <p className="eyebrow text-accent">
+                        FIRST {PRICING.founding.cap} ONLY · {founding?.left} LEFT
+                      </p>
+                      <p className="mt-2 text-sm leading-relaxed">
+                        £{PRICING.founding.gbp} a year instead of £{PRICING.annual.gbp}. {PRICING.founding.line}
+                      </p>
+                      <button
+                        type="button"
+                        data-testid="pro-founding"
+                        onClick={() => go('/api/billing/checkout', { interval: 'founding' })}
+                        disabled={busy !== null}
+                        className="tap-target mt-3 rounded-full bg-accent px-5 py-3 text-xs tracking-widest text-accent-ink"
+                      >
+                        FOUNDING · £{PRICING.founding.gbp} A YEAR
+                      </button>
+                    </div>
+                  ) : null}
                   <button
                     type="button"
                     data-testid="pro-annual"
                     onClick={() => go('/api/billing/checkout', { interval: 'annual' })}
                     disabled={busy !== null}
-                    className="tap-target rounded-full bg-accent px-5 py-3 text-xs tracking-widest text-accent-ink"
+                    className={
+                      foundingOpen
+                        ? 'tap-target rounded-full border border-line px-5 py-3 text-xs tracking-widest'
+                        : 'tap-target rounded-full bg-accent px-5 py-3 text-xs tracking-widest text-accent-ink'
+                    }
                   >
                     ANNUAL · £{PRICING.annual.gbp} A YEAR
                   </button>
@@ -168,7 +212,7 @@ export function Pro() {
                     MONTHLY · £{PRICING.monthly.gbp} A MONTH
                   </button>
                   <p className="w-full text-xs text-muted">
-                    First week free on either. No charge until day 8.
+                    First week free on {foundingOpen ? 'any of them' : 'either'}. No charge until day 8.
                     {access.signedIn ? null : ' You sign in with your email first, then come straight back here.'}
                   </p>
                 </div>
