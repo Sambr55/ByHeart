@@ -17,7 +17,7 @@ import { FIRST_REWARD, PAIR_REWARD, PAIR_WINDOW_H, REWARD_TIERS } from '@/conten
  */
 export const VENUE_TERMS_UPDATED = '5 November 2026'
 export const VENUE_TERMS_OPERATOR = 'Sam Brownfield, trading as DUB (thisisdub.club)'
-export const VENUE_TERMS_CONTACT = 'sambrownfield3@gmail.com'
+export const VENUE_TERMS_CONTACT = 'hello@thisisdub.club'
 
 export interface TermsClause {
   title: string
