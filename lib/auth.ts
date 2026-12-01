@@ -249,6 +249,32 @@ export async function startSession(userId: string): Promise<SessionCookie | null
   return { name: SESSION_COOKIE, value: token, options }
 }
 
+/**
+ * START AGAIN EVERYWHERE, ASKED FOR WHILE SIGNED OUT.
+ *
+ * Sam reset a phone that was signed out, with "delete the copy your account is holding"
+ * ticked, and the screen told him nothing would come back. Then he signed in to buy Pro
+ * and landed halfway round board three with board two finished: the account row the reset
+ * could not reach (there was no session to scope a delete to) was merged straight back.
+ *
+ * So the reset leaves this marker on the device, and the next sign-in on this device
+ * deletes the account's copy BEFORE the device is claimed. A day, not for ever: somebody
+ * who signs in weeks later has forgotten asking, and must not lose an account for it.
+ */
+export const FRESH_START_COOKIE = 'dub_fresh_start'
+export const FRESH_START_OPTIONS = {
+  httpOnly: true,
+  secure: process.env.NODE_ENV === 'production',
+  sameSite: 'lax' as const,
+  path: '/',
+  maxAge: 24 * 60 * 60,
+}
+
+/** Whether this device asked, within the last day, for its account copy to go too. */
+export async function freshStartAsked(): Promise<boolean> {
+  return (await cookies()).get(FRESH_START_COOKIE)?.value === '1'
+}
+
 /** A cookie a caller has to set itself, because it is building its own response. */
 export interface SessionCookie {
   name: string

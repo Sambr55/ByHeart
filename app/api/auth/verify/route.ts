@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { absoluteUrl, consumeLoginToken, ensureDevice, returnTo, startSession, upsertUser } from '@/lib/auth'
-import { claimDevice } from '@/lib/store'
+import { absoluteUrl, consumeLoginToken, ensureDevice, FRESH_START_COOKIE, freshStartAsked, returnTo, startSession, upsertUser } from '@/lib/auth'
+import { claimDevice, forgetAccountLearner } from '@/lib/store'
 import { carryDeviceComp } from '@/lib/comp'
 
 export const runtime = 'nodejs'
@@ -23,6 +23,9 @@ export async function GET(request: Request) {
   const user = await upsertUser(email)
   if (!user) return NextResponse.redirect(absoluteUrl('/signin?error=1'))
 
+  /* A reset on this device asked for the account's copy to go; this is the first moment there is an account to scope it to. Before the claim, so the clean device row is what remains. */
+  const freshStart = await freshStartAsked()
+  if (freshStart) await forgetAccountLearner(user.id)
   const session = await startSession(user.id)
   const device = await ensureDevice()
   await claimDevice(device, user.id)
@@ -59,5 +62,7 @@ export async function GET(request: Request) {
     keeps working the way it does — this is the one route that constructs its own response.
   */
   if (session) out.cookies.set(session.name, session.value, session.options)
+  /* Spent: one reset clears the account once, never on every later sign-in. */
+  if (freshStart) out.cookies.delete(FRESH_START_COOKIE)
   return out
 }
