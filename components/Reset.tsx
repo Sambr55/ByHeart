@@ -119,6 +119,8 @@ export function Reset() {
     genuinely wants only this device cleared.
   */
   const [dropAccount, setDropAccount] = useState(true)
+  /* What the server actually did with the account copy — the done screen says this, not what was hoped. */
+  const [account, setAccount] = useState<'cleared' | 'next_sign_in' | 'kept' | null>(null)
 
   async function wipe() {
     setState('wiping')
@@ -127,7 +129,12 @@ export function Reset() {
         .filter(Boolean)
         .join('&')
       const res = await fetch('/api/reset' + (q ? '?' + q : ''), { method: 'POST' })
-      const body = (await res.json()) as { ok?: boolean; signed_in?: boolean }
+      const body = (await res.json()) as {
+        ok?: boolean
+        signed_in?: boolean
+        account?: 'cleared' | 'next_sign_in' | 'kept'
+      }
+      if (body.account) setAccount(body.account)
       if (!body.ok && body.signed_in) {
         setState('signedin')
         return
@@ -259,9 +266,11 @@ export function Reset() {
             Everything DUB had stored here is gone — pieces, sentences, sections, your
             Legend and the language pair — and so is the copy the server was holding for
             this device.{' '}
-            {dropAccount
+            {account === 'cleared'
               ? 'Your account copy is gone too, and you are signed out. Nothing will come back.'
-              : 'Your ACCOUNT copy is untouched, so signing back in will restore it over the top of this.'}
+              : account === 'next_sign_in'
+                ? 'You were signed out, so your account could not be reached from here. The next time you sign in on this phone, within a day, its old copy is deleted before anything comes back.'
+                : 'Your ACCOUNT copy is untouched, so signing back in will restore it over the top of this.'}
           </p>
         </div>
         <Dock>

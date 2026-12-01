@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
-import { consumeLoginCode, ensureDevice, returnTo, startSession, upsertUser } from '@/lib/auth'
-import { claimDevice } from '@/lib/store'
+import { consumeLoginCode, ensureDevice, FRESH_START_COOKIE, freshStartAsked, returnTo, startSession, upsertUser } from '@/lib/auth'
+import { claimDevice, forgetAccountLearner } from '@/lib/store'
 import { carryDeviceComp } from '@/lib/comp'
 
 export const runtime = 'nodejs'
@@ -23,6 +23,9 @@ export async function POST(request: Request) {
   }
   const user = await upsertUser(b.email.trim().toLowerCase())
   if (!user) return NextResponse.json({ ok: false, reason: 'Accounts are not available right now.' }, { status: 503 })
+  /* A reset on this device asked for the account's copy to go; this is the first moment there is an account to scope it to. Before the claim, so the clean device row is what remains. */
+  const freshStart = await freshStartAsked()
+  if (freshStart) await forgetAccountLearner(user.id)
   const session = await startSession(user.id)
   const device = await ensureDevice()
   await claimDevice(device, user.id)
@@ -31,5 +34,7 @@ export async function POST(request: Request) {
   const out = NextResponse.json({ ok: true, next: returnTo(typeof b.next === 'string' ? b.next : null) })
   /* On this response itself, as /api/auth/verify learned: a constructed response does not carry the jar's cookies. */
   if (session) out.cookies.set(session.name, session.value, session.options)
+  /* Spent: one reset clears the account once, never on every later sign-in. */
+  if (freshStart) out.cookies.delete(FRESH_START_COOKIE)
   return out
 }

@@ -48,6 +48,28 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'the founding offer is full' }, { status: 409 })
   }
 
+  /*
+    A PRICE SETTING THAT IS NOT A PRICE ID, said plainly.
+
+    STRIPE_PRICE_PRO_MONTHLY once held "£7.99 a month", the price's label rather than its
+    id, and Stripe answered "No such price" from inside checkoutUrl as a bare 500. The
+    learner saw a button that did nothing. Name the setting in the log so the fix is one
+    edit in Vercel. Not folded into billingConfigured: that turning false makes everyone
+    Pro, which is a worse failure than one plan that cannot be bought.
+  */
+  const priceSetting = {
+    monthly: 'STRIPE_PRICE_PRO_MONTHLY',
+    annual: 'STRIPE_PRICE_PRO_ANNUAL',
+    founding: 'STRIPE_PRICE_FOUNDING',
+  }[interval]
+  if (!process.env[priceSetting]?.trim().startsWith('price_')) {
+    console.error(priceSetting + ' is not a Stripe price id: it must start with price_')
+    return NextResponse.json(
+      { error: 'This plan cannot be bought right now. We have been told.' },
+      { status: 503 },
+    )
+  }
+
   const url = await checkoutUrl({
     userId: user.id,
     email: user.email,

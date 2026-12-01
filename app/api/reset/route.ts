@@ -1,5 +1,13 @@
 import { NextResponse } from 'next/server'
-import { currentUser, deviceId, endSession, ensureDevice, forgetDevice } from '@/lib/auth'
+import {
+  currentUser,
+  deviceId,
+  endSession,
+  ensureDevice,
+  forgetDevice,
+  FRESH_START_COOKIE,
+  FRESH_START_OPTIONS,
+} from '@/lib/auth'
 import { forgetDeviceComp, moveDeviceComp } from '@/lib/comp'
 import { forgetAccountLearner, forgetLearnerFor } from '@/lib/store'
 
@@ -103,10 +111,25 @@ export async function POST(request: Request) {
     }
   }
 
-  return NextResponse.json({
+  /*
+    What happened to the ACCOUNT copy, said rather than assumed by the screen.
+
+    cleared: signed in, so it went just now. next_sign_in: signed out, so there was no
+    account to reach; the marker clears it at the next sign-in on this device. kept: the
+    learner asked to clear this device only.
+  */
+  const account: 'cleared' | 'next_sign_in' | 'kept' = !alsoSignOut
+    ? 'kept'
+    : user
+      ? 'cleared'
+      : 'next_sign_in'
+  const out = NextResponse.json({
     ok: true,
     forgot: Boolean(device),
     kept_comp: keptComp,
     dropped_comp: droppedComp,
+    account,
   })
+  if (account === 'next_sign_in') out.cookies.set(FRESH_START_COOKIE, '1', FRESH_START_OPTIONS)
+  return out
 }

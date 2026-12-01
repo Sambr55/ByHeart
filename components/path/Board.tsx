@@ -19,6 +19,8 @@ import { situationById, type Purpose } from '@/content/situations'
 import { SayButton } from '@/components/SayButton'
 import { markBoardMet, markBoardOpened } from '@/engine/learner'
 import { track } from '@/engine/analytics'
+import { useEntitlements } from '@/engine/useEntitlements'
+import { canOpenRoom } from '@/lib/entitlements'
 import type { PathNode, PathView } from './progress'
 import { milestoneHref } from './progress'
 import { UNLOCK_HREF } from './locks'
@@ -611,6 +613,7 @@ function StopSheet({
   nextLevel: number | null
   onClose: () => void
 }) {
+  const access = useEntitlements()
   const close = useRef<HTMLButtonElement>(null)
   useEffect(() => {
     close.current?.focus()
@@ -748,6 +751,13 @@ function StopSheet({
     const line = gender === 'f' && g.line.f ? g.line.f : g.line.pt
     /* The room on the path that trains this very line (Gem.room) — the whole lesson behind it. */
     const behind = situationById(g.room)
+    /*
+      SAID BEFORE THE TAP, NOT AFTER (Sam, 2026-12-01: three lessons in, on board one, he
+      tapped the barber's "lesson behind it" and was asked to unlock Pro). A place on a
+      free board can point at a room from a later level; the button now says so, so the
+      paywall behind it is the one it promised rather than an ambush.
+    */
+    const behindOpen = behind ? canOpenRoom(behind.id, access, purpose) || Boolean(access.comped) : false
     body = (
       <>
         {/*
@@ -770,8 +780,13 @@ function StopSheet({
           ) : null}
           {g.tip ? <p className="text-sm leading-relaxed text-muted">💡 {g.tip}</p> : null}
           {behind ? (
-            <Link href={'/errand/' + behind.id} className="tap-target eyebrow block w-full rounded-full border border-accent px-6 py-3 text-center text-accent" data-testid="venue-room">
-              The lesson behind it · {behind.title}
+            <Link
+              href={'/errand/' + behind.id}
+              className="tap-target eyebrow block w-full rounded-full border border-accent px-6 py-3 text-center text-accent"
+              data-testid="venue-room"
+              data-members={behindOpen ? undefined : 'yes'}
+            >
+              {behindOpen ? 'The lesson behind it' : 'Members’ lesson'} · {behind.title}
             </Link>
           ) : null}
         </div>
