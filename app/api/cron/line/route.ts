@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { dayKey, notificationFor, pickLine } from '@/content/daily-line'
 import { db } from '@/lib/db'
-import { pushConfigured, sendPush } from '@/lib/push'
+import { pushConfigured, pushKeys, pushSubjectOk, sendPush } from '@/lib/push'
 import type { ChapterId } from '@/content/chapters'
 import { dueToday, local, pathLine, tableSoon, weeklyGem, type Push } from '@/lib/push-plan'
 import { daysAway, nudgeBody, pushNudgeDue } from '@/lib/nudge'
@@ -69,7 +69,7 @@ export async function GET(request: Request) {
 
   const sql = db()
   if (!sql || !pushConfigured()) {
-    return NextResponse.json({ ok: false, reason: 'push is not switched on' })
+    return NextResponse.json({ ok: false, reason: 'push is not switched on', keys: pushKeys() })
   }
 
   // `force` is for testing the whole chain without waiting until eight in the morning.
@@ -88,6 +88,7 @@ export async function GET(request: Request) {
   let sent = 0
   let skipped = 0
   let expired = 0
+  let failures = 0
 
   /*
     Full access decides which rooms are "next": before billing exists everything is open,
@@ -111,7 +112,7 @@ export async function GET(request: Request) {
         ? sql`update push_subscriptions set last_line_at = now(), sent = array_append(sent, ${push.id}) where endpoint = ${row.endpoint}`
         : sql`update push_subscriptions set sent = array_append(sent, ${push.id}) where endpoint = ${row.endpoint}`)
       sent++
-    } else skipped++
+    } else failures++
     return result
   }
 
@@ -240,5 +241,6 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, considered: rows.length, sent, skipped, expired, week, tables, nudged })
+  /* keys and subject: whether a 403 is ours (see lib/push.ts). Never the values. */
+  return NextResponse.json({ ok: true, considered: rows.length, sent, skipped, expired, failed: failures, week, tables, nudged, keys: pushKeys(), subject: pushSubjectOk() })
 }
