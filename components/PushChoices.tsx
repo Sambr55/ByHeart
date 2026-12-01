@@ -399,8 +399,8 @@ function TryItNow({ endpoint }: { endpoint: string | null }) {
         onClick={async () => {
           setState('sending')
           const res = await fetch('/api/push/test', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint }) }).catch(() => null)
-          const body = (await res?.json().catch(() => null)) as { ok?: boolean; reason?: string } | null
-          setWhy(body?.reason ?? '')
+          const body = (await res?.json().catch(() => null)) as { ok?: boolean; reason?: string; keys?: string } | null
+          setWhy(body?.keys && body.keys !== 'match' ? 'keys ' + body.keys : (body?.reason ?? ''))
           setState(body?.ok ? 'sent' : 'failed')
         }}
         className="tap-target eyebrow rounded-full border border-accent px-4 py-2 text-[0.65rem] text-accent disabled:opacity-60"
@@ -408,7 +408,7 @@ function TryItNow({ endpoint }: { endpoint: string | null }) {
         {state === 'sending' ? 'Sending…' : 'Send me tomorrow’s line now'}
       </button>
       <span className="text-xs text-muted" aria-live="polite">
-        {state === 'sent' ? 'Sent to this phone. Tomorrow’s still comes at 8.' : state === 'failed' ? (why === 'one a minute' ? 'One a minute — try again shortly.' : 'That did not send.') : ''}
+        {state === 'sent' ? 'Sent to this phone. Tomorrow’s still comes at 8.' : state === 'failed' ? (why === 'one a minute' ? 'One a minute — try again shortly.' : 'That did not send.' + (why ? ' (' + why + ')' : '')) : ''}
       </span>
     </div>
   )

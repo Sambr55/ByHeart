@@ -1,4 +1,5 @@
 import 'server-only'
+import { createECDH } from 'node:crypto'
 import webpush from 'web-push'
 import { db } from '@/lib/db'
 
@@ -12,16 +13,72 @@ import { db } from '@/lib/db'
 
 let ready: boolean | null = null
 
+/**
+ * WHETHER THE TWO KEYS ARE ONE PAIR (2026-12-01).
+ *
+ * Sam had never once received the morning line. Every send came back 403 from the push
+ * service, and the log said only "Received unexpected response code" — so nothing said
+ * why. The commonest reason by far is the two halves of the VAPID key not belonging
+ * together: phones subscribe with the PUBLIC key (built into the page), we sign with the
+ * PRIVATE one, and if those were pasted from two different generations every push is
+ * refused, for everybody, for ever, with no other symptom.
+ *
+ * So it is checked rather than assumed: the private key derives its own public key, and
+ * that has to be the one the phones were given. Nothing secret is logged — a yes or no.
+ */
+export type PushKeys = 'match' | 'mismatch' | 'unreadable' | 'missing'
+export function pushKeys(): PushKeys {
+  const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim()
+  const priv = process.env.VAPID_PRIVATE_KEY?.trim()
+  if (!pub || !priv) return 'missing'
+  try {
+    const ecdh = createECDH('prime256v1')
+    ecdh.setPrivateKey(Buffer.from(priv, 'base64url'))
+    return ecdh.getPublicKey().toString('base64url') === pub ? 'match' : 'mismatch'
+  } catch {
+    return 'unreadable'
+  }
+}
+
+/** mailto: or https://, which is all Apple and Google accept; never a secret, so safe to describe. */
+export function pushSubjectOk(): boolean {
+  const subject = (process.env.VAPID_SUBJECT ?? 'mailto:hello@dub.study').trim()
+  return /^mailto:[^\s@]+@[^\s@]+\.[^\s@]+$/.test(subject) || /^https:\/\/[^\s/]+\.[^\s]+$/.test(subject)
+}
+
 export function pushConfigured(): boolean {
   if (ready !== null) return ready
-  const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-  const priv = process.env.VAPID_PRIVATE_KEY
+  const pub = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY?.trim()
+  const priv = process.env.VAPID_PRIVATE_KEY?.trim()
   if (!pub || !priv) return (ready = false)
-  webpush.setVapidDetails(process.env.VAPID_SUBJECT ?? 'mailto:hello@dub.study', pub, priv)
+  const keys = pushKeys()
+  if (keys !== 'match') {
+    console.error('[push] VAPID keys ' + keys + ': VAPID_PRIVATE_KEY does not produce NEXT_PUBLIC_VAPID_PUBLIC_KEY, so every push will be refused (403)')
+  }
+  if (!pushSubjectOk()) console.error('[push] VAPID_SUBJECT must be mailto:someone@domain or an https:// URL')
+  try {
+    webpush.setVapidDetails((process.env.VAPID_SUBJECT ?? 'mailto:hello@dub.study').trim(), pub, priv)
+  } catch (err) {
+    console.error('[push] VAPID details refused: ' + (err as Error).message)
+    return (ready = false)
+  }
   return (ready = true)
 }
 
 export type SendResult = 'sent' | 'expired' | 'failed'
+
+/** Which push service, never the address itself: the address is the phone's identity. */
+const serviceOf = (endpoint: string) => {
+  try {
+    return new URL(endpoint).host
+  } catch {
+    return 'unknown'
+  }
+}
+
+/** The last refusal's reason, for the test button to show. Per instance, like everything here. */
+let lastReason = ''
+export const lastPushReason = () => lastReason
 
 export async function sendPush(
   sub: { endpoint: string; p256dh: string; auth: string },
@@ -32,15 +89,24 @@ export async function sendPush(
     await webpush.sendNotification(
       { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
       JSON.stringify(payload),
-      { TTL: 60 * 60 * 12 },
+      /*
+        A TIMEOUT (2026-12-01). Without one a push service that never answers holds the
+        request open, and the 8am job sat on one for the whole of its 60 seconds and was
+        killed — so everybody after that phone in the list got nothing either.
+      */
+      { TTL: 60 * 60 * 12, timeout: 10_000 },
     )
     return 'sent'
   } catch (err) {
     // 404 and 410 mean the subscription is dead — the browser was uninstalled or the
     // permission revoked. Anything else is worth retrying tomorrow.
-    const status = (err as { statusCode?: number }).statusCode
+    const e = err as { statusCode?: number; body?: string; message?: string }
+    const status = e.statusCode
     if (status === 404 || status === 410) return 'expired'
-    console.error('[push] ' + status, (err as Error).message)
+    /* The push service's own words — Apple says e.g. {"reason":"BadJwtToken"}, Google says
+       which credential it did not like. Before, only "unexpected response code" was kept. */
+    lastReason = String(status ?? 'no answer') + ' ' + String(e.body ?? e.message ?? '').slice(0, 200).trim()
+    console.error('[push] ' + serviceOf(sub.endpoint) + ' ' + lastReason)
     return 'failed'
   }
 }

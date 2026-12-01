@@ -111,7 +111,10 @@ export function PushToggle({
     if (!navigator.serviceWorker) return setState('denied')
     navigator.serviceWorker
       .getRegistration()
-      .then((reg) => reg?.pushManager.getSubscription() ?? null)
+      .then(async (reg) => {
+        const sub = (await reg?.pushManager.getSubscription()) ?? null
+        return reg && sub ? heal(reg, sub) : null
+      })
       .then((sub) => {
         setState(sub ? 'on' : 'off')
         onChange?.(Boolean(sub))
@@ -135,14 +138,7 @@ export function PushToggle({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(key) as BufferSource,
       })
-      const res = await fetch('/api/push/subscribe', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          ...sub.toJSON(),
-          time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-        }),
-      })
+      const res = await register(sub)
       setState(res.ok ? 'on' : 'off')
       onChange?.(res.ok)
       /* Same event name as before, with where it was tapped — so the existing series is
@@ -186,6 +182,60 @@ export function PushToggle({
       {state === 'busy' ? 'ONE MOMENT…' : cta}
     </button>
   )
+}
+
+/** Tell the server about this phone's subscription. Idempotent on the endpoint. */
+function register(sub: PushSubscription) {
+  return fetch('/api/push/subscribe', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ ...sub.toJSON(), time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+  })
+}
+
+/**
+ * A SUBSCRIPTION THAT LOOKS ON BUT CANNOT BE REACHED (2026-12-01).
+ *
+ * Sam had never had a morning line. A phone keeps its push subscription until something
+ * removes it, and this screen used to take "there is one" to mean "it works" — so a
+ * subscription made under an older VAPID key, which every push service refuses with a
+ * 403, sat there saying ON for ever and nothing would ever replace it.
+ *
+ * Now, once a session: if the phone's subscription was made with a different key from
+ * today's, it is swapped for a fresh one (permission is already granted, so there is no
+ * prompt); otherwise it is registered again, which also brings back a row the server
+ * had marked dead and moves it to this phone's current device and time zone.
+ */
+async function heal(reg: ServiceWorkerRegistration, sub: PushSubscription): Promise<PushSubscription | null> {
+  try {
+    if (sessionStorage.getItem('dub_push_healed') === '1') return sub
+    sessionStorage.setItem('dub_push_healed', '1')
+  } catch {
+    /* no storage: heal every time, which is only a request */
+  }
+  const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  if (!key) return sub
+  try {
+    const had = sub.options?.applicationServerKey
+    const now = urlBase64ToUint8Array(key)
+    const same = had ? sameBytes(new Uint8Array(had), now) : true
+    if (!same && Notification.permission === 'granted') {
+      const old = sub.endpoint
+      await sub.unsubscribe()
+      const fresh = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: now as BufferSource })
+      await fetch('/api/push/subscribe?endpoint=' + encodeURIComponent(old), { method: 'DELETE' }).catch(() => null)
+      await register(fresh)
+      return fresh
+    }
+    await register(sub)
+  } catch {
+    /* leave it as it was; the next session tries again */
+  }
+  return sub
+}
+
+function sameBytes(a: Uint8Array, b: Uint8Array) {
+  return a.length === b.length && a.every((v, i) => v === b[i])
 }
 
 /** VAPID keys travel as base64url; PushManager wants raw bytes. */

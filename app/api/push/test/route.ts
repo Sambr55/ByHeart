@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { dayKey, notificationFor, pickLine } from '@/content/daily-line'
 import { db } from '@/lib/db'
-import { pushConfigured, sendPush } from '@/lib/push'
+import { lastPushReason, pushConfigured, pushKeys, sendPush } from '@/lib/push'
 import { pathLine } from '@/lib/push-plan'
 import { billingConfigured, entitlementsForUser } from '@/lib/billing'
 import { entitlementsForDevice } from '@/lib/comp'
@@ -66,5 +66,8 @@ export async function POST(request: Request) {
 
   const result = await sendPush(row, { title: push.title, body: push.body, url: push.url.replace('n=line', 'n=test'), tag: push.tag })
   if (result === 'expired') await sql`update push_subscriptions set expired_at = now() where endpoint = ${row.endpoint}`
-  return NextResponse.json({ ok: result === 'sent', result, title: push.title })
+  /* On a refusal, the push service's reason and whether our keys pair — so the phone that
+     pressed the button can say what is wrong instead of "That did not send". */
+  if (result !== 'sent') return NextResponse.json({ ok: false, result, reason: lastPushReason() || result, keys: pushKeys() })
+  return NextResponse.json({ ok: true, result, title: push.title })
 }
