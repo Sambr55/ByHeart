@@ -29,27 +29,45 @@ self.addEventListener('push', (event) => {
   )
 })
 
+/** One word to the log about a tap (app/api/push/click). Never allowed to break the tap. */
+const report = (stage, extra) =>
+  fetch('/api/push/click', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(Object.assign({ stage }, extra || {})),
+  }).catch(() => undefined)
+
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const path = (event.notification.data && event.notification.data.url) || '/line'
   const url = new URL(path, self.location.origin).href
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+    (async () => {
       /*
-        An app already open is brought forward and told where to go (2026-12-02).
+        THREE WAYS TO GET THERE, because an installed iPhone app has failed the first (2026-12-02).
 
-        This used to call navigate() on it, which an installed iPhone app does not reliably
-        honour: Sam tapped his first morning line and nothing happened. Now the page moves
-        itself with its own router (components/PushOpen.tsx), which works everywhere. With
-        no window open, one is opened at the address.
+        1. A note left in the worker's cache, which the app reads whenever it comes forward
+           (components/PushOpen.tsx). It needs nothing from iOS except that the tap reached
+           this handler, so it works even when the open window cannot be found or told.
+        2. The open window is told directly and brought forward.
+        3. With no window at all, one is opened at the address.
       */
+      try {
+        const cache = await caches.open('dub-push')
+        await cache.put('/__dub-open', new Response(JSON.stringify({ url: path, at: Date.now() })))
+      } catch {
+        /* no cache: the other two still run */
+      }
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+      report('sw-click', { clients: list.length, path })
       const open = list.find((c) => 'focus' in c)
       if (open) {
         open.postMessage({ type: 'dub-open', url: path })
-        return open.focus().catch(() => undefined)
+        await open.focus().catch(() => undefined)
+        return
       }
-      return self.clients.openWindow(url)
-    }),
+      await self.clients.openWindow(url).catch(() => report('sw-open-failed', { path }))
+    })(),
   )
 })
 
