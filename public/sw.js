@@ -31,20 +31,22 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const url = (event.notification.data && event.notification.data.url) || '/line'
+  const path = (event.notification.data && event.notification.data.url) || '/line'
+  const url = new URL(path, self.location.origin).href
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
       /*
-        An app already open is brought forward and taken to the room, rather than a second
-        window being opened beside it. navigate() only works on a window this worker
-        controls, so anything else falls back to opening one.
+        An app already open is brought forward and told where to go (2026-12-02).
+
+        This used to call navigate() on it, which an installed iPhone app does not reliably
+        honour: Sam tapped his first morning line and nothing happened. Now the page moves
+        itself with its own router (components/PushOpen.tsx), which works everywhere. With
+        no window open, one is opened at the address.
       */
       const open = list.find((c) => 'focus' in c)
       if (open) {
-        return open
-          .focus()
-          .then((c) => (c && 'navigate' in c ? c.navigate(url) : self.clients.openWindow(url)))
-          .catch(() => self.clients.openWindow(url))
+        open.postMessage({ type: 'dub-open', url: path })
+        return open.focus().catch(() => undefined)
       }
       return self.clients.openWindow(url)
     }),
