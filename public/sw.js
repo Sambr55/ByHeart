@@ -7,6 +7,14 @@
  * Opening the app is optional and never nagged for.
  */
 
+/** One word to the log about a tap (app/api/push/click). Never allowed to break the tap. */
+const report = (stage, extra) =>
+  fetch('/api/push/click', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(Object.assign({ stage }, extra || {})),
+  }).catch(() => undefined)
+
 self.addEventListener('push', (event) => {
   let data = {}
   try {
@@ -15,8 +23,21 @@ self.addEventListener('push', (event) => {
     data = { title: 'DUB', body: event.data ? event.data.text() : '' }
   }
 
+  /*
+    THE NOTE IS LEFT WHEN THE LINE ARRIVES, NOT WHEN IT IS TAPPED (2026-12-02).
+
+    On Sam's iPhone a tap never reached 'notificationclick' at all — open, locked, swiped
+    away; the log had no tap from any of them — iOS simply brought DUB back as it was. This
+    handler is the part iOS does run, so it leaves the note, and the app goes to the line's
+    room when it next comes back to the screen (components/PushOpen.tsx).
+  */
+  const leaveNote = caches
+    .open('dub-push')
+    .then((cache) => cache.put('/__dub-open', new Response(JSON.stringify({ url: data.url || '/line', at: Date.now(), kind: 'push' }))))
+    .catch(() => undefined)
+
   event.waitUntil(
-    self.registration.showNotification(data.title || 'DUB', {
+    Promise.all([leaveNote, report('sw-push', { path: data.url || '/line' }), self.registration.showNotification(data.title || 'DUB', {
       body: data.body || '',
       icon: '/icon',
       badge: '/icon',
@@ -25,17 +46,9 @@ self.addEventListener('push', (event) => {
       tag: data.tag || 'dub-line',
       renotify: true,
       data: { url: data.url || '/line' },
-    }),
+    })]),
   )
 })
-
-/** One word to the log about a tap (app/api/push/click). Never allowed to break the tap. */
-const report = (stage, extra) =>
-  fetch('/api/push/click', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(Object.assign({ stage }, extra || {})),
-  }).catch(() => undefined)
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
@@ -54,7 +67,7 @@ self.addEventListener('notificationclick', (event) => {
       */
       try {
         const cache = await caches.open('dub-push')
-        await cache.put('/__dub-open', new Response(JSON.stringify({ url: path, at: Date.now() })))
+        await cache.put('/__dub-open', new Response(JSON.stringify({ url: path, at: Date.now(), kind: 'click' })))
       } catch {
         /* no cache: the other two still run */
       }

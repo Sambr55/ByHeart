@@ -17,7 +17,8 @@ import { useRouter } from 'next/navigation'
  * must never pull somebody away from where they are hours later.
  */
 const NOTE = '/__dub-open'
-const FRESH_MS = 60_000
+/** A tap note is used within a minute; an arrival note while you were away, within half an hour. */
+const FRESH_MS = { click: 60_000, push: 30 * 60_000 }
 
 const safe = (url: unknown): url is string =>
   typeof url === 'string' && url.startsWith('/') && !url.startsWith('//')
@@ -42,15 +43,33 @@ export function PushOpen() {
       setTimeout(() => (done = ''), 5_000)
     }
 
-    const readNote = async () => {
+    /*
+      When the app last went off screen. An ARRIVAL note is only acted on if the line came
+      while the app was away — one that lands while somebody is mid-lesson must never pull
+      them out of it. A cold start has no such moment, so it takes any fresh note.
+    */
+    let hiddenAt = document.visibilityState === 'hidden' ? Date.now() : 0
+    let cold = true
+
+    const readNote = async (resuming: boolean) => {
       if (typeof caches === 'undefined') return
       try {
         const cache = await caches.open('dub-push')
         const hit = await cache.match(NOTE)
         if (!hit) return
+        const note = (await hit.json()) as { url?: unknown; at?: unknown; kind?: unknown }
+        const kind = note.kind === 'push' ? 'push' : 'click'
+        if (typeof note.at !== 'number' || !safe(note.url)) return void cache.delete(NOTE)
+        const age = Date.now() - note.at
+        if (age > FRESH_MS[kind]) return void cache.delete(NOTE)
+        if (kind === 'push') {
+          // Only on coming back, and only for a line that arrived while away.
+          if (!resuming) return
+          if (!cold && note.at < hiddenAt) return void cache.delete(NOTE)
+          if (!cold && !hiddenAt) return
+        }
         await cache.delete(NOTE)
-        const note = (await hit.json()) as { url?: unknown; at?: unknown }
-        if (safe(note.url) && typeof note.at === 'number' && Date.now() - note.at < FRESH_MS) go(note.url, 'note')
+        go(note.url, 'note-' + kind)
       } catch {
         /* nothing to do */
       }
@@ -64,7 +83,14 @@ export function PushOpen() {
       go(data.url, 'message')
     }
     const onShow = () => {
-      if (document.visibilityState === 'visible') void readNote()
+      if (document.visibilityState === 'hidden') {
+        hiddenAt = Date.now()
+        return
+      }
+      void readNote(true).then(() => {
+        cold = false
+        hiddenAt = 0
+      })
     }
 
     sw?.addEventListener('message', onMessage)
@@ -73,11 +99,11 @@ export function PushOpen() {
     document.addEventListener('visibilitychange', onShow)
     window.addEventListener('focus', onShow)
     window.addEventListener('pageshow', onShow)
-    void readNote()
+    void readNote(true).then(() => (cold = false))
     /* Tapped while the app is already on screen, nothing is "shown" or "focused" — so while
        visible it also looks every 1.5 s. A local cache read, not a request. */
     const poll = window.setInterval(() => {
-      if (document.visibilityState === 'visible') void readNote()
+      if (document.visibilityState === 'visible') void readNote(false)
     }, 1_500)
     return () => {
       window.clearInterval(poll)
