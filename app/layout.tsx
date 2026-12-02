@@ -5,6 +5,7 @@ import { Archivo, Inter } from 'next/font/google'
 import { BRAND } from '@/content/brand'
 import './globals.css'
 import { Native } from '@/components/Native'
+import { PushOpen } from '@/components/PushOpen'
 import { Tap } from '@/components/Tap'
 import { Translator } from '@/components/Translator'
 
@@ -87,6 +88,8 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <Native />
         {/* One tap back to the board from anywhere it sent you (components/BackToBoard.tsx). */}
         <BackToBoard />
+        {/* A tapped notification moves the open app to where it points (components/PushOpen.tsx). */}
+        <PushOpen />
       </body>
     </html>
   )
