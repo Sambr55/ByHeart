@@ -207,14 +207,16 @@ function register(sub: PushSubscription) {
  * had marked dead and moves it to this phone's current device and time zone.
  */
 async function heal(reg: ServiceWorkerRegistration, sub: PushSubscription): Promise<PushSubscription | null> {
+  const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
+  if (!key) return sub
+  /* Remembered against the KEY, not just "done": an installed iPhone app keeps its session
+     for days, so a yes from before the keys changed (2 Dec) stopped it ever looking again. */
   try {
-    if (sessionStorage.getItem('dub_push_healed') === '1') return sub
-    sessionStorage.setItem('dub_push_healed', '1')
+    if (sessionStorage.getItem('dub_push_healed') === key) return sub
+    sessionStorage.setItem('dub_push_healed', key)
   } catch {
     /* no storage: heal every time, which is only a request */
   }
-  const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-  if (!key) return sub
   try {
     const had = sub.options?.applicationServerKey
     const now = urlBase64ToUint8Array(key)

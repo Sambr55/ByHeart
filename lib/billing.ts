@@ -108,7 +108,21 @@ export async function ensureCustomer(userId: string, email: string): Promise<str
   if (!s || !sql) return null
 
   const existing = await subscriptionFor(userId)
-  if (existing?.stripe_customer_id) return existing.stripe_customer_id
+  /*
+    A REMEMBERED CUSTOMER MAY NOT EXIST ANY MORE (2026-12-02). Test mode and live mode are
+    two separate worlds at Stripe: Sam's account kept the cus_ id made while testing, and
+    after the switch to live every checkout failed with "No such customer… a similar object
+    exists in test mode". The same happens to a customer deleted in the dashboard. So the
+    stored id is checked, and replaced when Stripe says it is gone or from the other mode.
+  */
+  if (existing?.stripe_customer_id) {
+    try {
+      const found = await s.customers.retrieve(existing.stripe_customer_id)
+      if (!('deleted' in found && found.deleted)) return existing.stripe_customer_id
+    } catch (err) {
+      if ((err as { code?: string }).code !== 'resource_missing') throw err
+    }
+  }
 
   const customer = await s.customers.create({ email, metadata: { user_id: userId } })
   await sql`
