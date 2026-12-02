@@ -65,7 +65,9 @@ export function PushOpen() {
         if (kind === 'push') {
           // Only on coming back, and only for a line that arrived while away.
           if (!resuming) return
-          if (!cold && note.at < hiddenAt) return void cache.delete(NOTE)
+          /* 15 s of grace: a line that lands just before somebody leaves — the test button,
+             then a swipe away — still counts as theirs to open (2026-12-02, Sam's test). */
+          if (!cold && note.at < hiddenAt - 15_000) return void cache.delete(NOTE)
           if (!cold && !hiddenAt) return
         }
         await cache.delete(NOTE)
