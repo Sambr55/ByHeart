@@ -51,13 +51,37 @@ export function PushOpen() {
     let hiddenAt = document.visibilityState === 'hidden' ? Date.now() : 0
     let cold = true
 
+    type Note = { url?: unknown; at?: unknown; kind?: unknown }
+
+    /** The worker's answer, which is current even when this page's view of the cache is not. */
+    const askWorker = (): Promise<Note | null> =>
+      new Promise((resolve) => {
+        const ctl = navigator.serviceWorker?.controller
+        if (!ctl) return resolve(null)
+        const timer = window.setTimeout(() => {
+          navigator.serviceWorker.removeEventListener('message', onReply)
+          resolve(null)
+        }, 1_500)
+        function onReply(event: MessageEvent) {
+          const data = event.data as { type?: string; note?: Note | null } | null
+          if (data?.type !== 'dub-pending') return
+          window.clearTimeout(timer)
+          navigator.serviceWorker.removeEventListener('message', onReply)
+          resolve(data.note ?? null)
+        }
+        navigator.serviceWorker.addEventListener('message', onReply)
+        ctl.postMessage({ type: 'dub-pending?' })
+      })
+
     const readNote = async (resuming: boolean) => {
       if (typeof caches === 'undefined') return
       try {
         const cache = await caches.open('dub-push')
         const hit = await cache.match(NOTE)
-        if (!hit) return
-        const note = (await hit.json()) as { url?: unknown; at?: unknown; kind?: unknown }
+        let note: Note | null = hit ? ((await hit.json()) as Note) : null
+        if (!note && resuming) note = await askWorker()
+        if (resuming) report('page-resume ' + (note ? String(note.kind) : 'none') + (cold ? ' cold' : ''))
+        if (!note) return
         const kind = note.kind === 'push' ? 'push' : 'click'
         if (typeof note.at !== 'number' || !safe(note.url)) return void cache.delete(NOTE)
         const age = Date.now() - note.at
@@ -71,6 +95,7 @@ export function PushOpen() {
           if (!cold && !hiddenAt) return
         }
         await cache.delete(NOTE)
+        navigator.serviceWorker?.controller?.postMessage({ type: 'dub-consumed' })
         go(note.url, 'note-' + kind)
       } catch {
         /* nothing to do */

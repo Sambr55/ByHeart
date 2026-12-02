@@ -85,6 +85,30 @@ self.addEventListener('notificationclick', (event) => {
 })
 
 /*
+ * THE APP ASKS, ON COMING BACK, AND THE WORKER ANSWERS FROM ITS OWN CACHE (2026-12-02).
+ *
+ * An iPhone app resumed from the lock screen did not see the note this worker had just
+ * written — a fresh launch did — so the page's own view of the cache goes stale while it
+ * is suspended. The worker's view is always current, so the page asks it.
+ */
+self.addEventListener('message', (event) => {
+  const data = event.data || {}
+  if (data.type === 'dub-consumed') {
+    event.waitUntil(caches.open('dub-push').then((cache) => cache.delete('/__dub-open')).catch(() => undefined))
+    return
+  }
+  if (data.type !== 'dub-pending?' || !event.source) return
+  event.waitUntil(
+    caches
+      .open('dub-push')
+      .then((cache) => cache.match('/__dub-open'))
+      .then((hit) => (hit ? hit.json() : null))
+      .catch(() => null)
+      .then((note) => event.source.postMessage({ type: 'dub-pending', note })),
+  )
+})
+
+/*
  * NAVIGATIONS GO TO THE NETWORK, ALWAYS.
  *
  * Reported as "opening it from the home screen shows an old version", and that is iOS doing
