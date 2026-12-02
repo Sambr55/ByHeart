@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { absoluteUrl, currentUser } from '@/lib/auth'
 import { billingConfigured, checkoutUrl, foundingLeft } from '@/lib/billing'
+import { mark } from '@/lib/health'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -64,18 +65,34 @@ export async function POST(request: Request) {
   }[interval]
   if (!process.env[priceSetting]?.trim().startsWith('price_')) {
     console.error(priceSetting + ' is not a Stripe price id: it must start with price_')
+    await mark('checkout_error', priceSetting + ' is not a price_ id')
     return NextResponse.json(
       { error: 'This plan cannot be bought right now. We have been told.' },
       { status: 503 },
     )
   }
 
-  const url = await checkoutUrl({
-    userId: user.id,
-    email: user.email,
-    interval,
-    returnTo: absoluteUrl('/account'),
-  })
-  if (!url) return NextResponse.json({ error: 'could not start checkout' }, { status: 500 })
+  /*
+    Caught and written down (2026-12-02): a Stripe refusal here — wrong key, a test-mode
+    price, a customer from the other mode — was an unhandled 500 that only the twelve-hour
+    Vercel log knew about. The daily check (lib/health.ts) now hears about every one.
+  */
+  let url: string | null
+  try {
+    url = await checkoutUrl({
+      userId: user.id,
+      email: user.email,
+      interval,
+      returnTo: absoluteUrl('/account'),
+    })
+  } catch (err) {
+    console.error('[checkout] ' + interval, err)
+    await mark('checkout_error', interval + ': ' + String((err as Error).message))
+    return NextResponse.json({ error: 'That did not work. We have been told.' }, { status: 502 })
+  }
+  if (!url) {
+    await mark('checkout_error', interval + ': no checkout URL (billing not configured)')
+    return NextResponse.json({ error: 'could not start checkout' }, { status: 500 })
+  }
   return NextResponse.json({ url })
 }
