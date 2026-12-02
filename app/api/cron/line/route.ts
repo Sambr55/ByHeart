@@ -7,6 +7,7 @@ import { dueToday, local, pathLine, tableSoon, weeklyGem, type Push } from '@/li
 import { daysAway, nudgeBody, pushNudgeDue } from '@/lib/nudge'
 import { billingConfigured, entitlementsForUser } from '@/lib/billing'
 import { entitlementsForDevice } from '@/lib/comp'
+import { mark } from '@/lib/health'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -241,6 +242,8 @@ export async function GET(request: Request) {
     }
   }
 
+  /* For the daily check (lib/health.ts): it ran, and how many got through. */
+  await mark('line_run', JSON.stringify({ sent, failed: failures, expired, considered: rows.length }))
   /* keys and subject: whether a 403 is ours (see lib/push.ts). Never the values. */
   return NextResponse.json({ ok: true, considered: rows.length, sent, skipped, expired, failed: failures, week, tables, nudged, keys: pushKeys(), subject: pushSubjectOk() })
 }
