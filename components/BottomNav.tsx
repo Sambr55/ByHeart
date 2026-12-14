@@ -100,6 +100,8 @@ const TABS = [
       the walkthrough and the checks that point at it do not move.
     */
     label: 'Path',
+    /* As the note above says — it was never actually set, so the tab was tab-path and the walk's PATH step was dropped (found 2026-12-14). */
+    testid: 'tab-trip',
     d: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM14.8 9.2l-1.6 4.6-4.6 1.6 1.6-4.6z',
   },
   /*

@@ -6,7 +6,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { track } from '@/engine/analytics'
 import { walkedTheClub } from '@/engine/learner'
-import { WALK } from '@/content/walk'
+import { WALK, type WalkStep } from '@/content/walk'
+import { flagOn } from '@/engine/flags'
 import { MENTORS, type MentorId } from '@/content/mentors'
 import { chooseMentor } from '@/engine/learner'
 
@@ -52,7 +53,11 @@ import { chooseMentor } from '@/engine/learner'
  * round without clipping. A mask is one rect and one circle, and the circle is simply
  * white where the scrim should be absent.
  */
-export function Walkthrough({ onDone }: { onDone: () => void }) {
+/**
+ * `steps`: which walk. Yours walks WALK; Today walks TODAY_WALK (content/walk.ts), the story
+ * of the app in the order the Today screen tells it. Same overlay, same rules.
+ */
+export function Walkthrough({ onDone, steps: walk = WALK }: { onDone: () => void; steps?: WalkStep[] }) {
   const router = useRouter()
   const [at, setAt] = useState(0)
 
@@ -82,7 +87,7 @@ export function Walkthrough({ onDone }: { onDone: () => void }) {
     the learner has anything in it, and a list that re-filters mid-walk would renumber under
     somebody's thumb. The bar and the top rail are always there, so the floor is never zero.
   */
-  const [steps, setSteps] = useState<typeof WALK>(WALK)
+  const [steps, setSteps] = useState<WalkStep[]>(walk)
   useEffect(() => {
     /*
       A STEP THAT POINTS AT NOTHING IS ALWAYS KEPT — see `pick` in content/walk.ts.
@@ -94,11 +99,11 @@ export function Walkthrough({ onDone }: { onDone: () => void }) {
       here is the whole design — the question does not describe anything on the page.
     */
     setSteps(
-      WALK.filter(
+      walk.filter(
         (s) => !s.target || document.querySelector('[data-testid="' + s.target + '"]'),
       ),
     )
-  }, [])
+  }, [walk])
 
   const step = steps[at] ?? steps[0]
   const last = at >= steps.length - 1
@@ -113,6 +118,11 @@ export function Walkthrough({ onDone }: { onDone: () => void }) {
     by drawing a circle over the wrong part of the page.
   */
   const [hole, setHole] = useState<{ x: number; y: number; r: number } | null>(null)
+  /*
+    WHICH END THE CAPTION GOES. Low, except over something low: the bar (y > 560), or a big
+    circle at the foot of the page with room above it (2026-12-14, the Today walk).
+  */
+  const captionHigh = Boolean(hole && (hole.y > 560 || (hole.y + hole.r > 600 && hole.y - hole.r > 220)))
 
   /*
     MEASURED ON EVERY STEP, AND AGAIN WHENEVER THE PAGE MOVES.
@@ -173,10 +183,17 @@ export function Walkthrough({ onDone }: { onDone: () => void }) {
       const PAD = 10
       const row = r.width > r.height * 2
       const half = Math.sqrt(r.width * r.width + r.height * r.height) / 2
+      /*
+        AND A BLOCK (2026-12-14), the third shape, for the Today walk: a card bigger than an
+        icon both ways — the stage you are on, a walk, a vibe. Capping it at 56 put a coin
+        in the middle of a card the caption was describing whole. It gets the circle that
+        contains it. Nothing on the Yours walk is this shape, so that walk is unchanged.
+      */
+      const block = !row && (r.width > 120 || r.height > 120)
       setHole({
         x: r.x + r.width / 2,
         y: r.y + r.height / 2,
-        r: row ? r.width / 2 + PAD : Math.min(half + PAD, 56),
+        r: row ? r.width / 2 + PAD : block ? half + PAD : Math.min(half + PAD, 56),
       })
     })
   }, [step.target])
@@ -191,6 +208,13 @@ export function Walkthrough({ onDone }: { onDone: () => void }) {
     */
     const el = document.querySelector('[data-testid="' + step.target + '"]')
     el?.scrollIntoView({ block: 'center', behavior: 'auto' })
+    /*
+      A TALL CARD GOES TO THE TOP HALF, so its circle and the caption (low on the screen)
+      do not sit on each other. Just under the sticky header; nothing in the fixed bar moves.
+    */
+    if (el && el.getBoundingClientRect().height > 160 && !el.closest('[data-testid="bottom-nav"]')) {
+      window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 84, behavior: 'auto' })
+    }
     measure()
     window.addEventListener('resize', measure)
     window.addEventListener('scroll', measure, true)
@@ -443,7 +467,12 @@ export function Walkthrough({ onDone }: { onDone: () => void }) {
           a control that moves does not need this file edited — which is the same rule the
           circle itself follows.
         */}
-        {hole && hole.y > 560 ? null : <div className="flex-1" />}
+        {/*
+          AND A BIG CIRCLE LOW ON THE SCREEN (2026-12-14, the Today walk): a card at the foot
+          of the page cannot scroll any higher, so its circle reaches the bottom and white
+          type would sit on a white card. If there is room above it, the caption goes there.
+        */}
+        {captionHigh ? null : <div className="flex-1" />}
 
         <div
           data-testid="walk-say"
@@ -586,7 +615,7 @@ export function Walkthrough({ onDone }: { onDone: () => void }) {
         </div>
 
         {/* The other half of the spacer above. One of the two is always present. */}
-        {hole && hole.y > 560 ? <div className="flex-1" /> : null}
+        {captionHigh ? <div className="flex-1" /> : null}
       </div>
     </div>
   )
@@ -705,7 +734,8 @@ function MentorPick({ onPicked }: { onPicked: () => void }) {
 export function WalkHere() {
   const router = useRouter()
   useEffect(() => {
-    router.replace('/profile?walk=1')
+    /* With Today on (engine/flags.ts), the walk is the story of the app, told over Today. */
+    router.replace(flagOn('today') ? '/today?walk=1' : '/profile?walk=1')
   }, [router])
 
   return (

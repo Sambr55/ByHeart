@@ -354,3 +354,86 @@ export const WALK: WalkStep[] = [
     done: 'TAKE ME IN',
   },
 ]
+
+/**
+ * THE TODAY WALK (2026-12-14) — the story of DUB, in the order the Today screen tells it.
+ *
+ * Sam, on the redesign this walks: "it's about relevant content to you and your situation
+ * in Lisbon. And all the other features such as walks and events are all things you learn
+ * THROUGH." And the new walkthrough is the test of whether the redesign worked, so it
+ * follows the screen exactly: the promise, the loop, where you are, learn it, live it,
+ * the side door through films and music, what's on, a walk, people, the Legend — then the
+ * bar, one tab at a time, and the mentor.
+ *
+ * Every target is a data-testid on components/today/Today.tsx or the bar. The walk drops a
+ * step whose control is not on the screen (no events this fortnight, no walk left to do),
+ * so the count it shows is always the count it walks.
+ */
+export const TODAY_WALK: WalkStep[] = [
+  {
+    id: 'today-story',
+    target: 'today-hero',
+    say: 'Every big app teaches you Brazilian Portuguese. You are going to Lisbon.',
+    more: 'DUB teaches the Portuguese Lisbon speaks — for the situations you are about to be in, here.',
+  },
+  {
+    id: 'today-loop',
+    target: 'today-loop',
+    say: 'Learn it. Say it. Live it.',
+    more: 'Everything in DUB is one of these three. The last one is the one that counts.',
+  },
+  {
+    id: 'today-journey',
+    target: 'today-stage-head',
+    say: 'This is where you are.',
+    more: 'Your path follows why you are here — a trip, a season, or a move — one real situation at a time.',
+  },
+  {
+    id: 'today-learn',
+    target: 'today-learn',
+    say: 'Learn it: one lesson, for one real situation.',
+    more: 'Out loud, until it comes without looking. Only what you can say cold counts.',
+  },
+  {
+    id: 'today-live-here',
+    target: 'today-live-here',
+    say: 'Live it: the places those lessons are for.',
+    more: 'A café, a market, a fado bar — each with the line for walking in, and a walk that joins them up.',
+  },
+  {
+    id: 'today-vibes',
+    target: 'today-vibe',
+    say: 'Or come in through what you already love.',
+    more: 'Film titles, song titles, lines you know by heart — turned into the Portuguese for them.',
+  },
+  {
+    id: 'today-event',
+    target: 'today-event',
+    say: 'What is on in the city, with the Portuguese for the night.',
+    more: 'Tap a lesson under any night and you arrive able to ask.',
+  },
+  {
+    id: 'today-walk',
+    target: 'today-walk',
+    say: 'A language walk: a neighbourhood, a line at every stop.',
+  },
+  {
+    id: 'today-people',
+    target: 'today-table',
+    say: 'Then you have to use it on people. That is the hard part.',
+    more:
+      'A table is a few people who can already say the same things, and agreed not to switch to English for one evening.',
+  },
+  {
+    id: 'today-legend',
+    target: 'today-legend',
+    say: 'And your Legend: introduce yourself to anybody.',
+    more: 'Who you are, where you are from, why you are here — said out loud.',
+  },
+  { id: 'tab-today', target: 'tab-today', say: 'TODAY brings it together, every time you open DUB.' },
+  { id: 'tab-path', target: 'tab-trip', say: 'PATH is your whole journey, as a board.' },
+  { id: 'tab-city', target: 'tab-on', say: 'CITY is the map: every place, every walk, what is on.' },
+  { id: 'tab-ask', target: 'tab-ask', say: 'TRANSLATE, for the moment you are stuck — or point it at a menu.' },
+  { id: 'tab-yours', target: 'tab-yours', say: 'YOURS is everything you have built, and your Legend.' },
+  ...WALK.filter((s) => s.id === 'mentor'),
+]
