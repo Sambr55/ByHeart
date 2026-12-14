@@ -1056,6 +1056,19 @@ function Landing() {
         >
           Show me round first
         </Link>
+        {/*
+          THE FILM, FOR SOMEBODY DECIDING (2026-12-14). Members reach it from Today; a visitor on
+          the front door has not got there yet, and fifty seconds of a Saturday in Lisbon is the
+          quickest honest answer to "what is this?". Quiet, like the line above: COME IN stays
+          the one thing to press.
+        */}
+        <Link
+          href="/film"
+          data-testid="landing-film"
+          className="text-sm text-white/90 underline underline-offset-4"
+        >
+          ▶ Watch the 50-second film
+        </Link>
         {access.signInReady ? (
           <Link href="/signin" className="text-xs text-white/80 underline underline-offset-4">
             Been here before?
