@@ -231,6 +231,16 @@ export function Today() {
           >
             New here? Show me round →
           </button>
+          {/* The film: fifty seconds of what DUB is for, made from these same screens (app/film). */}
+          <Link
+            href="/film"
+            data-testid="today-film"
+            onClick={() => track('today_tool', { tool: 'film' })}
+            className="tap-target ml-5 mt-2 inline-flex items-center text-sm"
+            style={{ color: LEARN }}
+          >
+            ▶ Watch the film
+          </Link>
           {saidCold ? (
             <p className="mt-4 text-sm font-semibold" style={{ color: LIVE }} data-testid="today-proof">
               {saidCold === 1 ? 'One line' : saidCold + ' lines'} said cold so far — that is the number that counts.
