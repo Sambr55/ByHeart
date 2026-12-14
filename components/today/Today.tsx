@@ -2,11 +2,13 @@
 
 import Image from 'next/image'
 import Link from 'next/link'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Wordmark } from '@/components/Wordmark'
 import { BottomNav, BottomNavSpace } from '@/components/BottomNav'
 import { InviteSheet } from '@/components/invite/InviteSheet'
 import { NotAffiliated } from '@/components/NotAffiliated'
+import { Walkthrough } from '@/components/Walkthrough'
+import { TODAY_WALK } from '@/content/walk'
 import { RoomCard } from '@/components/path/RoomCard'
 import { pathLevel, pathView, type PathView } from '@/components/path/progress'
 import { roomLock } from '@/components/path/locks'
@@ -92,6 +94,14 @@ export function Today() {
   const club = useClub()
   const [inviting, setInviting] = useState(false)
   const [peek, setPeek] = useState<string | null>(null)
+  /*
+    THE WALK, ONLY WHEN ASKED (?walk=1): from "Show me round first" at the front door, from
+    /walkthrough, or from the link under the loop. Decided once on mount, as on Yours.
+  */
+  const [walking, setWalking] = useState(false)
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('walk') === '1') setWalking(true)
+  }, [])
 
   const chapter = learner.chapter ?? 'lisbon'
   const city = chapterById(chapter)
@@ -188,7 +198,7 @@ export function Today() {
 
       {/* ─── 1. The promise ─────────────────────────────────────────────── */}
       <section data-testid="today-story" className="relative">
-        <div className="relative h-64 w-full">
+        <div className="relative h-64 w-full" data-testid="today-hero">
           <Image src="/hero/lisbon.jpg" alt="A Lisbon street at golden hour, people at café tables on the cobbles." fill priority sizes="448px" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
           <div className="absolute inset-x-0 bottom-0 px-5 pb-5 text-white">
@@ -208,6 +218,19 @@ export function Today() {
             <Step n="2" tone={LEARN} title="Say it" note="Out loud, until it comes without looking." />
             <Step n="3" tone={LIVE} title="Live it" note="At the counter, on a walk, on a night out." />
           </ol>
+          <button
+            type="button"
+            data-testid="today-show-round"
+            onClick={() => {
+              track('today_tool', { tool: 'walkthrough' })
+              window.scrollTo({ top: 0 })
+              setWalking(true)
+            }}
+            className="tap-target mt-2 inline-flex items-center text-sm"
+            style={{ color: LEARN }}
+          >
+            New here? Show me round →
+          </button>
           {saidCold ? (
             <p className="mt-4 text-sm font-semibold" style={{ color: LIVE }} data-testid="today-proof">
               {saidCold === 1 ? 'One line' : saidCold + ' lines'} said cold so far — that is the number that counts.
@@ -483,6 +506,15 @@ export function Today() {
       <BottomNavSpace />
       <BottomNav />
       {inviting ? <InviteSheet onClose={() => setInviting(false)} /> : null}
+      {walking ? (
+        <Walkthrough
+          steps={TODAY_WALK}
+          onDone={() => {
+            setWalking(false)
+            window.scrollTo({ top: 0 })
+          }}
+        />
+      ) : null}
     </main>
   )
 }
@@ -502,7 +534,7 @@ function StageOpen({
   const places = s.gems.slice(0, 3)
   return (
     <div className="overflow-hidden rounded-3xl bg-bg-elev shadow-[0_6px_24px_rgba(0,0,0,0.08)]">
-      <div className="px-5 pb-4 pt-4">
+      <div className="px-5 pb-4 pt-4" data-testid={isNow ? 'today-stage-head' : undefined}>
         <p className="eyebrow" style={{ color: isNow ? LEARN : undefined }}>
           {/* Named, never numbered: no "stage 2 of 6" to a learner (scripts/quiet-check.mts). */}
           {isNow ? 'You are here' : 'Coming up'}
