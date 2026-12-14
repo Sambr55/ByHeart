@@ -1,5 +1,6 @@
 'use client'
 
+import { NotAffiliated } from '@/components/NotAffiliated'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -2300,6 +2301,8 @@ function Picker() {
       {anyLocked && mounted ? (
         <p className="text-xs leading-relaxed text-muted">{PICKER.locked_note}</p>
       ) : null}
+      {/* The shelf names films, songs and people: say once that none of them is behind DUB (NotAffiliated.tsx). */}
+      <NotAffiliated />
       {/* One quiet mark at the foot of the list, not one per card — eleven cards would
           be eleven logos and no design. */}
       <Wordmark className="mx-auto mt-auto h-3 text-muted" />

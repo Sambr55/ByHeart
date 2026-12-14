@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useClub } from '@/engine/useClub'
+import { useFlag } from '@/engine/flags'
 
 /**
  * Four places, always there.
@@ -128,6 +129,18 @@ const TABS = [
   { href: '/profile', label: 'Yours', d: 'M12 12a4 4 0 100-8 4 4 0 000 8zM4 20a8 8 0 0116 0' },
 ] as const
 
+/*
+  TODAY, FIRST, BEHIND ?today=on (2026-12-14). The dashboard trial (components/today): one
+  screen showing everything DUB does for you, so the walks and what's on are not two
+  scrolls into City. Off, the bar is exactly the four tabs above.
+*/
+const TODAY_TAB = {
+  href: '/today',
+  label: 'Today',
+  testid: 'tab-today',
+  d: 'M4 5h16v15H4zM4 9h16M8 3v4M16 3v4M8 13h3v3H8z',
+} as const
+
 export function BottomNav() {
   const path = usePathname()
   /*
@@ -186,7 +199,11 @@ export function BottomNav() {
     room, a practice, the Legend or the library — and a bar with nothing lit is a map with
     no "you are here", which is most of what "I get lost in my own app" meant.
   */
-  const hereIndex = tabFor(path ?? '')
+  const today = useFlag('today')
+  const tabs = today ? [TODAY_TAB, ...TABS] : TABS
+  const plain = tabFor(path ?? '')
+  const onToday = (path ?? '') === '/today'
+  const hereIndex = today ? (onToday ? 0 : plain < 0 ? -1 : plain + 1) : onToday ? -1 : plain
 
   return (
     <nav
@@ -227,12 +244,12 @@ export function BottomNav() {
                 'translateX(calc(' +
                 (hereIndex * 100 + 50) +
                 'vw / ' +
-                TABS.length +
+                tabs.length +
                 ' - 1.25rem))',
           opacity: hereIndex < 0 ? 0 : 1,
         }}
       />
-      {TABS.map((t, i) => {
+      {tabs.map((t, i) => {
         const here = i === hereIndex
         /*
           One tab is a button, so the row is built from a shared set of props rather than
