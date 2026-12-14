@@ -190,7 +190,8 @@ console.log('\nthe card has no say in it\n')
   const view = readFileSync('app/view.tsx', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
   ok(
     'the front door sends a set-up learner to the Club',
-    /isMember\(learner\) \? '\/club'/.test(view) && /!isMember\(learner\) && !returning\(learner\)/.test(view),
+    /* The Today trial (engine/flags.ts) may send a flagged member to /today instead; off, it is still the Club. */
+    /isMember\(learner\) \? (\(flagOn\('today'\) \? '\/today' : )?'\/club'/.test(view) && /!isMember\(learner\) && !returning\(learner\)/.test(view),
     'even before they have played anything',
   )
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { flagOn } from '@/engine/flags'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { Journey } from '@/components/Journey'
@@ -133,7 +134,8 @@ export function HomeView() {
       already is.
     */
     /* One home (2026-11-03): the Vibes shelf is retired, so a half-set-up record finishes set-up. */
-    router.replace(isMember(learner) ? '/club' : '/start')
+    /* With the Today trial on (engine/flags.ts), a member's front door is the dashboard. */
+    router.replace(isMember(learner) ? (flagOn('today') ? '/today' : '/club') : '/start')
   }, [router])
 
   // Deliberately blank for the one frame between deciding and arriving. A returning

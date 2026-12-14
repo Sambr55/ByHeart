@@ -23,6 +23,12 @@ export type EventName =
   | 'voucher_used'
   | 'draw_entered'
   | 'path_table_nudge'
+  /* The Today dashboard trial (components/today, ?today=on): which block was used. */
+  | 'today_tool'
+  | 'today_event'
+  | 'today_walk'
+  | 'today_table'
+  | 'today_invite'
   | 'push_ask_shown'
   | 'push_ask_dismissed'
   | 'push_prefs'
