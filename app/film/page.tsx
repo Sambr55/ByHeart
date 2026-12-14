@@ -28,8 +28,9 @@ export default function FilmPage() {
         className="max-h-[86svh] w-auto max-w-full rounded-2xl"
         style={{ aspectRatio: '9 / 16' }}
       />
-      <Link href="/today" className="tap-target eyebrow inline-flex items-center text-white/80">
-        ← Back to Today
+      {/* "/" rather than /today: a visitor from the front door has no Today yet, and the front door sends members on to it. */}
+      <Link href="/" className="tap-target eyebrow inline-flex items-center text-white/80">
+        ← Back to DUB
       </Link>
     </main>
   )
