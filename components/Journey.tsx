@@ -1023,51 +1023,20 @@ function Landing() {
           </p>
         ) : null}
         {/*
-          SEE IT FIRST, WITHOUT SIGNING UP FOR ANYTHING. Sam: "add a walkthrough button to
-          the main home page top priority."
-
-          WHY THE FRONT DOOR IS THE RIGHT PLACE FOR IT. The walk was built as the thing
-          that happens once, after the Club welcome, over the real controls on Yours — and
-          it is reachable at /walkthrough so Sam can show it at a festival. That covers
-          somebody already inside and somebody holding Sam's phone. It leaves out the
-          person this screen is for: a stranger deciding in about four seconds whether this
-          is worth a tap, who has no way to find out what DUB is without starting it.
-
-          IT IS SAFE FOR SOMEBODY WITH NO RECORD, which is the thing that had to be checked
-          rather than assumed. The walk keeps only the steps whose targets are on screen —
-          see components/Walkthrough.tsx — so a visitor with nothing gets the four tabs and
-          three more, seven steps, every one of them about a control that is genuinely
-          there. Measured on a fresh profile before this was added: "1 / 7", starting on
-          FIND. A tour that pointed at boards somebody has not filled would be the tour of
-          a screenshot, and it does not do that.
-
-          SECOND, NOT FIRST. COME IN is still the one thing to press — Sam's own read of
-          this screen is that the intro is the hook, and a visitor given two equal buttons
-          has been handed a decision instead of an invitation. So this is a quiet line
-          under it, in the row that already holds the way back for returning members.
-
-          BEFORE "Been here before?" because it is the more likely of the two: everybody
-          arriving here is new, and only some of them have an account.
-        */}
-        <Link
-          href="/walkthrough"
-          data-testid="landing-walk"
-          className="text-sm text-white/90 underline underline-offset-4"
-        >
-          Show me round first
-        </Link>
-        {/*
           THE FILM, FOR SOMEBODY DECIDING (2026-12-14). Members reach it from Today; a visitor on
-          the front door has not got there yet, and fifty seconds of a Saturday in Lisbon is the
-          quickest honest answer to "what is this?". Quiet, like the line above: COME IN stays
-          the one thing to press.
+          the front door has not got there yet, and a Saturday in Lisbon is the quickest honest
+          answer to "what is this?". Quiet: COME IN stays the one thing to press.
+
+          IT REPLACED THE TOUR (2026-12-16). "Show me round first" opened the spotlight walk,
+          whose captions sat over the circle it drew; Sam: "drop it and just use the video".
+          /walkthrough now redirects here.
         */}
         <Link
           href="/film"
           data-testid="landing-film"
           className="text-sm text-white/90 underline underline-offset-4"
         >
-          ▶ Watch the 50-second film
+          ▶ Watch the one-minute film
         </Link>
         {access.signInReady ? (
           <Link href="/signin" className="text-xs text-white/80 underline underline-offset-4">

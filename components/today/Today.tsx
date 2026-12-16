@@ -7,8 +7,6 @@ import { Wordmark } from '@/components/Wordmark'
 import { BottomNav, BottomNavSpace } from '@/components/BottomNav'
 import { InviteSheet } from '@/components/invite/InviteSheet'
 import { NotAffiliated } from '@/components/NotAffiliated'
-import { Walkthrough } from '@/components/Walkthrough'
-import { TODAY_WALK } from '@/content/walk'
 import { RoomCard } from '@/components/path/RoomCard'
 import { pathLevel, pathView, type PathView } from '@/components/path/progress'
 import { roomLock } from '@/components/path/locks'
@@ -94,14 +92,6 @@ export function Today() {
   const club = useClub()
   const [inviting, setInviting] = useState(false)
   const [peek, setPeek] = useState<string | null>(null)
-  /*
-    THE WALK, ONLY WHEN ASKED (?walk=1): from "Show me round first" at the front door, from
-    /walkthrough, or from the link under the loop. Decided once on mount, as on Yours.
-  */
-  const [walking, setWalking] = useState(false)
-  useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('walk') === '1') setWalking(true)
-  }, [])
 
   const chapter = learner.chapter ?? 'lisbon'
   const city = chapterById(chapter)
@@ -218,20 +208,7 @@ export function Today() {
             <Step n="2" tone={LEARN} title="Say it" note="Out loud, until it comes without looking." />
             <Step n="3" tone={LIVE} title="Live it" note="At the counter, on a walk, on a night out." />
           </ol>
-          <button
-            type="button"
-            data-testid="today-show-round"
-            onClick={() => {
-              track('today_tool', { tool: 'walkthrough' })
-              window.scrollTo({ top: 0 })
-              setWalking(true)
-            }}
-            className="tap-target mt-2 inline-flex items-center text-sm"
-            style={{ color: LEARN }}
-          >
-            New here? Show me round →
-          </button>
-          {/* The film: fifty seconds of what DUB is for, made from these same screens (app/film). */}
+          {/* The film: a Saturday of what DUB is for, made from these same screens (app/film). It replaced the tour, 16 Dec. */}
           <Link
             href="/film"
             data-testid="today-film"
@@ -516,15 +493,6 @@ export function Today() {
       <BottomNavSpace />
       <BottomNav />
       {inviting ? <InviteSheet onClose={() => setInviting(false)} /> : null}
-      {walking ? (
-        <Walkthrough
-          steps={TODAY_WALK}
-          onDone={() => {
-            setWalking(false)
-            window.scrollTo({ top: 0 })
-          }}
-        />
-      ) : null}
     </main>
   )
 }
