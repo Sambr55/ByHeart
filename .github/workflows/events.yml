@@ -1,0 +1,55 @@
+# What's on in Lisbon, every Monday, with nobody approving it (Sam, 2026-12-16).
+#
+# Runs scripts/events.mts — gather with web search, verify each row from its own sources,
+# refuse anything with an unknown station or no template — then the drop and push checks,
+# and commits content/calendar/auto.json to main. Vercel deploys main, so the new nights are
+# live (as drops, and in Tuesday's morning alerts) within minutes of this finishing.
+#
+# Needs one repository secret: ANTHROPIC_API_KEY.
+name: Events
+
+on:
+  schedule:
+    - cron: '0 5 * * 1' # Monday 05:00 UTC, before anybody's morning alert
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: events
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Find and verify what is on
+        run: npm run events
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: The drops and the pushes still hold
+        run: |
+          npx next typegen
+          npx tsc --noEmit
+          npm run -s drops
+          npm run -s calendar
+          npm run -s push
+      - name: Publish
+        run: |
+          if git diff --quiet -- content/calendar/auto.json; then
+            echo "Nothing new this week."
+            exit 0
+          fi
+          git config user.name "dub-events[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add content/calendar/auto.json
+          git commit -m "What's on: weekly harvest $(date -u +%Y-%m-%d)"
+          git push

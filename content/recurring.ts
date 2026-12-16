@@ -1382,6 +1382,123 @@ export const RECURRING: Recurring[] = [
       },
     ],
   },
+  /*
+    ADDED 2026-12-16 with the weekly harvest: the two dates between Christmas and the sales
+    that had nothing on them, so the alerts and the tab never go quiet over New Year.
+    NOT REVIEWED by a pt-PT speaker, like the rest of this file.
+  */
+  {
+    id: 'lisbon_passagem_de_ano',
+    chapter: 'lisbon',
+    month: 12,
+    day: 31,
+    event: 'New Year’s Eve on the river — the countdown at Terreiro do Paço',
+    lead: 14,
+    place: { name: 'Terreiro do Paço', area: 'Baixa, on the river' },
+    rooms: [
+      {
+        id: 'rec_ano_onde',
+        chapter: 'lisbon',
+        kind: 'place',
+        title: 'Finding a spot for midnight',
+        why: 'The square fills from ten. The question is not where it is but where you can still see the fireworks.',
+        image: { src: '/bank/natal-rua-augusta.jpg', alt: 'Rua Augusta at night under Christmas lights, the arch at the end and a crowd walking towards the river.', rights_status: 'generated' },
+        lines: [
+          { pt: 'Onde se vê melhor o fogo de artifício?', en: 'Where is the best place to see the fireworks?', when: 'To anybody who looks like they have done this before' },
+          { pt: 'Ainda dá para passar?', en: 'Can we still get through?', when: 'At the edge of the crowd' },
+          { pt: 'A que horas começa?', en: 'What time does it start?', when: 'If you arrive early' },
+        ],
+        release: { ask: 'Ask where you see the fireworks best.', answer: 'Onde se vê melhor o fogo de artifício?' },
+        rung: 2,
+      },
+      {
+        id: 'rec_ano_meia_noite',
+        chapter: 'lisbon',
+        kind: 'moment',
+        title: 'At midnight',
+        why: 'Twelve raisins, one for every chime, and then the thing everybody says to everybody, including strangers.',
+        image: { src: '/bank/two-at-a-bar.jpg', alt: 'Two people at a small outdoor table, glasses raised, a Lisbon street behind them at night.', rights_status: 'generated' },
+        lines: [
+          { pt: 'Bom Ano!', en: 'Happy New Year!', when: 'At midnight, to anybody near you' },
+          { pt: 'Feliz Ano Novo!', en: 'Happy New Year!', when: 'The longer version, just as common' },
+          { pt: 'Tens as passas?', en: 'Have you got the raisins?', when: 'A minute before: twelve, one per chime' },
+        ],
+        release: { ask: 'Wish somebody a happy New Year.', answer: 'Bom Ano!' },
+        rung: 2,
+      },
+      {
+        id: 'rec_ano_invite',
+        chapter: 'lisbon',
+        kind: 'moment',
+        title: 'Asking somebody to come',
+        why: 'Nobody wants to spend midnight alone in a crowd. Ask early.',
+        image: { src: '/bank/two-at-a-bar.jpg', alt: 'Two people at a small outdoor table with glasses of white wine, turned towards each other, a Lisbon street behind them at dusk.', rights_status: 'generated' },
+        lines: [
+          { pt: 'Queres passar o Ano Novo comigo?', en: 'Do you want to spend New Year with me?', when: 'The ask' },
+          { pt: 'Vamos ao Terreiro do Paço.', en: 'Let us go to Terreiro do Paço.', when: 'The plan' },
+          { pt: 'Encontramo-nos às onze.', en: 'Let us meet at eleven.', when: 'To make saying yes easy' },
+        ],
+        release: { ask: 'Ask somebody to spend New Year with you.', answer: 'Queres passar o Ano Novo comigo?' },
+        rung: 3,
+      },
+    ],
+    sources: [
+      {
+        fact: 'Lisbon’s New Year’s Eve fireworks and concert are at Terreiro do Paço every year; twelve raisins at midnight is the Portuguese custom',
+        where: 'common knowledge in Lisbon; the Câmara’s programme each December',
+        checked: '2026-12-16',
+      },
+    ],
+  },
+  {
+    id: 'lisbon_dia_de_reis',
+    chapter: 'lisbon',
+    month: 1,
+    day: 6,
+    event: 'Dia de Reis — the last bolo-rei of Christmas',
+    lead: 10,
+    place: { name: 'Any pastelaria', area: 'the whole city' },
+    purposes: ['staying', 'moving'],
+    rooms: [
+      {
+        id: 'rec_reis_bolo',
+        chapter: 'lisbon',
+        kind: 'errand',
+        title: 'Buying a bolo-rei',
+        why: 'Every pastelaria has them stacked in the window until the sixth. They are sold whole, by half, or by weight.',
+        image: { src: '/bank/room-regular-cafe.jpg', alt: 'A Lisbon café counter with a glass case of cakes and pastries.', rights_status: 'generated' },
+        lines: [
+          { pt: 'Um bolo-rei, se faz favor.', en: 'A bolo-rei, please.', when: 'At the counter' },
+          { pt: 'Pode ser meio?', en: 'Can I have half?', when: 'If a whole one is too much' },
+          { pt: 'Tem bolo-rainha?', en: 'Do you have bolo-rainha?', when: 'The version without the candied fruit' },
+        ],
+        release: { ask: 'Ask for half a bolo-rei.', answer: 'Pode ser meio?' },
+        rung: 2,
+      },
+      {
+        id: 'rec_reis_fava',
+        chapter: 'lisbon',
+        kind: 'moment',
+        title: 'Whoever gets the bean',
+        why: 'There is a dried bean baked inside. Whoever finds it in their slice buys next year’s cake, and everybody at the table will say so.',
+        image: { src: '/bank/room-table-for-two.jpg', alt: 'A small table for two with coffee cups and a plate between them.', rights_status: 'generated' },
+        lines: [
+          { pt: 'Calhou-me a fava!', en: 'I got the bean!', when: 'When it is in your slice' },
+          { pt: 'Para o ano pagas tu.', en: 'Next year you are paying.', when: 'What everybody says to whoever got it' },
+          { pt: 'Bom Dia de Reis!', en: 'Happy Twelfth Night!', when: 'On the sixth' },
+        ],
+        release: { ask: 'Say you got the bean.', answer: 'Calhou-me a fava!' },
+        rung: 2,
+      },
+    ],
+    sources: [
+      {
+        fact: 'Bolo-rei is eaten from Christmas to Dia de Reis on 6 January; the fava baked inside means the finder pays for next year’s',
+        where: 'common knowledge in Portugal',
+        checked: '2026-12-16',
+      },
+    ],
+  },
 ]
 
 /**

@@ -3,7 +3,7 @@ import { dayKey, notificationFor, pickLine } from '@/content/daily-line'
 import { db } from '@/lib/db'
 import { pushConfigured, pushKeys, pushSubjectOk, sendPush } from '@/lib/push'
 import type { ChapterId } from '@/content/chapters'
-import { dueToday, local, pathLine, tableSoon, weeklyGem, type Push } from '@/lib/push-plan'
+import { dueToday, eventAlert, local, pathLine, tableSoon, weeklyGem, type Push } from '@/lib/push-plan'
 import { daysAway, nudgeBody, pushNudgeDue } from '@/lib/nudge'
 import { billingConfigured, entitlementsForUser } from '@/lib/billing'
 import { entitlementsForDevice } from '@/lib/comp'
@@ -54,7 +54,7 @@ interface Row {
     /** What the app has already shown them, so a notification never repeats it. */
     lines_seen?: string[]
     purpose?: 'visiting' | 'staying' | 'moving' | null
-    profile?: { gender?: 'm' | 'f' | null } | null
+    profile?: { gender?: 'm' | 'f' | null; genres?: string[] | null } | null
     /** Lisbon, Cascais or Sintra: Monday's place is in their own (2026-11-05). */
     chapter?: ChapterId | null
   } | null
@@ -118,9 +118,10 @@ export async function GET(request: Request) {
 
   let week = 0
   let nudged = 0
+  let events = 0
   for (const row of rows) {
     const { hour, day, weekday } = local(row.time_zone)
-    const topics = row.topics ?? ['week', 'table']
+    const topics = row.topics ?? ['week', 'table', 'events']
 
     /*
       MONDAY'S PLACE, if it is switched on for everybody and this phone has not said no.
@@ -171,6 +172,19 @@ export async function GET(request: Request) {
     if (!force && row.last_line_at && local(row.time_zone, row.last_line_at).day === day) {
       skipped++
       continue
+    }
+
+    /*
+      WHAT'S ON, BEFORE THE PATH (2026-12-16): something new in their city this month, or
+      tomorrow's night they were told about — in the morning slot, never as well as the
+      line, and capped so the path keeps most mornings. See eventAlert in lib/push-plan.ts.
+    */
+    if (on('PUSH_EVENTS') && topics.includes('events')) {
+      const event = eventAlert(row.state, row.sent ?? [], day)
+      if (event) {
+        if ((await deliver(row, event, true)) === 'sent') events++
+        continue
+      }
     }
 
     /*
@@ -242,5 +256,5 @@ export async function GET(request: Request) {
   }
 
   /* keys and subject: whether a 403 is ours (see lib/push.ts). Never the values. */
-  return NextResponse.json({ ok: true, considered: rows.length, sent, skipped, expired, failed: failures, week, tables, nudged, keys: pushKeys(), subject: pushSubjectOk() })
+  return NextResponse.json({ ok: true, considered: rows.length, sent, skipped, expired, failed: failures, week, tables, nudged, events, keys: pushKeys(), subject: pushSubjectOk() })
 }

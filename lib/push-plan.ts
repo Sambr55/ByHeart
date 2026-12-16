@@ -17,6 +17,11 @@
  *   TABLES: who is coming to the table you are hosting, and a reminder before it sits.
  *   Both are written here and sent only when PUSH_WEEKLY / PUSH_TABLES say 'on'.
  *
+ *   WHAT'S ON (2026-12-16): when something new opens in their city — a gig, a match, a fado
+ *   night, an exhibition closing — the morning slot announces it, with the invitation line
+ *   from its lesson, at most twice a week; and the evening before, one line for the door.
+ *   See eventAlert. Sent only when PUSH_EVENTS says 'on'.
+ *
  *   Every URL carries ?n=<kind>, which the app reads on arrival (components/Native.tsx)
  *   to count opens. Without it nobody can tell whether any of this is worth sending.
  */
@@ -24,14 +29,17 @@ import { pathUnits } from '@/content/path'
 import type { Purpose } from '@/content/situations'
 import { said } from '@/content/speaker'
 import { chapterOfBairro, gemOfTheWeekIn, weekStart } from '@/content/gems'
-import { chapterById, chapterIdOf, type ChapterId } from '@/content/chapters'
+import { DEFAULT_CHAPTER, chapterById, chapterIdOf, type ChapterId } from '@/content/chapters'
 import { pathView, type PathRecord } from '@/components/path/progress'
 import { isFreeRoom } from '@/lib/entitlements'
+import { dropsFor, dropWhen } from '@/content/feed'
+import type { Drop } from '@/content/drops'
+import type { Genre } from '@/content/calendar'
 
 export type Cadence = 'daily' | 'three' | 'off'
 export const CADENCES: Cadence[] = ['daily', 'three', 'off']
-export type Topic = 'week' | 'table'
-export const TOPICS: Topic[] = ['week', 'table']
+export type Topic = 'week' | 'table' | 'events'
+export const TOPICS: Topic[] = ['week', 'table', 'events']
 
 export interface Push {
   /** Recorded in push_subscriptions.sent, so nothing goes twice. */
@@ -193,4 +201,98 @@ export function local(tz: string, when: Date = new Date()): { hour: number; day:
   } catch {
     return { hour: when.getUTCHours(), day: when.toISOString().slice(0, 10), weekday: when.getUTCDay() }
   }
+}
+
+/* ------------------------------------------------------------------ what's on */
+
+/** How far ahead an event is worth a lock screen. Further out it waits for a later morning. */
+export const EVENT_HORIZON_DAYS = 30
+/** Event alerts in any seven days. The path line has the other mornings. */
+export const EVENT_CAP = 2
+
+const isoDay = (d: Date) => d.toISOString().slice(0, 10)
+const addDays = (day: string, n: number) => {
+  const d = new Date(day + 'T00:00:00Z')
+  d.setUTCDate(d.getUTCDate() + n)
+  return isoDay(d)
+}
+
+/** The ids already sent for a drop: `drop:<id>:<day>` for the announcement, `eve:<id>` for the night before. */
+const announced = (sent: readonly string[], id: string) => sent.some((s) => s.startsWith('drop:' + id + ':'))
+
+/**
+ * THE LONG LIFE OF DUB, in one function (Sam, 2026-12-16: "daily alerts becoming the
+ * longevity of dub… a new event popping up, behind which is a lesson").
+ *
+ * A path runs out; the city does not. Every week the harvest (scripts/events.mts) adds what
+ * is on, each night becomes a drop with four rooms ending in an invitation, and this picks
+ * the one to announce this morning:
+ *
+ *   THE EVE FIRST. If they were told about something and it is tomorrow, the morning before
+ *   gets one line for the door. That is the alert most likely to be used.
+ *   THEN SOMETHING NEW, in the order the Club already ranks drops for them (why they are
+ *   here, the genres they chose), happening in the next month, never announced before,
+ *   and no more than EVENT_CAP in seven days so the path keeps its mornings.
+ *
+ * Null when there is nothing worth the slot, and the path line goes as usual.
+ */
+export function eventAlert(
+  state:
+    | {
+        chapter?: string | null
+        purpose?: Purpose | null
+        profile?: { genres?: string[] | null } | null
+      }
+    | null
+    | undefined,
+  sent: readonly string[],
+  /** The subscriber's own date, YYYY-MM-DD. */
+  today: string,
+  now: Date = new Date(),
+): Push | null {
+  const chapter = chapterIdOf(state?.chapter ?? null) ?? DEFAULT_CHAPTER
+  const genres = (state?.profile?.genres ?? null) as Genre[] | null
+  const drops: Drop[] = dropsFor(chapter, now, false, genres, state?.purpose ?? null).flatMap((c) =>
+    c.kind === 'situation' && c.drop ? [c.drop] : [],
+  )
+  const first = (d: Drop) => d.situations[0]
+  const url = (d: Drop, kind: string) => '/errand/' + first(d).id + '?n=' + kind
+
+  /* The evening before something they were told about. */
+  const tomorrow = addDays(today, 1)
+  for (const d of drops) {
+    if (d.on !== tomorrow || !announced(sent, d.id) || sent.includes('eve:' + d.id)) continue
+    const door = first(d).release
+    return {
+      id: 'eve:' + d.id,
+      title: 'Tomorrow: ' + d.event,
+      body: '“' + door.answer + '” — ' + door.ask,
+      url: url(d, 'eve'),
+      tag: 'dub-event',
+    }
+  }
+
+  /* Something new, within the cap. */
+  const weekAgo = addDays(today, -6)
+  const recent = sent.filter((s) => {
+    const m = /^drop:.+:(\d{4}-\d{2}-\d{2})$/.exec(s)
+    return m ? m[1] >= weekAgo : false
+  }).length
+  if (recent >= EVENT_CAP) return null
+  const horizon = addDays(today, EVENT_HORIZON_DAYS)
+  for (const d of drops) {
+    if (d.on < today || d.on > horizon || announced(sent, d.id)) continue
+    /* The invitation is the point of every drop, and it is the last room. */
+    const invite = d.situations[d.situations.length - 1]
+    const line = invite.lines[0]
+    if (!line) continue
+    return {
+      id: 'drop:' + d.id + ':' + today,
+      title: d.event + ' · ' + dropWhen(d),
+      body: '“' + line.pt + '” — ' + line.en,
+      url: url(d, 'event'),
+      tag: 'dub-event',
+    }
+  }
+  return null
 }

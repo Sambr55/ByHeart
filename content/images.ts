@@ -243,6 +243,12 @@ export const IMAGE_BANK: Record<string, BankImage> = {
     alt: 'Empty seats in a stadium stand, rows running away in the late afternoon.',
     rights_status: 'generated',
   },
+  /* The fado template's ground (2026-12-16). The same picture the standing fado room was briefed for. */
+  fado_house: {
+    src: '/bank/room-fado-house.jpg',
+    alt: 'Inside a small fado house before it starts: a Portuguese guitar against a chair, one low lamp, empty tables.',
+    rights_status: 'generated',
+  },
   /*
     THE THIRTEEN LEGEND QUESTIONS, generated 2026-09-24 for the collection grid.
 
