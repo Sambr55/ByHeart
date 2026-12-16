@@ -7,7 +7,7 @@ export const metadata = {
 }
 
 /**
- * THE FILM (2026-12-14): "A Saturday in Lisbon", a minute long (61 s since 16 Dec: the morning alert and the translator were added), made from the app's own screens
+ * THE FILM (2026-12-14): "A Saturday in Lisbon", a minute long (65 s since 16 Dec: the morning alert, the Google map and the translator were added), made from the app's own screens
  * and lines (~/Projects/dub-walkthrough-video). Linked from Today and the front door; it replaced the
  * guided walk (/walkthrough redirects here).
  *
