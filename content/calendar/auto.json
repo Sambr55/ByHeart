@@ -1,1 +1,284 @@
-[]
+[
+  {
+    "id": "auto_sporting_v_estoril_20261222",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "match",
+    "genre": "sport_national",
+    "on": "2026-12-22",
+    "name": "Sporting v Estoril",
+    "where": {
+      "name": "Estádio José Alvalade",
+      "area": "Alvalade",
+      "station": "Campo Grande"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "sources": [
+      "https://sporting.pt/noticias/bilhetes-para-a-recepcao-ao-fc-barcelona-disponiveis-a-partir-de-11-de-novembro",
+      "https://www.estorilpraia.pt/"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_benfica_v_sporting_20261229",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "match",
+    "genre": "sport_national",
+    "on": "2026-12-29",
+    "name": "Benfica v Sporting",
+    "where": {
+      "name": "Estádio da Luz",
+      "area": "Benfica",
+      "station": "Colégio Militar"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "sources": [
+      "https://www.ligaportugal.pt/news/29177/calendario-definido-ate-a-18.a-jornada"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_new_year_s_concert_with_the_lisbon_metro_20270101",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "concert",
+    "genre": "classical_trad",
+    "on": "2027-01-01",
+    "name": "New Year's Concert with the Lisbon Metropolitan Orchestra at the CCB",
+    "where": {
+      "name": "Centro Cultural de Belém, Main Auditorium",
+      "area": "Belém",
+      "station": "Belém"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "tickets": "https://www.bol.pt/Comprar/Bilhetes/179846-concerto_de_ano_novo_2027_oml-ccb/",
+    "sources": [
+      "https://www.ccb.pt/en/evento/new-years-concert-2027/2027-01-01/"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_muse_at_the_meo_arena_20270110",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "concert",
+    "genre": "rock_pop",
+    "on": "2027-01-10",
+    "name": "Muse at the MEO Arena",
+    "where": {
+      "name": "MEO Arena",
+      "area": "Parque das Nações",
+      "station": "Oriente"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "tickets": "https://blueticket.meo.pt/en/event/16648/muse-the-wow-signal-europa-tour",
+    "sources": [
+      "https://arena.meo.pt/agenda/muse-the-wow-signal-europa-tour_pt/16648",
+      "https://www.livenation.pt/event/muse-the-wow-signal-europa-tour-lisboa-tickets-edp1702357"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_salao_lisboa_at_the_museu_de_lisboa_unti_20270110",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "exhibition",
+    "genre": "classical_trad",
+    "on": "2027-01-10",
+    "name": "Salão Lisboa at the Museu de Lisboa, until 10 Jan",
+    "where": {
+      "name": "Museu de Lisboa – Palácio Pimenta",
+      "area": "Campo Grande",
+      "station": "Campo Grande"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "sources": [
+      "https://museudelisboa.pt/en/events/28888-exhibition-salao-lisboa/"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_strauss_s_symphonia_domestica_with_the_p_20270110",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "concert",
+    "genre": "classical_trad",
+    "on": "2027-01-10",
+    "name": "Strauss's Symphonia Domestica with the Portuguese Symphony Orchestra at the CCB",
+    "where": {
+      "name": "Centro Cultural de Belém, Main Auditorium",
+      "area": "Belém",
+      "station": "Belém"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "sources": [
+      "https://www.ccb.pt/en/eventos/category/performances/"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_tribute_to_rodrigo_fado_night_at_the_ccb_20270114",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "fado",
+    "genre": "classical_trad",
+    "on": "2027-01-14",
+    "name": "Tribute to Rodrigo, fado night at the CCB",
+    "where": {
+      "name": "Centro Cultural de Belém, Main Auditorium",
+      "area": "Belém",
+      "station": "Belém"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "sources": [
+      "https://www.museudofado.pt/evento/tributo-a-rodrigo-o-fado-e-a-vida"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_mahler_s_fifth_symphony_with_the_portugu_20270117",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "concert",
+    "genre": "classical_trad",
+    "on": "2027-01-17",
+    "name": "Mahler's Fifth Symphony with the Portuguese Youth Orchestra at the CCB",
+    "where": {
+      "name": "Centro Cultural de Belém, Main Auditorium",
+      "area": "Belém",
+      "station": "Belém"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "sources": [
+      "https://www.ccb.pt/en/eventos/category/performances/"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_bullet_for_my_valentine_and_pendulum_at_20270121",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "concert",
+    "genre": "rock_pop",
+    "on": "2027-01-21",
+    "name": "Bullet for My Valentine and Pendulum at Campo Pequeno",
+    "where": {
+      "name": "Sagres Campo Pequeno",
+      "area": "Avenidas Novas",
+      "station": "Campo Pequeno"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "tickets": "https://bilheteira.fnac.pt/Evento-561507/BULLET-FOR-MY-VALENTINE-PENDULUM",
+    "sources": [
+      "https://bilheteira.fnac.pt/Evento-561507/BULLET-FOR-MY-VALENTINE-PENDULUM",
+      "https://www.agendalx.pt/events/event/bullet-for-my-valentine-2/?lang=en"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_tiago_nacarato_at_the_ccb_20270123",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "concert",
+    "genre": "rock_pop",
+    "on": "2027-01-23",
+    "name": "Tiago Nacarato at the CCB",
+    "where": {
+      "name": "Centro Cultural de Belém, Main Auditorium",
+      "area": "Belém",
+      "station": "Belém"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "sources": [
+      "https://www.ccb.pt/en/eventos/category/performances/"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_profjam_at_the_coliseu_20270127",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "concert",
+    "genre": "rock_pop",
+    "on": "2027-01-27",
+    "name": "ProfJam at the Coliseu",
+    "where": {
+      "name": "Coliseu dos Recreios",
+      "area": "Baixa",
+      "station": "Restauradores"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "sources": [
+      "https://coliseulisboa.com/eventos/profjam-no-coliseu/"
+    ],
+    "verified": true
+  },
+  {
+    "id": "auto_coexistences_jewellery_and_the_beauty_of_20270131",
+    "chapter": "lisbon",
+    "kind": "event",
+    "shape": "exhibition",
+    "genre": "classical_trad",
+    "on": "2027-01-31",
+    "name": "Coexistences: Jewellery and the Beauty of the World at MUDE, until 31 Jan",
+    "where": {
+      "name": "MUDE – Museu do Design",
+      "area": "Baixa",
+      "station": "Baixa-Chiado"
+    },
+    "purposes": [
+      "visiting",
+      "staying",
+      "moving"
+    ],
+    "sources": [
+      "https://mude.pt/"
+    ],
+    "verified": true
+  }
+]
