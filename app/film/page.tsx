@@ -3,13 +3,13 @@ import Link from 'next/link'
 export const metadata = {
   title: 'A Saturday in Lisbon — DUB',
   description:
-    'Fifty seconds of DUB: the Portuguese for a real Saturday in Lisbon, learned on the phone and said for real.',
+    'A minute of DUB: the Portuguese for a real Saturday in Lisbon, learned on the phone and said for real.',
 }
 
 /**
- * THE FILM (2026-12-14): "A Saturday in Lisbon", fifty seconds, made from the app's own screens
- * and lines (~/Projects/dub-walkthrough-video). Linked from Today beside the guided walk: the
- * walk shows where everything is, the film shows what it is for.
+ * THE FILM (2026-12-14): "A Saturday in Lisbon", a minute long (65 s since 16 Dec: the morning alert, the Google map and the translator were added), made from the app's own screens
+ * and lines (~/Projects/dub-walkthrough-video). Linked from Today and the front door; it replaced the
+ * guided walk (/walkthrough redirects here).
  *
  * A plain player on purpose: the phone's own controls, sound off until the viewer presses play
  * (browsers refuse autoplay with sound, and a muted autoplay would hide the music and the
