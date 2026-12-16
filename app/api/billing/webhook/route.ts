@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 import { recordWebhook, stripe, syncSubscription } from '@/lib/billing'
+import { mark } from '@/lib/health'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -32,6 +33,8 @@ export async function POST(request: Request) {
     event = await s.webhooks.constructEventAsync(raw, signature, secret)
   } catch (err) {
     console.error('[stripe] bad signature', err)
+    // Only when Stripe signed it at all: a bare POST from anyone is not worth an alert.
+    if (signature) await mark('webhook_signature', String((err as Error).message).slice(0, 200))
     return NextResponse.json({ error: 'bad signature' }, { status: 400 })
   }
 
@@ -88,6 +91,7 @@ export async function POST(request: Request) {
   } catch (err) {
     // A 500 makes Stripe retry, which is what we want for a transient database blip.
     console.error('[stripe] handler failed for ' + event.type, err)
+    await mark('webhook_error', event.type + ': ' + String((err as Error).message))
     return NextResponse.json({ error: 'handler failed' }, { status: 500 })
   }
 

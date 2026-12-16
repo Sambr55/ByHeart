@@ -146,3 +146,32 @@ export async function sendNudgeEmail(o: {
     headers: { 'List-Unsubscribe': '<' + o.unsubscribeUrl + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   })
 }
+
+/**
+ * THE DAILY HEALTH EMAIL, to whoever runs DUB (ALERT_EMAIL), from app/api/cron/health.
+ * Plain on purpose: it is read when something is broken.
+ */
+export async function sendHealthEmail(o: { to: string; checks: { name: string; ok: boolean; detail: string }[] }): Promise<boolean> {
+  const failing = o.checks.filter((c) => !c.ok)
+  const subject = failing.length
+    ? 'DUB: ' + failing.length + ' thing' + (failing.length === 1 ? '' : 's') + ' need' + (failing.length === 1 ? 's' : '') + ' fixing — ' + failing[0].name
+    : 'DUB: all clear this week'
+  const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const ordered = [...failing, ...o.checks.filter((c) => c.ok)]
+  const text =
+    (failing.length ? 'Needs fixing:\n' + failing.map((c) => '✗ ' + c.name + ' — ' + c.detail).join('\n') + '\n\n' : 'Everything checked is working.\n\n') +
+    'Working:\n' + o.checks.filter((c) => c.ok).map((c) => '✓ ' + c.name + ' — ' + c.detail).join('\n') + '\n\n— the DUB daily check'
+  const html = `<!doctype html>
+<div style="font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:40rem;margin:0 auto;padding:24px;color:#111">
+  <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#888;margin:0 0 16px">DUB · daily check</p>
+  <h1 style="font-size:20px;margin:0 0 16px">${failing.length ? esc(String(failing.length)) + ' to fix' : 'All clear'}</h1>
+  <table style="border-collapse:collapse;width:100%;font-size:14px;line-height:1.45">
+    ${ordered
+      .map(
+        (c) => `<tr><td style="padding:8px 8px 8px 0;vertical-align:top;color:${c.ok ? '#1f7a3a' : '#a8492f'};font-weight:700">${c.ok ? '✓' : '✗'}</td><td style="padding:8px 0;vertical-align:top"><strong>${esc(c.name)}</strong><br><span style="color:#444">${esc(c.detail)}</span></td></tr>`,
+      )
+      .join('')}
+  </table>
+</div>`
+  return deliver({ to: o.to, subject, text, html })
+}
