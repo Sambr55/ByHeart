@@ -9,7 +9,7 @@
 import { emptyLearner } from '../engine/learner'
 import { pathUnits } from '../content/path'
 import { isFreeRoom } from '../lib/entitlements'
-import { dueToday, local, pathLine, tableJoined, tableSoon, weeklyGem } from '../lib/push-plan'
+import { EVENT_CAP, dueToday, eventAlert, local, pathLine, tableJoined, tableSoon, weeklyGem } from '../lib/push-plan'
 
 const problems: string[] = []
 const ok = (label: string, cond: boolean, detail = '') => {
@@ -90,6 +90,23 @@ const j = tableJoined({ code: 'abc', guest: 'Ana', place: 'Tasca do Chico', sits
 ok('the host hears who is coming', j.title === 'Ana is coming to your table' && j.body === 'Tasca do Chico · Thu 7pm', j.body)
 const s = tableSoon({ code: 'abc', place: 'Tasca do Chico', sits_at: '2026-11-05T19:00:00Z', hosting: false }, 'Europe/Lisbon')
 ok('a guest gets a reminder that opens the table', s.url === '/t/abc?n=table' && s.tag === 'dub-table-abc', s.title)
+
+/* WHAT'S ON (2026-12-16): New Year's Eve is a recurring drop, so this holds every December. */
+{
+  const at = new Date('2026-12-16T08:00:00Z')
+  const st = { chapter: 'lisbon', purpose: 'visiting' as const }
+  const a = eventAlert(st, [], '2026-12-16', at)
+  ok('something on this month becomes the morning alert', !!a && a.id.startsWith('drop:') && a.id.endsWith(':2026-12-16') && a.url.includes('n=event'), a?.title + ' / ' + a?.body)
+  ok('its body is the invitation, in Portuguese first', !!a && a.body.startsWith('“'), a?.body)
+  const dropId = a ? a.id.slice(5, -11) : ''
+  const b = eventAlert(st, a ? [a.id] : [], '2026-12-17', new Date('2026-12-17T08:00:00Z'))
+  ok('the same night is never announced twice', !b || !b.id.startsWith('drop:' + dropId + ':'), b?.id)
+  const full = Array.from({ length: EVENT_CAP }, (_, i) => 'drop:x' + i + ':2026-12-14')
+  ok('at most ' + EVENT_CAP + ' a week', eventAlert(st, full, '2026-12-16', at) === null)
+  ok('and the cap lets go after a week', eventAlert(st, full, '2026-12-21', new Date('2026-12-21T08:00:00Z')) !== null)
+  const eve = eventAlert(st, ['drop:lisbon_passagem_de_ano_2026:2026-12-20', ...full.map((x) => x.replace('12-14', '12-29'))], '2026-12-30', new Date('2026-12-30T08:00:00Z'))
+  ok('the day before a night they were told about, one line for the door', eve?.id === 'eve:lisbon_passagem_de_ano_2026' && eve.title.startsWith('Tomorrow: '), eve?.id + ' ' + eve?.body)
+}
 
 if (problems.length) {
   console.log('\n' + problems.length + ' problem(s)')

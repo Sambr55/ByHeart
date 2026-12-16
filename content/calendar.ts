@@ -16,7 +16,9 @@ import type { ChapterId } from '@/content/chapters'
 import { LISBON_2026_10 } from '@/content/calendar/lisbon-2026-10'
 import { LISBON_2026_11 } from '@/content/calendar/lisbon-2026-11'
 import { LISBON_2026_12 } from '@/content/calendar/lisbon-2026-12'
+import { LISBON_AUTO } from '@/content/calendar/auto'
 import type { Purpose } from '@/content/situations'
+import type { TemplateKind } from '@/content/drop-templates'
 
 /**
  * What kind of thing it is, which is what decides who it is for.
@@ -108,7 +110,7 @@ export interface CalendarRow {
    * a queue and a result. Absent means nothing drafts from it, which is right for a holiday
    * — "things are shut" is not an evening you go to.
    */
-  shape?: 'concert' | 'match' | 'exhibition'
+  shape?: TemplateKind
   /**
    * What sort of thing it is to somebody deciding whether they care.
    *
@@ -193,7 +195,13 @@ export interface CalendarRow {
  * without anybody deciding it should, which is exactly the property this content must not
  * have.
  */
-export const CALENDAR: CalendarRow[] = [...LISBON_2026_10, ...LISBON_2026_11, ...LISBON_2026_12]
+export const CALENDAR: CalendarRow[] = [...LISBON_2026_10, ...LISBON_2026_11, ...LISBON_2026_12, ...LISBON_AUTO]
+/*
+  EXCEPT THE WEEKLY HARVEST (2026-12-16), which joins on its own. Sam decided events should
+  publish without anybody approving them, so content/calendar/auto.ts is the one file that
+  is imported once and then filled by a machine every Monday — see that file for the checks
+  that stand in for the person.
+*/
 
 /** Rows that are live for a date: verified, in window, and not past their review date. */
 export function rowsFor(chapter: ChapterId, now: Date = new Date()): CalendarRow[] {

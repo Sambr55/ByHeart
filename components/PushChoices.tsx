@@ -18,7 +18,7 @@ import { PushToggle } from '@/components/PushToggle'
  * because a phone has its own subscription and a second phone may want something else.
  */
 type Cadence = 'daily' | 'three' | 'off'
-type Topic = 'week' | 'table'
+type Topic = 'week' | 'table' | 'events'
 
 const READY = Boolean(process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY)
 
@@ -29,6 +29,11 @@ const CADENCE: { id: Cadence; label: string }[] = [
 ]
 
 const TOPIC: { id: Topic; label: string; note: string }[] = [
+  {
+    id: 'events',
+    label: 'What’s on',
+    note: 'A gig, a match or a fado night coming up, and the Portuguese for it. Twice a week at most.',
+  },
   {
     id: 'week',
     label: 'This week in Lisbon',
@@ -45,7 +50,7 @@ export function PushChoices() {
   const [on, setOn] = useState(false)
   const [endpoint, setEndpoint] = useState<string | null>(null)
   const [cadence, setCadence] = useState<Cadence>('daily')
-  const [topics, setTopics] = useState<Topic[]>(['week', 'table'])
+  const [topics, setTopics] = useState<Topic[]>(['week', 'table', 'events'])
   const [saved, setSaved] = useState<'idle' | 'saving' | 'saved' | 'failed'>('idle')
   const [blocked, setBlocked] = useState(false)
   useEffect(() => {

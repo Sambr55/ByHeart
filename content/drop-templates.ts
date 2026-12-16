@@ -186,10 +186,18 @@ export function roomFor(room: TemplateRoom, kind: VenueKind): TemplateRoom {
   return v ? { ...room, lines: v.lines, release: v.release, image: v.image ?? room.image } : room
 }
 
+/**
+ * What sort of evening (or afternoon) a template teaches. `fado`, `exhibition` and `festival`
+ * joined `concert` and `match` on 2026-12-16, when the calendar started filling itself every
+ * week (scripts/events.mts): a weekly harvest finds far more than gigs and football, and a
+ * row whose shape has no template drafts nothing.
+ */
+export type TemplateKind = 'concert' | 'match' | 'exhibition' | 'fado' | 'festival'
+
 export interface DropTemplate {
   id: string
   /** What sort of evening this is. A candidate is matched to a template by this. */
-  kind: 'concert' | 'match' | 'exhibition'
+  kind: TemplateKind
   /** What a candidate must supply before this template can be filled. */
   needs: Slot[]
   rooms: TemplateRoom[]
@@ -525,6 +533,259 @@ export const DROP_TEMPLATES: DropTemplate[] = [
         release: {
           ask: 'Ask somebody to come and watch on the {day_en}.',
           answer: 'Queres vir ver o jogo comigo no dia {day}?',
+        },
+        rung: 3,
+      },
+    ],
+  },
+  /*
+    THREE MORE SHAPES, 2026-12-16, so the weekly harvest has something to say about the
+    evenings Lisbon actually has: a fado night, an exhibition before it closes, a festival or
+    street party. Sam: "I don't need to approve events. Just make them happen."
+
+    Same four-step bargain as the concert: where it is, getting in, getting there, and the
+    invitation that is the point of the rest. NOT REVIEWED BY A NATIVE SPEAKER, like every
+    template in this file; one reviewer's sitting covers all five.
+  */
+  {
+    id: 'fado',
+    kind: 'fado',
+    needs: ['event', 'venue', 'station', 'day', 'day_en'],
+    review: 'needs-review',
+    rooms: [
+      {
+        id: 'where',
+        kind: 'place',
+        title: 'Finding the fado',
+        why: 'Fado houses hide behind small doors on steep streets, and the sign is often just a lamp. One question gets you there.',
+        image: 'fado_house',
+        lines: [
+          { pt: 'Onde é o concerto de fado?', en: 'Where is the fado concert?', when: 'To anybody on the street' },
+          { pt: 'É aqui?', en: 'Is it here?', when: 'At a door that might be it' },
+          { pt: 'A que horas começa?', en: 'What time does it start?', when: 'At the door' },
+        ],
+        release: { ask: 'Ask what time it starts.', answer: 'A que horas começa?' },
+        rung: 2,
+      },
+      {
+        id: 'seat',
+        kind: 'errand',
+        title: 'A seat for the night',
+        why: 'Many fado houses seat you for dinner and the singing comes between courses. Worth knowing before you sit down.',
+        image: 'box_office',
+        lines: [
+          { pt: 'Ainda há lugares?', en: 'Are there still seats?', when: 'At the door or the box office' },
+          { pt: 'Temos reserva para dois.', en: 'We have a booking for two.', when: 'If you booked' },
+          { pt: 'É preciso jantar?', en: 'Do we have to have dinner?', when: 'Before you sit down' },
+        ],
+        release: { ask: 'Ask whether there are still seats.', answer: 'Ainda há lugares?' },
+        rung: 2,
+      },
+      {
+        id: 'listen',
+        kind: 'moment',
+        title: 'When the lights go down',
+        why: 'Fado is listened to in silence, and somebody will say so. After the song is the moment to say something back.',
+        image: 'fado_house',
+        lines: [
+          { pt: 'Silêncio, que se vai cantar o fado.', en: 'Silence, the fado is about to be sung.', when: 'What you will hear before it starts' },
+          { pt: 'Quem é que está a cantar?', en: 'Who is singing?', when: 'Quietly, between songs' },
+          { pt: 'Que voz!', en: 'What a voice!', when: 'When the song ends' },
+        ],
+        release: { ask: 'Say what a voice it was.', answer: 'Que voz!' },
+        rung: 2,
+      },
+      {
+        id: 'metro',
+        kind: 'errand',
+        title: 'Getting to {station}',
+        why: 'Lisbon is small, and the last stretch is usually uphill. Ask once in the station and save yourself the climb.',
+        image: 'metro_platform',
+        /* No line is named, for the reason the concert template's metro room gives. */
+        lines: [
+          { pt: 'Qual é a linha para {station_to}?', en: 'Which line goes to {station}?', when: 'In the station' },
+          { pt: 'Onde fica a saída?', en: 'Where is the way out?', when: 'When you arrive' },
+        ],
+        release: {
+          ask: 'Ask which line goes to {station}.',
+          answer: 'Qual é a linha para {station_to}?',
+        },
+        rung: 2,
+      },
+      {
+        id: 'invite',
+        kind: 'moment',
+        title: 'Asking somebody to come',
+        why: 'The only one of these that is not about getting somewhere. It is the reason to learn the others.',
+        image: 'two_at_a_bar',
+        lines: [
+          { pt: 'Queres vir ouvir fado comigo?', en: 'Do you want to come and hear fado with me?', when: 'The ask' },
+          { pt: 'É no dia {day}.', en: 'It is on the {day_en}.', when: 'When they ask when' },
+          { pt: 'Eu reservo a mesa.', en: 'I will book the table.', when: 'To make saying yes easy' },
+        ],
+        release: {
+          ask: 'Ask somebody to come and hear fado on the {day_en}.',
+          answer: 'Queres vir ouvir fado comigo no dia {day}?',
+        },
+        rung: 3,
+      },
+    ],
+  },
+  {
+    /*
+      An exhibition is dated by the day it CLOSES, not the day it opens: the harvest is told
+      so (scripts/events.mts). "Catch it before it goes" is the plan people actually make,
+      and the drop then disappears the morning after the last day, like every other drop.
+    */
+    id: 'exhibition',
+    kind: 'exhibition',
+    needs: ['event', 'venue', 'station', 'day', 'day_en'],
+    review: 'needs-review',
+    rooms: [
+      {
+        id: 'where',
+        kind: 'place',
+        title: 'Finding the exhibition',
+        why: 'Big museums have more than one door and more than one show. Ask for the one you came for.',
+        image: 'museum_room',
+        lines: [
+          { pt: 'Onde é a exposição?', en: 'Where is the exhibition?', when: 'At the front desk or the door' },
+          { pt: 'É por aqui?', en: 'Is it this way?', when: 'When the signs run out' },
+          { pt: 'Onde se compram os bilhetes?', en: 'Where do you buy the tickets?', when: 'In the entrance hall' },
+        ],
+        release: { ask: 'Ask where the exhibition is.', answer: 'Onde é a exposição?' },
+        rung: 2,
+      },
+      {
+        id: 'ticket',
+        kind: 'errand',
+        title: 'At the desk',
+        why: 'One ticket, one question about a discount, and the time it closes, which is earlier than you think.',
+        image: 'ticket_in_hand',
+        lines: [
+          { pt: 'Um bilhete, se faz favor.', en: 'One ticket, please.', when: 'At the desk' },
+          { pt: 'Há desconto para estudantes?', en: 'Is there a student discount?', when: 'If it applies' },
+          { pt: 'Até que horas está aberto?', en: 'Until what time is it open?', when: 'Before you start walking round' },
+        ],
+        release: { ask: 'Ask until what time it is open.', answer: 'Até que horas está aberto?' },
+        rung: 2,
+      },
+      {
+        id: 'metro',
+        kind: 'errand',
+        title: 'Getting to {station}',
+        why: 'The big museums are a short walk from a station, and the walk is the part people get wrong.',
+        image: 'metro_platform',
+        /* No line is named, for the reason the concert template's metro room gives. */
+        lines: [
+          { pt: 'Qual é a linha para {station_to}?', en: 'Which line goes to {station}?', when: 'In the station' },
+          { pt: 'Onde fica a saída?', en: 'Where is the way out?', when: 'When you arrive' },
+        ],
+        release: {
+          ask: 'Ask which line goes to {station}.',
+          answer: 'Qual é a linha para {station_to}?',
+        },
+        rung: 2,
+      },
+      {
+        id: 'invite',
+        kind: 'moment',
+        title: 'Asking somebody to come',
+        why: 'An exhibition is easier to say yes to than a night out, and it has a deadline, which helps.',
+        image: 'two_at_a_bar',
+        lines: [
+          { pt: 'Queres vir ver a exposição comigo?', en: 'Do you want to come and see the exhibition with me?', when: 'The ask' },
+          { pt: 'Acaba no dia {day}.', en: 'It closes on the {day_en}.', when: 'When they ask if there is time' },
+          { pt: 'Vamos num sábado de manhã?', en: 'Shall we go on a Saturday morning?', when: 'To make saying yes easy' },
+        ],
+        release: {
+          ask: 'Ask somebody to come and see the exhibition with you.',
+          answer: 'Queres vir ver a exposição comigo?',
+        },
+        rung: 3,
+      },
+    ],
+  },
+  {
+    /* A festival, a street party, a fair: no roof, a crowd, and usually no ticket. */
+    id: 'festival',
+    kind: 'festival',
+    needs: ['event', 'venue', 'station', 'day', 'day_en'],
+    review: 'needs-review',
+    rooms: [
+      {
+        id: 'where',
+        kind: 'place',
+        title: 'Finding it',
+        why: 'You will hear it before you see it, and still come out of the station facing the wrong way.',
+        image: 'santo_antonio_street',
+        lines: [
+          { pt: 'Onde é o festival?', en: 'Where is the festival?', when: 'To anybody heading the same way' },
+          { pt: 'É por aqui?', en: 'Is it this way?', when: 'When you follow the crowd' },
+          { pt: 'Onde é a entrada?', en: 'Where is the entrance?', when: 'At the fence' },
+        ],
+        release: { ask: 'Ask where the festival is.', answer: 'Onde é o festival?' },
+        rung: 2,
+      },
+      {
+        id: 'ticket',
+        kind: 'errand',
+        title: 'Getting in',
+        why: 'Plenty of Lisbon festivals are free, and plenty are not. One question settles it.',
+        image: 'ticket_in_hand',
+        lines: [
+          { pt: 'É preciso bilhete?', en: 'Do you need a ticket?', when: 'At the entrance' },
+          { pt: 'É grátis?', en: 'Is it free?', when: 'If nobody is checking' },
+          { pt: 'Quanto custa a entrada?', en: 'How much is it to get in?', when: 'If they are' },
+        ],
+        release: { ask: 'Ask whether you need a ticket.', answer: 'É preciso bilhete?' },
+        rung: 2,
+      },
+      {
+        id: 'inside',
+        kind: 'moment',
+        title: 'Once you are in',
+        why: 'A drink, the toilets, and when it ends: the three things everybody asks at every festival.',
+        image: 'two_at_a_bar',
+        lines: [
+          { pt: 'Uma imperial, se faz favor.', en: 'A small draught beer, please.', when: 'At the bar' },
+          { pt: 'Onde são as casas de banho?', en: 'Where are the toilets?', when: 'Sooner or later' },
+          { pt: 'A que horas acaba?', en: 'What time does it end?', when: 'Planning the way home' },
+        ],
+        release: { ask: 'Ask where the toilets are.', answer: 'Onde são as casas de banho?' },
+        rung: 2,
+      },
+      {
+        id: 'metro',
+        kind: 'errand',
+        title: 'Getting to {station}',
+        why: 'Everybody in the carriage is going where you are going. Ask the one question that saves you a walk.',
+        image: 'metro_platform',
+        /* No line is named, for the reason the concert template's metro room gives. */
+        lines: [
+          { pt: 'Qual é a linha para {station_to}?', en: 'Which line goes to {station}?', when: 'In the station' },
+          { pt: 'Onde fica a saída?', en: 'Where is the way out?', when: 'When you arrive' },
+        ],
+        release: {
+          ask: 'Ask which line goes to {station}.',
+          answer: 'Qual é a linha para {station_to}?',
+        },
+        rung: 2,
+      },
+      {
+        id: 'invite',
+        kind: 'moment',
+        title: 'Asking somebody to come',
+        why: 'The only one of these that is not about getting somewhere. It is the reason to learn the others.',
+        image: 'two_at_a_bar',
+        lines: [
+          { pt: 'Queres vir comigo ao festival?', en: 'Do you want to come to the festival with me?', when: 'The ask' },
+          { pt: 'É no dia {day}.', en: 'It is on the {day_en}.', when: 'When they ask when' },
+          { pt: 'Encontramo-nos à entrada.', en: 'Let us meet at the entrance.', when: 'To make saying yes easy' },
+        ],
+        release: {
+          ask: 'Ask somebody to come to the festival on the {day_en}.',
+          answer: 'Queres vir comigo ao festival no dia {day}?',
         },
         rung: 3,
       },
