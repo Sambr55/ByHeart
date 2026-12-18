@@ -1,0 +1,540 @@
+'use client'
+
+import Link from 'next/link'
+import { useEffect, useRef, useState } from 'react'
+import { AudioButton } from '@/components/AudioButton'
+import { primeAudio } from '@/engine/audio'
+import type { Campaign, Surprise } from '@/content/campaigns/types'
+import { greetingByKey, messageLines } from '@/content/campaigns/christmas-cracker'
+import { CrackerLeft, CrackerRight } from './crackerShape'
+import { ShareSheet, count } from './ShareSheet'
+import './cracker.css'
+
+/**
+ * THE CHRISTMAS CRACKER, AS THE RECIPIENT SEES IT (2026-12-18, spec §3).
+ *
+ *   closed   → "Pull the cracker!"           (drag the ends apart, or tap)
+ *   revealed → the greeting, its meaning, a speaker, and a little surprise
+ *   invite   → "This time next year…"
+ *   pledge   → count to 100 in January, with an optional reminder
+ *   buddy    → who's doing it with you
+ *   gift     → only when gifts are switched on (spec §10 builds them second)
+ *   done
+ *
+ * No account, no download, no payment anywhere on the way: the whole thing is enjoyable by
+ * somebody who never signs up. The campaign is data (content/campaigns), so January's
+ * challenge is a new file and the same component.
+ */
+
+export interface CrackerCardView {
+  id: string
+  greeting: string
+  template: string
+  from: string | null
+  to: string | null
+  message: string | null
+  generic: boolean
+}
+
+type Step = 'closed' | 'revealed' | 'invite' | 'pledge' | 'buddy' | 'gift' | 'done'
+
+export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerCardView }) {
+  const [step, setStep] = useState<Step>('closed')
+  const g = greetingByKey(campaign, card.greeting)
+  const T = campaign.theme
+
+  /* Counted after the page is on a real screen: link-preview robots never run this. */
+  useEffect(() => count(card.id, 'opened'), [card.id])
+  /* Each step starts at the top, as a new screen would. */
+  useEffect(() => {
+    if (step !== 'closed') window.scrollTo({ top: 0, behavior: 'smooth' })
+  }, [step])
+
+  return (
+    <main className="relative min-h-svh overflow-hidden bg-[#2a1a12] text-white">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={T.backdrop} alt="" className="pointer-events-none fixed inset-0 h-full w-full object-cover" />
+      <div
+        className="pointer-events-none fixed inset-0"
+        style={{ background: 'linear-gradient(180deg, rgba(20,12,8,0.25) 0%, rgba(20,12,8,0.45) 45%, rgba(20,12,8,0.9) 100%)' }}
+      />
+      <div className="relative mx-auto flex min-h-svh w-full max-w-md flex-col px-5 pb-10 pt-[max(1.5rem,env(safe-area-inset-top))]">
+        <header className="flex items-center justify-between">
+          <span className="text-xs font-bold tracking-[0.25em]" style={{ color: T.gold }}>
+            DUB CLUB
+          </span>
+          <SoundToggle />
+        </header>
+
+        {step === 'closed' ? (
+          <Closed campaign={campaign} card={card} onOpen={() => setStep('revealed')} />
+        ) : null}
+        {step === 'revealed' ? (
+          <Revealed campaign={campaign} card={card} onNext={() => setStep('invite')} />
+        ) : null}
+        {step === 'invite' ? (
+          <section className="ck-rise mt-auto flex flex-col gap-5 pt-24">
+            <p className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: T.gold }}>
+              {campaign.invitation.eyebrow}
+            </p>
+            <h1 className="font-display text-4xl font-extrabold leading-tight text-balance">{campaign.invitation.head}</h1>
+            <p className="text-lg leading-relaxed text-white/85">{campaign.invitation.body}</p>
+            <div className="mt-4 flex flex-col gap-3">
+              <button type="button" onClick={() => setStep('pledge')} className={primary} style={{ background: T.gold, color: T.ink }}>
+                {campaign.invitation.primary}
+              </button>
+              <Link href={'/cracker?ref=' + card.id} className={secondary}>
+                {campaign.invitation.secondary}
+              </Link>
+            </div>
+          </section>
+        ) : null}
+        {step === 'pledge' ? (
+          <Pledge campaign={campaign} card={card} onNext={() => setStep('buddy')} />
+        ) : null}
+        {step === 'buddy' ? (
+          <section className="ck-rise mt-auto flex flex-col gap-5 pt-24">
+            <h1 className="font-display text-4xl font-extrabold leading-tight">{campaign.buddy.head}</h1>
+            <p className="text-lg leading-relaxed text-white/85">{campaign.buddy.body}</p>
+            <ShareSheet
+              mint={async () => {
+                const res = await fetch('/api/cracker', {
+                  method: 'POST',
+                  headers: { 'content-type': 'application/json' },
+                  body: JSON.stringify({
+                    campaign: campaign.id,
+                    greeting: card.greeting,
+                    template: campaign.buddy.template,
+                    kind: 'buddy',
+                    ref: card.generic ? undefined : card.id,
+                    source: card.generic ? 'generic' : undefined,
+                  }),
+                }).then((r) => r.json() as Promise<{ ok: boolean; id?: string; path?: string; fallback?: string }>)
+                const path = res.path ?? res.fallback
+                if (!path) return null
+                return { url: window.location.origin + path, id: res.id ?? campaign.genericId }
+              }}
+              text={messageLines(campaign, campaign.buddy.template, card.greeting).join('\n') + '\n\nCount to 100 with me in January? Pull your cracker:'}
+              subject={g.pt + ' — count to 100 with me in January?'}
+            />
+            <button type="button" onClick={() => setStep(campaign.gift.enabled ? 'gift' : 'done')} className={secondary}>
+              {campaign.gift.enabled ? 'Next' : 'Done for now'}
+            </button>
+          </section>
+        ) : null}
+        {step === 'gift' ? (
+          <section className="ck-rise mt-auto flex flex-col gap-5 pt-24">
+            <p className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: T.gold }}>
+              Optional
+            </p>
+            <h1 className="font-display text-4xl font-extrabold leading-tight">{campaign.gift.head}</h1>
+            <p className="text-lg leading-relaxed text-white/85">{campaign.gift.body}</p>
+            <button type="button" onClick={() => setStep('done')} className={secondary}>
+              No thanks
+            </button>
+          </section>
+        ) : null}
+        {step === 'done' ? (
+          <section className="ck-rise mt-auto flex flex-col gap-5 pt-24">
+            <p lang="pt-PT" className="font-display text-5xl font-extrabold" style={{ color: T.paper }}>
+              {g.pt}
+            </p>
+            <h1 className="text-2xl font-bold leading-snug">{campaign.challenge.done}</h1>
+            <p className="text-base leading-relaxed text-white/80">
+              Can’t wait? DUB teaches the Portuguese for the situations you’re actually in — free to start, no card.
+            </p>
+            <div className="mt-2 flex flex-col gap-3">
+              <Link href="/?s=cracker" className={primary} style={{ background: T.gold, color: T.ink }}>
+                Start learning now
+              </Link>
+              <Link href={'/cracker?ref=' + card.id} className={secondary}>
+                Send someone a cracker
+              </Link>
+            </div>
+          </section>
+        ) : null}
+      </div>
+    </main>
+  )
+}
+
+const primary =
+  'tap-target flex items-center justify-center rounded-full px-6 py-4 text-lg font-extrabold shadow-lg shadow-black/30 transition active:scale-95'
+const secondary =
+  'tap-target flex items-center justify-center rounded-full border border-white/40 px-6 py-3.5 text-base font-semibold text-white transition active:scale-95'
+
+/* ── Screen 1: the unopened cracker ─────────────────────────────────────────────────── */
+
+const PULL_AT = 90
+
+function Closed({ campaign, card, onOpen }: { campaign: Campaign; card: CrackerCardView; onOpen: () => void }) {
+  const T = campaign.theme
+  const [phase, setPhase] = useState<'idle' | 'tug' | 'bang'>('idle')
+  const [drag, setDrag] = useState(0)
+  const from = useRef<number | null>(null)
+  const fired = useRef(false)
+
+  const bang = () => {
+    if (fired.current) return
+    fired.current = true
+    primeAudio()
+    pop()
+    try {
+      navigator.vibrate?.(40)
+    } catch {
+      /* No vibration motor, or not allowed. */
+    }
+    setDrag(0)
+    setPhase('bang')
+    count(card.id, 'pulled')
+    setTimeout(onOpen, reduced() ? 250 : 900)
+  }
+
+  const pull = () => {
+    if (phase !== 'idle') return
+    primeAudio()
+    if (reduced()) return bang()
+    setPhase('tug')
+    setTimeout(bang, 520)
+  }
+
+  const intro = card.from ? campaign.reveal.introFrom.replace('{from}', card.from) : campaign.reveal.intro
+
+  return (
+    <section className="mt-auto flex flex-col items-center gap-8 pt-16 text-center">
+      <div className="ck-rise flex flex-col gap-3">
+        {card.to ? <p className="text-base font-semibold text-white/80">For {card.to}</p> : null}
+        <h1 className="font-display text-3xl font-extrabold leading-tight text-balance">{intro}</h1>
+      </div>
+
+      <div
+        className={'ck-stage relative w-full ' + (phase === 'tug' ? 'ck-tug ' : '') + (phase === 'bang' ? 'ck-open ' : '') + (from.current !== null ? 'ck-dragging' : '')}
+        onPointerDown={(e) => {
+          if (phase !== 'idle') return
+          from.current = e.clientX
+          ;e.currentTarget.setPointerCapture?.(e.pointerId)
+        }}
+        onPointerMove={(e) => {
+          if (from.current === null) return
+          const d = Math.max(0, Math.abs(e.clientX - from.current))
+          setDrag(d)
+          if (d > PULL_AT) {
+            from.current = null
+            bang()
+          }
+        }}
+        onPointerUp={() => {
+          if (from.current === null) return
+          const wasDrag = drag > 8
+          from.current = null
+          setDrag(0)
+          if (!wasDrag) pull()
+        }}
+        onPointerCancel={() => {
+          from.current = null
+          setDrag(0)
+        }}
+        role="button"
+        tabIndex={0}
+        aria-label={campaign.reveal.cta}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault()
+            pull()
+          }
+        }}
+      >
+        <svg viewBox="-40 -20 480 180" className={'w-full overflow-visible ' + (phase === 'idle' && !drag ? 'ck-bob' : '')} aria-hidden="true">
+          <circle className="ck-flash" cx="200" cy="70" r="70" fill={T.gold} style={{ transformOrigin: '200px 70px' }} />
+          <g className="ck-half ck-left" style={drag ? { transform: `translateX(${-drag / 2}px) rotate(${-drag / 30}deg)` } : undefined}>
+            <CrackerLeft wrap={T.wrap} gold={T.gold} paper={T.paper} />
+          </g>
+          <g className="ck-half ck-right" style={drag ? { transform: `translateX(${drag / 2}px) rotate(${drag / 30}deg)` } : undefined}>
+            <CrackerRight wrap={T.wrap} gold={T.gold} paper={T.paper} />
+          </g>
+        </svg>
+        {phase === 'bang' ? <Confetti colours={[T.gold, T.paper, T.wrap, '#7fb3da']} /> : null}
+      </div>
+
+      <div className="flex w-full flex-col items-center gap-3">
+        <button
+          type="button"
+          onClick={pull}
+          disabled={phase !== 'idle'}
+          className={primary + ' w-full'}
+          style={{ background: T.gold, color: T.ink }}
+        >
+          {campaign.reveal.cta}
+        </button>
+        <p className="text-sm text-white/70">or grab both ends and pull</p>
+      </div>
+    </section>
+  )
+}
+
+function Confetti({ colours }: { colours: string[] }) {
+  /* Fixed positions rather than random ones: the same burst every time, and nothing to disagree about on hydration. */
+  const bits = Array.from({ length: 28 }, (_, i) => {
+    const a = (i / 28) * Math.PI * 2
+    const r = 110 + ((i * 37) % 90)
+    return { dx: Math.cos(a) * r, dy: Math.sin(a) * r - 40, rot: (i * 53) % 360, c: colours[i % colours.length] }
+  })
+  return (
+    <div className="pointer-events-none absolute inset-0" aria-hidden="true">
+      {bits.map((b, i) => (
+        <span
+          key={i}
+          className="ck-bit"
+          style={{ background: b.c, ['--dx' as string]: b.dx + 'px', ['--dy' as string]: b.dy + 'px', ['--r' as string]: b.rot + 'deg' }}
+        />
+      ))}
+    </div>
+  )
+}
+
+/* ── Screen 2: the reveal ──────────────────────────────────────────────────────────── */
+
+function Revealed({ campaign, card, onNext }: { campaign: Campaign; card: CrackerCardView; onNext: () => void }) {
+  const T = campaign.theme
+  const g = greetingByKey(campaign, card.greeting)
+  /* Picked when the cracker opens, so each pull can find something different. */
+  const [surprise] = useState<Surprise>(() => campaign.surprises[Math.floor(Math.random() * campaign.surprises.length)])
+  const heard = useRef(false)
+  const pronounced = () => {
+    if (heard.current) return
+    heard.current = true
+    count(card.id, 'pronounced')
+  }
+
+  return (
+    <section className="mt-auto flex flex-col gap-5 pt-10">
+      <div className="ck-slip rounded-3xl p-6 shadow-2xl shadow-black/40" style={{ background: T.paper, color: T.ink }}>
+        <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: T.wrap }}>
+          Inside your cracker
+        </p>
+        <div className="mt-3 flex items-center justify-between gap-4" onClickCapture={pronounced}>
+          <p lang="pt-PT" className="font-display text-5xl font-extrabold leading-none" style={{ color: '#1f5d8c' }}>
+            {g.pt}
+          </p>
+          <AudioButton slug={g.slug} text={g.pt} screenId="cracker" />
+        </div>
+        <p className="mt-2 text-xl font-semibold">{g.en}</p>
+        <p className="mt-3 text-sm leading-relaxed opacity-75">{g.note}</p>
+        <p className="mt-4 rounded-2xl px-4 py-3 text-base font-semibold" style={{ background: '#f1e4c8' }}>
+          🗣️ {campaign.reveal.sayItAloud}
+        </p>
+        {card.message ? (
+          <div className="mt-5 border-t pt-4" style={{ borderColor: '#e4d6b8' }}>
+            <p className="text-lg leading-relaxed">“{card.message}”</p>
+            {card.from ? <p className="mt-1 text-sm font-semibold opacity-70">— {card.from}</p> : null}
+          </div>
+        ) : null}
+      </div>
+
+      <div className="ck-rise rounded-3xl border border-white/20 bg-white/10 p-5 backdrop-blur" style={{ animationDelay: '600ms' }}>
+        <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: T.gold }}>
+          🎁 And a little extra
+        </p>
+        <div className="mt-2 flex items-center justify-between gap-4" onClickCapture={pronounced}>
+          <div>
+            <p lang="pt-PT" className="text-2xl font-bold" style={{ color: T.paper }}>
+              {surprise.pt}
+            </p>
+            <p className="text-sm text-white/75">{surprise.en}</p>
+          </div>
+          <AudioButton slug={surprise.slug} text={surprise.pt} size="sm" screenId="cracker" />
+        </div>
+        <p className="mt-3 text-sm leading-relaxed text-white/85">{surprise.fact}</p>
+      </div>
+
+      <button type="button" onClick={onNext} className={primary + ' ck-rise'} style={{ background: T.gold, color: T.ink, animationDelay: '900ms' }}>
+        What’s next?
+      </button>
+    </section>
+  )
+}
+
+/* ── Screen 4: the January challenge ──────────────────────────────────────────────── */
+
+function Pledge({ campaign, card, onNext }: { campaign: Campaign; card: CrackerCardView; onNext: () => void }) {
+  const T = campaign.theme
+  const ch = campaign.challenge
+  const [remind, setRemind] = useState(false)
+  const [email, setEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const [done, setDone] = useState<{ n: number | null; pt: string | null } | null>(null)
+
+  async function submit() {
+    setBusy(true)
+    setError(null)
+    try {
+      const res = await fetch('/api/cracker/pledge', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: card.id, email: remind ? email : '' }),
+      })
+      const body = (await res.json()) as { ok: boolean; n?: number | null; pt?: string | null; reason?: string }
+      if (!body.ok) setError(body.reason ?? 'That didn’t work — try again?')
+      else setDone({ n: body.n ?? null, pt: body.pt ?? null })
+    } catch {
+      setError('No connection. Try again in a moment?')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (done) {
+    return (
+      <section className="ck-rise mt-auto flex flex-col gap-5 pt-24">
+        <p lang="pt-PT" className="font-display text-5xl font-extrabold" style={{ color: T.paper }}>
+          {ch.lesson.pt}
+        </p>
+        {done.pt ? (
+          <div className="rounded-3xl p-5" style={{ background: T.paper, color: T.ink }}>
+            <div className="flex items-center justify-between gap-4">
+              <p lang="pt-PT" className="text-2xl font-bold" style={{ color: '#1f5d8c' }}>
+                És o número {done.pt}.
+              </p>
+              <AudioButton slug={'es-o-numero-' + done.n} text={'És o número ' + done.pt} size="sm" screenId="cracker" />
+            </div>
+            <p className="mt-1 text-base">You’re number {done.n}. That’s your first number learnt.</p>
+          </div>
+        ) : (
+          <p className="text-xl font-semibold">You’re in{done.n ? ' — number ' + done.n.toLocaleString('en-GB') : ''}.</p>
+        )}
+        {remind && email ? <p className="text-sm text-white/75">We’ll email you on 1 January. Just the once.</p> : null}
+        <button type="button" onClick={onNext} className={primary} style={{ background: T.gold, color: T.ink }}>
+          Who’s doing it with you?
+        </button>
+      </section>
+    )
+  }
+
+  return (
+    <section className="ck-rise mt-auto flex flex-col gap-5 pt-16">
+      <h1 className="font-display text-4xl font-extrabold leading-tight text-balance">{ch.head}</h1>
+      <p className="text-lg leading-relaxed text-white/85">{ch.body}</p>
+
+      <div className="rounded-3xl p-5" style={{ background: T.paper, color: T.ink }}>
+        <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: T.wrap }}>
+          Your first lesson
+        </p>
+        <div className="mt-2 flex items-center justify-between gap-4">
+          <p lang="pt-PT" className="font-display text-3xl font-extrabold" style={{ color: '#1f5d8c' }}>
+            {ch.lesson.pt}
+          </p>
+          <AudioButton slug={ch.lesson.slug} text={ch.lesson.pt} size="sm" screenId="cracker" />
+        </div>
+        <p className="mt-1 text-base">{ch.lesson.en}</p>
+
+        <label className="mt-5 flex items-start gap-3 text-base">
+          <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#1f5d8c]" />
+          <span>{ch.remindAsk}</span>
+        </label>
+        {remind ? (
+          <div className="mt-3 flex flex-col gap-2">
+            <label className="text-sm font-semibold" htmlFor="ck-email">
+              <span lang="pt-PT">O teu e-mail</span> <span className="font-normal opacity-70">· your email — o teu is “your”</span>
+            </label>
+            <input
+              id="ck-email"
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nome@exemplo.pt"
+              className="rounded-2xl border px-4 py-3 text-base"
+              style={{ borderColor: '#d8c8a6', background: '#fff', color: T.ink }}
+            />
+            <p className="text-xs leading-relaxed opacity-75">{ch.remindConsent}</p>
+          </div>
+        ) : null}
+      </div>
+
+      {error ? <p className="text-sm font-semibold text-[#ffd2c4]">{error}</p> : null}
+      <button
+        type="button"
+        onClick={submit}
+        disabled={busy || (remind && !email.trim())}
+        className={primary + ' flex-col gap-0 disabled:opacity-60'}
+        style={{ background: T.gold, color: T.ink }}
+      >
+        <span>{busy ? '…' : ch.cta}</span>
+        <span lang="pt-PT" className="text-sm font-semibold opacity-75">
+          {ch.lesson.pt}
+        </span>
+      </button>
+    </section>
+  )
+}
+
+/* ── Sound ───────────────────────────────────────────────────────────────────────── */
+
+const SOUND_KEY = 'dub.cracker.sound'
+
+function soundOn(): boolean {
+  try {
+    return window.localStorage.getItem(SOUND_KEY) !== 'off'
+  } catch {
+    return true
+  }
+}
+
+function reduced(): boolean {
+  return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+}
+
+/**
+ * The bang, synthesised rather than downloaded: a short burst of noise through a band-pass.
+ * Web Audio follows the phone's ring/silent switch on iPhone, so a phone on silent stays
+ * silent; and the toggle in the corner turns it off for good on this device.
+ */
+function pop() {
+  if (!soundOn()) return
+  try {
+    const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+    const ctx = new Ctx()
+    const len = Math.floor(ctx.sampleRate * 0.35)
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate)
+    const data = buf.getChannelData(0)
+    for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4)
+    const src = ctx.createBufferSource()
+    src.buffer = buf
+    const band = ctx.createBiquadFilter()
+    band.type = 'bandpass'
+    band.frequency.value = 1400
+    band.Q.value = 0.7
+    const gain = ctx.createGain()
+    gain.gain.value = 0.6
+    src.connect(band).connect(gain).connect(ctx.destination)
+    src.start()
+    src.onended = () => void ctx.close()
+  } catch {
+    /* No Web Audio: a silent bang is still a bang. */
+  }
+}
+
+function SoundToggle() {
+  const [on, setOn] = useState(true)
+  useEffect(() => setOn(soundOn()), [])
+  return (
+    <button
+      type="button"
+      onClick={() => {
+        const next = !on
+        setOn(next)
+        try {
+          window.localStorage.setItem(SOUND_KEY, next ? 'on' : 'off')
+        } catch {
+          /* Lasts as long as the page, then. */
+        }
+      }}
+      aria-label={on ? 'Turn the bang off' : 'Turn the bang on'}
+      className="tap-target flex h-10 w-10 items-center justify-center rounded-full bg-black/25 text-lg backdrop-blur"
+    >
+      {on ? '🔊' : '🔇'}
+    </button>
+  )
+}

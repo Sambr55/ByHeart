@@ -1,0 +1,110 @@
+/**
+ * A SHAREABLE CAMPAIGN, AS DATA (2026-12-18).
+ *
+ * The Christmas cracker is the first of these, and the brief names the next ones already:
+ * January's count to 100, February's verb, March's question, April's coffee, December's
+ * year in Portuguese. Each is the same shape — something a friend sends, a small reveal
+ * that teaches one thing, an invitation, a challenge to sign up to, somebody to do it
+ * with, and an optional gift — so the shape lives here and each month is a file of copy.
+ *
+ * Nothing in this file is personal. Who sent a card and who it was for lives in the
+ * database against an opaque id (lib/campaigns.ts) and never in a URL.
+ */
+
+/** One thing to say, with how to hear it. `slug` is the recording at /audio/pt-PT/<slug>.mp3 when there is one. */
+export interface Phrase {
+  pt: string
+  en: string
+  slug: string
+}
+
+export interface Greeting extends Phrase {
+  key: string
+  /** A line about the phrase itself: what it literally says, or when people say it. */
+  note: string
+}
+
+/** The little surprise inside the reveal: one more word, and a fact worth knowing. */
+export interface Surprise extends Phrase {
+  fact: string
+}
+
+export interface Template {
+  id: string
+  /** Who it is for, as the sender picks it. */
+  audience: string
+  /** The one line that goes big on the image. */
+  headline: string
+  /** The whole message, line by line, as it is sent. */
+  lines: string[]
+  /** End with the greeting the sender chose (the copy that already ends with one). */
+  signOff?: boolean
+  /** A heart after the sign-off. */
+  heart?: boolean
+  /** In the first set of six (spec §10). The rest are offered further down. */
+  core: boolean
+}
+
+export interface Campaign {
+  id: string
+  /** Shown as the eyebrow everywhere the campaign appears. */
+  name: string
+  /** The public id of the card anybody can be sent, with no sender and nobody's name. */
+  genericId: string
+  theme: {
+    /** Full-bleed photograph behind the reveal. Golden hour. */
+    backdrop: string
+    /** Paper colour of the cracker and the cards. */
+    paper: string
+    /** The cracker's wrapping. */
+    wrap: string
+    /** Its ribbons and the gold on the cards. */
+    gold: string
+    /** Dark ink for text on paper. */
+    ink: string
+  }
+  reveal: {
+    intro: string
+    /** When the card has a sender's name: {from} is replaced. */
+    introFrom: string
+    cta: string
+    sayItAloud: string
+  }
+  greetings: Greeting[]
+  surprises: Surprise[]
+  invitation: {
+    eyebrow: string
+    head: string
+    body: string
+    primary: string
+    secondary: string
+  }
+  challenge: {
+    id: string
+    head: string
+    body: string
+    /** The Portuguese the button teaches while you press it. */
+    lesson: Phrase
+    cta: string
+    /** ISO date the reminder goes out. */
+    remindOn: string
+    remindAsk: string
+    remindConsent: string
+    done: string
+  }
+  buddy: {
+    head: string
+    body: string
+    /** The template a buddy invitation goes out with. */
+    template: string
+  }
+  gift: {
+    /** Off until there is a way to pay for it and a way to redeem it (spec §10: build second). */
+    enabled: boolean
+    head: string
+    body: string
+    priceEur: number
+    seats: number
+  }
+  templates: Template[]
+}
