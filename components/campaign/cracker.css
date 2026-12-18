@@ -1,0 +1,86 @@
+/* The Christmas cracker (components/campaign). Prefixed ck- so nothing here leaks into the app. */
+
+.ck-stage {
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.ck-half {
+  transition: transform 380ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  transform-box: fill-box;
+}
+.ck-dragging .ck-half { transition: none; }
+
+.ck-tug .ck-left { animation: ck-tug-l 520ms ease-in-out; }
+.ck-tug .ck-right { animation: ck-tug-r 520ms ease-in-out; }
+@keyframes ck-tug-l {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-6px) rotate(-2deg); }
+  40% { transform: translateX(-2px) rotate(1deg); }
+  60% { transform: translateX(-10px) rotate(-3deg); }
+  80% { transform: translateX(-4px) rotate(1deg); }
+}
+@keyframes ck-tug-r {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(6px) rotate(2deg); }
+  40% { transform: translateX(2px) rotate(-1deg); }
+  60% { transform: translateX(10px) rotate(3deg); }
+  80% { transform: translateX(4px) rotate(-1deg); }
+}
+
+.ck-open .ck-left { transform: translate(-150px, 30px) rotate(-28deg); opacity: 0; transition: transform 700ms cubic-bezier(0.15, 0.8, 0.3, 1), opacity 500ms 350ms; }
+.ck-open .ck-right { transform: translate(150px, 30px) rotate(28deg); opacity: 0; transition: transform 700ms cubic-bezier(0.15, 0.8, 0.3, 1), opacity 500ms 350ms; }
+
+.ck-flash {
+  opacity: 0;
+  transform: scale(0.2);
+}
+.ck-open .ck-flash { animation: ck-flash 600ms ease-out; }
+@keyframes ck-flash {
+  0% { opacity: 0; transform: scale(0.2); }
+  25% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.6); }
+}
+
+.ck-bit {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+}
+.ck-open .ck-bit { animation: ck-bit 1100ms cubic-bezier(0.1, 0.7, 0.3, 1) forwards; }
+@keyframes ck-bit {
+  0% { opacity: 1; transform: translate(-50%, -50%) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); }
+}
+
+.ck-slip {
+  animation: ck-slip 700ms 250ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@keyframes ck-slip {
+  0% { opacity: 0; transform: translateY(40px) scale(0.6) rotate(-4deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0); }
+}
+
+.ck-rise { animation: ck-rise 520ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+@keyframes ck-rise {
+  0% { opacity: 0; transform: translateY(18px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.ck-bob { animation: ck-bob 2.4s ease-in-out infinite; }
+@keyframes ck-bob {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  50% { transform: rotate(-4deg) translateY(-6px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ck-tug .ck-left, .ck-tug .ck-right, .ck-bob, .ck-open .ck-bit, .ck-open .ck-flash { animation: none; }
+  .ck-open .ck-left, .ck-open .ck-right { transform: none; transition: opacity 300ms; }
+  .ck-slip, .ck-rise { animation: ck-fade 300ms both; }
+}
+@keyframes ck-fade { from { opacity: 0; } to { opacity: 1; } }

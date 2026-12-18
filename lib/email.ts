@@ -146,3 +146,34 @@ export async function sendNudgeEmail(o: {
     headers: { 'List-Unsubscribe': '<' + o.unsubscribeUrl + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' },
   })
 }
+
+/**
+ * THE JANUARY REMINDER, once, to people who said "count me in" on a Christmas cracker and
+ * left an address for exactly this (2026-12-18, app/api/cron/pledge). The address is cleared
+ * once it is sent, so there is nothing to unsubscribe from: this is the only one.
+ */
+export async function sendPledgeReminder(o: { to: string; head: string; numbers: { pt: string; en: string }[]; url: string }): Promise<boolean> {
+  const list = o.numbers.map((x) => x.en + ' · ' + x.pt).join('\n')
+  const text =
+    'Feliz Ano Novo! Happy New Year.\n\n' + o.head + ' Today: the first ten.\n\n' + list +
+    '\n\nSay each one out loud, then start here: ' + o.url +
+    '\n\n— DUB\n\nYou asked for this one email when you pulled a Christmas cracker. It’s the only one, and your address has now been deleted.'
+  const rows = o.numbers
+    .map((x) => `<tr><td style="padding:4px 16px 4px 0;color:#888;font-size:15px">${esc(x.en)}</td><td lang="pt-PT" style="padding:4px 0;color:#1f5d8c;font-size:20px">${esc(x.pt)}</td></tr>`)
+    .join('')
+  const html = `<!doctype html>
+<div style="font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:34rem;margin:0 auto;padding:32px 24px;color:#14243a">
+  <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#888;margin:0 0 24px">DUB</p>
+  <h1 lang="pt-PT" style="font-size:28px;line-height:1.2;margin:0 0 4px">Feliz Ano Novo!</h1>
+  <p style="font-size:15px;color:#888;margin:0 0 20px">Happy New Year.</p>
+  <p style="font-size:16px;line-height:1.55;color:#444;margin:0 0 20px">${esc(o.head)} Today: the first ten. Say each one out loud.</p>
+  <div style="border:2px solid #1f5d8c;border-radius:16px;padding:14px 20px;margin:0 0 24px;background:#fbf6ec"><table style="border-collapse:collapse">${rows}</table></div>
+  <p style="margin:0 0 8px">
+    <a href="${esc(o.url)}" style="display:inline-block;background:#1f5d8c;color:#fff;text-decoration:none;padding:14px 26px;border-radius:999px;font-size:14px;letter-spacing:.08em;text-transform:uppercase">Start counting</a>
+  </p>
+  <p style="font-size:12px;line-height:1.5;color:#999;margin:36px 0 0">
+    You asked for this one email when you pulled a Christmas cracker. It’s the only one, and your address has now been deleted.
+  </p>
+</div>`
+  return deliver({ to: o.to, subject: 'Feliz Ano Novo! Day one: um, dois, três…', text, html })
+}
