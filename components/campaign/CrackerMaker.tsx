@@ -129,7 +129,7 @@ export function CrackerMaker({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={'/cracker/card/square.jpg?t=' + template + '&g=' + greeting}
-          alt={'Your card: ' + g.pt + ' — ' + t.headline}
+          alt={'Your card: ' + t.picture + ' ' + g.pt}
           width={1080}
           height={1080}
           className="aspect-square w-full rounded-3xl bg-[#e9dcc2] shadow-xl"
@@ -140,8 +140,10 @@ export function CrackerMaker({
             1 · Pick your card
           </p>
           {/*
-            THE TEN CARDS (Sam, 2026-12-18): warm, sexy, cheeky, funny… the Christmas card you'd
-            actually want to send. A strip to swipe on a phone, each the real picture, small.
+            THE TEN CARDS (Sam, 2026-12-18): the Christmas card you'd actually want to send. A strip
+            to swipe on a phone, each the real picture, small — and NO LABELS: "let the picture do
+            the talking … it's about the user's interpretation, not what we label it". A screen
+            reader hears what each picture shows (`picture`), never a mood.
           */}
           <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2" role="radiogroup" aria-label="Pick your card">
             {templates.map((x) => (
@@ -150,8 +152,9 @@ export function CrackerMaker({
                 type="button"
                 role="radio"
                 aria-checked={template === x.id}
+                aria-label={x.picture}
                 onClick={() => setTemplate(x.id)}
-                className="tap-target flex w-[7.5rem] shrink-0 snap-start flex-col items-center gap-1.5 text-center"
+                className="tap-target w-[7.5rem] shrink-0 snap-start"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
@@ -165,8 +168,6 @@ export function CrackerMaker({
                     (template === x.id ? 'ring-4 ring-[#1f5d8c] ring-offset-2 ring-offset-[#f6ecd9]' : 'opacity-90')
                   }
                 />
-                <span className={'text-sm font-bold ' + (template === x.id ? 'text-[#1f5d8c]' : '')}>{x.tone}</span>
-                <span className="text-xs leading-tight opacity-70">{x.audience}</span>
               </button>
             ))}
           </div>

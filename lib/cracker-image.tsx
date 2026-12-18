@@ -146,7 +146,7 @@ export async function cardImage(
   const headBase = L.script ? 78 : headLen > 48 ? 52 : 60
   const headSize = Math.round(headBase * u * k * (wide ? 0.85 : 1))
   /* Each drawing has its own proportions; sized so none reaches into the type below it. */
-  const artScale = { menu: 0.74, tram: 0.84, bubbles: 0.88, fish: 0.9, hearts: 0.85 }[L.art as string] ?? 1
+  const artScale = { menu: 0.74, tram: 0.84, bubbles: 0.88, fish: 0.9, hearts: 0.85, kiss: 0.86 }[L.art as string] ?? 1
   const artW = Math.round((wide ? 560 : 820) * u * (wide ? 1.2 : 1) * artScale)
   const foot = 'Pull your Portuguese cracker · ' + host
   const center = !wide

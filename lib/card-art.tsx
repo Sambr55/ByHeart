@@ -43,6 +43,55 @@ export function art(look: CardLook, w: number, theme: { wrap: string; gold: stri
           </g>
         </svg>
       )
+    case 'kiss': {
+      /* A kiss, pressed on: upper and lower lip nearly touching, lipstick creases, a little gloss. */
+      const UP = 'M8 74 C 30 42, 70 20, 96 38 C 104 43, 108 48, 110 51 C 112 48, 116 43, 124 38 C 150 20, 190 42, 212 74 C 182 69, 150 64, 110 69 C 70 64, 38 69, 8 74 Z'
+      const LO = 'M8 77 C 40 74, 74 70, 110 75 C 146 70, 180 74, 212 77 C 198 122, 158 148, 110 148 C 62 148, 22 122, 8 77 Z'
+      const creases = (
+        <g>
+          {[28, 44, 60, 76, 92, 128, 144, 160, 176, 192].map((x) => (
+            <path key={'u' + x} d={`M${x} ${x < 110 ? 66 - (110 - x) * 0.12 : 66 - (x - 110) * 0.12} q 2 -10 -1 -18`} fill="none" stroke="#7d0a1c" strokeWidth="2" opacity="0.45" />
+          ))}
+          {[32, 50, 68, 88, 110, 132, 152, 170, 188].map((x) => (
+            <path key={'l' + x} d={`M${x} 84 q 3 ${26 - Math.abs(110 - x) * 0.14} -1 ${48 - Math.abs(110 - x) * 0.34}`} fill="none" stroke="#7d0a1c" strokeWidth="2" opacity="0.4" />
+          ))}
+        </g>
+      )
+      return (
+        <svg width={w} height={Math.round(w * 0.66)} viewBox="0 0 400 264">
+          <defs>
+            {/* Creases stay inside the lips. */}
+            <clipPath id="lips">
+              <path d={UP} />
+              <path d={LO} />
+            </clipPath>
+          </defs>
+          {/* Mistletoe, hanging in from the top: the oldest excuse there is. */}
+          <path d="M300 0 C 298 26, 292 42, 280 58" fill="none" stroke="#c9a24a" strokeWidth="3.5" />
+          <path d="M304 0 C 308 18, 316 30, 330 40" fill="none" stroke="#c9a24a" strokeWidth="3" />
+          <path d="M288 0 h30 l-8 14 l-7 -8 l-7 8 z" fill="#d0102c" />
+          <ellipse cx="268" cy="56" rx="22" ry="9" transform="rotate(-30 268 56)" fill="#3f6b36" />
+          <ellipse cx="292" cy="70" rx="22" ry="9" transform="rotate(80 292 70)" fill="#4f7d40" />
+          <ellipse cx="340" cy="40" rx="20" ry="8" transform="rotate(30 340 40)" fill="#3f6b36" />
+          <ellipse cx="322" cy="54" rx="20" ry="8" transform="rotate(-70 322 54)" fill="#4f7d40" />
+          <circle cx="280" cy="64" r="6" fill="#fbf1e6" />
+          <circle cx="272" cy="70" r="5" fill="#fbf1e6" />
+          <circle cx="328" cy="46" r="5" fill="#fbf1e6" />
+          <g transform="translate(40 54) rotate(-8 130 90) scale(1.22)">
+            <path d={UP} fill="#d0102c" />
+            <path d={LO} fill="#d0102c" />
+            <g clipPath="url(#lips)">{creases}</g>
+            <path d="M54 104 q 26 14 58 8" fill="none" stroke="#ff6b7d" strokeWidth="6" strokeLinecap="round" opacity="0.5" />
+            <path d="M52 44 q 18 -12 34 -2" fill="none" stroke="#ff6b7d" strokeWidth="4" strokeLinecap="round" opacity="0.45" />
+          </g>
+          {/* …and another, fainter, lower down, as if the first wasn't enough. */}
+          <g transform="translate(300 178) rotate(16) scale(0.38)" opacity="0.75">
+            <path d={UP} fill="#d0102c" />
+            <path d={LO} fill="#d0102c" />
+          </g>
+        </svg>
+      )
+    }
     case 'bubbles':
       return (
         <svg width={w} height={Math.round(w * 0.55)} viewBox="0 0 400 220">

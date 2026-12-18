@@ -43,8 +43,12 @@ export interface Template {
   heart?: boolean
   /** In the first set of six (spec §10). The rest are offered further down. */
   core: boolean
-  /** The card's mood, as the sender picks it: Warm, Sexy, Cheeky… */
-  tone: string
+  /**
+   * What the picture shows, for anybody who cannot see it (alt text). Describes the picture,
+   * never labels its mood — Sam, 2026-12-18: "let the picture do the talking … it's about
+   * the user's interpretation, not what we label it".
+   */
+  picture: string
   /** How the card is drawn (lib/cracker-image.tsx). */
   look: CardLook
 }
@@ -71,7 +75,7 @@ export interface CardLook {
   greet: string
   /** DUB CLUB, the footer and the art's highlights. */
   accent: string
-  art: 'cracker' | 'hearts' | 'bubbles' | 'menu' | 'tiles' | 'tram' | 'fish' | 'none'
+  art: 'cracker' | 'hearts' | 'kiss' | 'bubbles' | 'menu' | 'tiles' | 'tram' | 'fish' | 'none'
   /** The headline in handwriting (Caveat) rather than Archivo. */
   script?: boolean
   /** For a receipt: the lines it itemises. */

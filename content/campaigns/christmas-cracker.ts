@@ -162,7 +162,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
   templates: [
     {
       id: 'everyone',
-      tone: 'Warm',
+      picture: 'A Christmas cracker over a sunlit Lisbon street, Feliz Natal in big letters.',
       audience: 'Everyone',
       headline: 'Less pointing. More talking. More living.',
       lines: ['Less pointing. More talking. More living.', 'Let’s make 2027 the year we learn Portuguese.'],
@@ -171,18 +171,18 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'other-half',
-      tone: 'Sexy',
+      picture: 'A red lipstick kiss on a dark card under a sprig of mistletoe, “Fala comigo…” written in lipstick.',
       audience: 'Your other half',
-      headline: 'Fala comigo, baby.',
+      headline: 'Fala comigo…',
       lines: ['Fala comigo — talk to me.', 'This time next year, I’m whispering sweet nothings in Portuguese.', 'Starting with you.'],
       signOff: true,
       heart: true,
       core: true,
-      look: { kind: 'photo', photo: '/hero/pro.jpg', bg: '#3a0d14', ink: '#ffe9d6', greet: '#ffffff', accent: '#e8b25a', art: 'hearts', script: true },
+      look: { kind: 'flat', bg: '#1c0b10', ink: '#f7e4da', greet: '#f7e4da', accent: '#e0b04f', art: 'kiss', script: true },
     },
     {
       id: 'groups',
-      tone: 'Cheeky',
+      picture: 'Speech bubbles on a bright red poster.',
       audience: 'WhatsApp groups',
       headline: 'Right, you lot. Let’s bloody do it.',
       lines: ['Right, you lot. Let’s bloody do it.', '12 months. 12 challenges. One language.', 'Who’s in?'],
@@ -191,7 +191,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'friends',
-      tone: 'Funny',
+      picture: 'A cartoon finger jabbing at a café menu.',
       audience: 'Friends',
       headline: 'Another year. Another menu pointed at.',
       lines: ['Another year. Another menu pointed at.', 'Shall we finally learn Portuguese in 2027?'],
@@ -201,7 +201,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'procrastinators',
-      tone: 'Hopeful',
+      picture: 'A handwritten letter to Father Christmas on lined paper, with a stamp.',
       audience: 'Procrastinators',
       headline: 'Dear Santa, please bring me some Portuguese.',
       lines: ['Dear Santa, please bring me some Portuguese.', 'Actually, Santa, leave it with me. I’ve got this.'],
@@ -211,7 +211,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'lisbon-lovers',
-      tone: 'Romantic',
+      picture: 'Blue-and-white azulejo tiles framing the greeting.',
       audience: 'Lisbon lovers',
       headline: 'We fell in love with Lisbon. Now let’s fall in love with its language.',
       lines: ['We fell in love with Lisbon.', 'Now let’s fall in love with its language.'],
@@ -220,7 +220,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'movers',
-      tone: 'Brave',
+      picture: 'A yellow Lisbon tram with tinsel on its roof.',
       audience: 'We’ve moved',
       headline: 'We’ve moved to Portugal. Now let’s move into Portuguese.',
       lines: ['We’ve moved to Portugal.', 'Now let’s move into Portuguese.'],
@@ -229,7 +229,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'new-arrivals',
-      tone: 'Friendly',
+      picture: 'Neighbours chatting in a doorway on a steep street at golden hour.',
       audience: 'New arrivals',
       headline: 'The best thing about Portugal? The Portuguese.',
       lines: ['The best thing about Portugal? The Portuguese.', 'Let’s get to know them a little better.'],
@@ -238,7 +238,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'bacalhau',
-      tone: 'Hungry',
+      picture: 'A cod in a Santa hat on a navy background.',
       audience: 'The foodie',
       headline: 'Bacalhau again? Fine. But I’m ordering it in Portuguese.',
       lines: ['Bacalhau again? Fine.', 'But next Christmas, I’m ordering it in Portuguese.'],
@@ -248,7 +248,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'receipt',
-      tone: 'Honest',
+      picture: 'A till receipt itemising someone’s Portuguese: obrigado, bica, desculpe — total, three words.',
       audience: 'Be honest',
       headline: 'My Portuguese, itemised.',
       lines: ['My Portuguese, itemised: obrigado, bica, desculpe.', 'Total: three words. Let’s fix that in 2027.'],
