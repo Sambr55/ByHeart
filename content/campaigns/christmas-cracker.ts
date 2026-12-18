@@ -23,6 +23,9 @@ export const CHRISTMAS_CRACKER: Campaign = {
     introFrom: '{from} has sent you a little Portuguese Christmas magic.',
     cta: 'Pull the cracker!',
     sayItAloud: 'Now say it out loud. Go on — nobody’s listening.',
+    quietIntro: 'Someone’s thinking of you this Christmas.',
+    quietIntroFrom: '{from} is thinking of you this Christmas.',
+    quietCta: 'Open it',
   },
   greetings: [
     {
@@ -175,10 +178,42 @@ export const CHRISTMAS_CRACKER: Campaign = {
       audience: 'Your other half',
       headline: 'Fala comigo…',
       lines: ['Fala comigo — talk to me.', 'This time next year, I’m whispering sweet nothings in Portuguese.', 'Starting with you.'],
+      close: 'Learn it with me in 2027 — pull your cracker:',
       signOff: true,
       heart: true,
       core: true,
       look: { kind: 'flat', bg: '#1c0b10', ink: '#f7e4da', greet: '#f7e4da', accent: '#e0b04f', art: 'kiss', script: true },
+    },
+    /*
+      LOVE LANGUAGE (Sam, 2026-12-18: "if we learn Portuguese our love language improves").
+      "Vem cá" in three pairings — the shoes kicked off at the foot of the bed are the only
+      thing that says who; the sender picks theirs. Then a door that wants to be left alone.
+    */
+    ...(['brogue-heel', 'brogue-brogue', 'heel-heel'] as const).map((pair) => ({
+      id: 'vem-ca-' + pair,
+      picture:
+        'Two pairs of shoes kicked off at the foot of a bed — ' +
+        { 'brogue-heel': 'brogues and heels', 'brogue-brogue': 'two pairs of brogues', 'heel-heel': 'two pairs of heels' }[pair] +
+        ' — a Santa hat on the floor, mistletoe above, “Vem cá.”',
+      audience: 'You two',
+      headline: 'Vem cá.',
+      lines: ['Vem cá — come here.', 'Imagine what I’ll be able to say to you next Christmas.'],
+      close: 'Learn it with me in 2027 — pull your cracker:',
+      signOff: true,
+      heart: true,
+      core: true,
+      look: { kind: 'flat' as const, bg: '#24131f', ink: '#ffe3cf', greet: '#ffe3cf', accent: '#e8a85a', art: 'shoes' as const, script: true, lineFirst: true, pair },
+    })),
+    {
+      id: 'nao-incomodar',
+      picture: 'A do-not-disturb sign on a hotel door handle, a Santa hat hung over it, “Não incomodar.”',
+      audience: 'You two',
+      headline: 'Não incomodar.',
+      lines: ['Não incomodar — do not disturb.', 'Our first Portuguese for 2027. There’s more where that came from.'],
+      close: 'Learn it with me in 2027 — pull your cracker:',
+      signOff: true,
+      core: true,
+      look: { kind: 'flat', bg: '#7a1420', ink: '#fbecd9', greet: '#fbecd9', accent: '#f0c46a', art: 'dnd', script: true, lineFirst: true },
     },
     {
       id: 'groups',
@@ -245,6 +280,42 @@ export const CHRISTMAS_CRACKER: Campaign = {
       signOff: true,
       core: true,
       look: { kind: 'flat', bg: '#14284a', ink: '#f6ecd9', greet: '#f6ecd9', accent: '#e8b25a', art: 'fish' },
+    },
+    /*
+      THE TENDER ONES (Sam: "people who are missing each other this Christmas, or who have
+      lost someone. Let's dig deep."). quiet: no pitch in the message, no bang on opening.
+    */
+    {
+      id: 'saudades',
+      picture: 'An airmail envelope sealed with a red wax heart, “Tenho saudades tuas.”',
+      audience: 'Someone far away',
+      headline: 'Tenho saudades tuas.',
+      lines: [
+        'Tenho saudades tuas — I miss you.',
+        'Saudade: the Portuguese have a word for missing someone so much it’s almost a place.',
+        'Next Christmas, I want to say it to you properly.',
+      ],
+      signOff: true,
+      heart: true,
+      core: true,
+      quiet: true,
+      close: 'Open it here:',
+      look: { kind: 'flat', bg: '#3c5a78', ink: '#fbf4e6', greet: '#fbf4e6', accent: '#f0c46a', art: 'airmail', script: true },
+    },
+    {
+      id: 'lugar-a-mesa',
+      picture: 'A table laid for one more, a single candle lit, an empty chair, “Um lugar à mesa.”',
+      audience: 'Someone we’ve lost',
+      headline: 'Um lugar à mesa.',
+      lines: [
+        'Um lugar à mesa — a place at the table.',
+        'In parts of Portugal the Consoada table is left laid overnight, for the ones who aren’t with us any more.',
+        'Thinking of you this Christmas.',
+      ],
+      core: true,
+      quiet: true,
+      close: 'Open it here:',
+      look: { kind: 'flat', bg: '#21170f', ink: '#f6e7cf', greet: '#d9b679', accent: '#e8b25a', art: 'table', script: true },
     },
     {
       id: 'receipt',

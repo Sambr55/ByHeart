@@ -267,7 +267,11 @@ export function CrackerMaker({
               text={
                 lines.join('\n') +
                 '\n\n' +
-                (joined?.n ? campaign.movement.shareLine.replace('{n}', joined.n.toLocaleString('en-GB')) : 'Pull your cracker:')
+                (t.close
+                  ? t.close
+                  : joined?.n
+                    ? campaign.movement.shareLine.replace('{n}', joined.n.toLocaleString('en-GB'))
+                    : 'Pull your cracker:')
               }
               subject={g.pt + ' A Portuguese Christmas cracker for you'}
               imageBase={'/x/' + made.id + '/image'}

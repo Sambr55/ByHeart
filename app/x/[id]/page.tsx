@@ -20,8 +20,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!card) return { title: 'DUB', robots: { index: false } }
   const g = greetingByKey(card.campaign, card.greeting)
   const t = templateById(card.campaign, card.template)
-  const title = g.pt + ' Someone’s sent you a Portuguese Christmas cracker'
-  const description = t.headline + ' Pull it — no app, no sign-up.'
+  const title = t.quiet ? t.headline + ' Someone’s thinking of you this Christmas' : g.pt + ' Someone’s sent you a Portuguese Christmas cracker'
+  const description = t.quiet ? 'A little Portuguese, sent with love. Open it — no app, no sign-up.' : t.headline + ' Pull it — no app, no sign-up.'
   return {
     title,
     description,

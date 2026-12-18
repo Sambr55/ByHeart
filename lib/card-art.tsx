@@ -12,6 +12,58 @@ import type { CardLook } from '@/content/campaigns/types'
 
 const HEART = 'M50 88 C 20 66 0 46 0 26 A 25 25 0 0 1 50 16 A 25 25 0 0 1 100 26 C 100 46 80 66 50 88 Z'
 
+
+/* ── Pieces shared by the new cards (plain functions: Satori draws them inside an <svg>). ── */
+
+function mistletoe(x: number, y: number, k = 1) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${k})`}>
+      <path d="M12 0 C 10 22, 6 34, -6 48" fill="none" stroke="#c9a24a" strokeWidth="3" />
+      <path d="M16 0 C 20 16, 28 26, 40 34" fill="none" stroke="#c9a24a" strokeWidth="2.5" />
+      <path d="M0 0 h28 l-7 12 l-7 -7 l-7 7 z" fill="#c8102e" />
+      <ellipse cx="-14" cy="46" rx="18" ry="7" transform="rotate(-30 -14 46)" fill="#3f6b36" />
+      <ellipse cx="4" cy="56" rx="18" ry="7" transform="rotate(80 4 56)" fill="#4f7d40" />
+      <ellipse cx="48" cy="34" rx="16" ry="6" transform="rotate(30 48 34)" fill="#3f6b36" />
+      <circle cx="-4" cy="52" r="5" fill="#fbf1e6" />
+      <circle cx="-10" cy="58" r="4" fill="#fbf1e6" />
+      <circle cx="40" cy="38" r="4" fill="#fbf1e6" />
+    </g>
+  )
+}
+
+/** A brogue, side on, toe to the left, about 112 × 48. */
+function brogue(x: number, y: number, rot: number, upper: string) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot} 56 24)`}>
+      <path d="M0 36 C 0 22, 14 15, 34 13 L 58 9 C 68 3, 84 0, 98 2 C 108 4, 112 12, 112 22 L 112 38 Q 112 42 106 42 L 6 42 Q 0 42 0 36 Z" fill={upper} />
+      <rect x="0" y="40" width="112" height="7" rx="3" fill="#1b1310" />
+      <rect x="88" y="38" width="22" height="12" rx="2" fill="#1b1310" />
+      <path d="M44 12 l 6 10 M52 10 l 6 10 M60 8 l 6 10" stroke="#f3e2c7" strokeWidth="2" strokeLinecap="round" />
+      <path d="M8 30 q 30 -6 54 -2" fill="none" stroke="#000" strokeOpacity="0.25" strokeWidth="2" strokeDasharray="2 4" />
+    </g>
+  )
+}
+
+/** A stiletto, side on, toe to the left, about 108 × 60. */
+function heel(x: number, y: number, rot: number, upper: string) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot} 54 30)`}>
+      <path d="M0 48 C 2 40, 16 36, 30 36 L 56 34 C 70 32, 84 20, 94 8 L 102 4 C 107 6, 108 12, 105 17 L 99 27 L 96 60 L 92 60 L 89 31 C 79 43, 65 51, 49 53 L 6 55 Q 0 55 0 48 Z" fill={upper} />
+      <path d="M30 37 C 50 36, 70 30, 88 14" fill="none" stroke="#000" strokeOpacity="0.2" strokeWidth="2" />
+    </g>
+  )
+}
+
+function santaHat(x: number, y: number, rot: number, k = 1) {
+  return (
+    <g transform={`translate(${x} ${y}) rotate(${rot}) scale(${k})`}>
+      <path d="M0 40 C 10 10, 40 -6, 74 4 C 60 14, 54 28, 56 40 Z" fill="#c8102e" />
+      <rect x="-6" y="34" width="68" height="16" rx="8" fill="#fbf6ea" />
+      <circle cx="78" cy="6" r="10" fill="#fbf6ea" />
+    </g>
+  )
+}
+
 export function art(look: CardLook, w: number, theme: { wrap: string; gold: string; paper: string }) {
   switch (look.art) {
     case 'cracker':
@@ -92,6 +144,113 @@ export function art(look: CardLook, w: number, theme: { wrap: string; gold: stri
         </svg>
       )
     }
+    case 'shoes': {
+      /* The foot of the bed, the duvet sliding off it, two pairs kicked off. Nothing else said. */
+      const pair = look.pair ?? 'brogue-heel'
+      const A = pair === 'heel-heel' ? 'heel' : 'brogue'
+      const B = pair === 'brogue-brogue' ? 'brogue' : 'heel'
+      const colA = A === 'heel' ? '#e8b25a' : '#b8763f'
+      const colB = B === 'heel' ? '#d0102c' : '#7d2a26'
+      const shoe = (kind: string, x: number, y: number, rot: number, colour: string) => (
+        <g transform={`translate(${x} ${y}) scale(1.3)`}>{kind === 'heel' ? heel(0, 0, rot, colour) : brogue(0, 0, rot, colour)}</g>
+      )
+      return (
+        <svg width={w} height={Math.round(w * 0.7)} viewBox="0 0 400 280">
+          {/* the end of the bed: a thick duvet, one corner sliding off to the floor */}
+          <path d="M26 6 H372 C 392 6, 400 18, 400 36 V 168 C 398 188, 382 196, 366 186 C 352 150, 332 126, 300 114 C 238 94, 150 112, 62 104 C 30 102, 6 92, 2 72 C -2 44, 4 6, 26 6 Z" fill="#c9b5a3" />
+          <path d="M26 0 H372 C 392 0, 400 12, 400 30 V 156 C 398 176, 382 184, 366 174 C 352 138, 332 114, 300 102 C 238 82, 150 100, 62 92 C 30 90, 6 80, 2 60 C -2 34, 4 0, 26 0 Z" fill="#f1e4d6" />
+          <path d="M40 34 C 110 52, 180 40, 250 58 M300 30 C 330 44, 360 60, 380 96 M330 120 C 350 136, 362 150, 370 166" fill="none" stroke="#dcc9b6" strokeWidth="5" strokeLinecap="round" />
+          {mistletoe(60, 0, 0.75)}
+          {shoe(A, 6, 168, -10, colA)}
+          {shoe(A, 112, 200, 16, colA)}
+          {shoe(B, 206, 184, 8, colB)}
+          {shoe(B, 262, 140, -30, colB)}
+          {santaHat(164, 250, -14, 0.62)}
+        </svg>
+      )
+    }
+    case 'dnd':
+      return (
+        <svg width={w} height={Math.round(w * 0.66)} viewBox="0 0 400 264">
+          {/* a hotel door, its lever handle, and the only sign that matters */}
+          <rect x="70" y="0" width="260" height="264" fill="#5a0f18" />
+          <rect x="92" y="18" width="216" height="110" rx="6" fill="none" stroke="#3f0a11" strokeWidth="6" />
+          <rect x="92" y="148" width="216" height="130" rx="6" fill="none" stroke="#3f0a11" strokeWidth="6" />
+          <rect x="250" y="112" width="16" height="44" rx="6" fill="#d9b25a" />
+          <rect x="196" y="118" width="70" height="14" rx="7" fill="#e8c46a" />
+          {/* the hanger, swinging a little */}
+          <g transform="rotate(8 226 126)">
+            <path d="M196 126 h60 v118 a10 10 0 0 1 -10 10 h-40 a10 10 0 0 1 -10 -10 z" fill="#fbecd9" />
+            <circle cx="226" cy="146" r="16" fill="#5a0f18" />
+            <path d="M214 196 a22 22 0 1 0 26 -26 a17 17 0 1 1 -26 26 z" fill="#c8102e" />
+            <circle cx="244" cy="214" r="3" fill="#c8102e" />
+            <circle cx="208" cy="226" r="2.5" fill="#c8102e" />
+          </g>
+          {santaHat(186, 84, 8, 0.9)}
+        </svg>
+      )
+    case 'airmail':
+      return (
+        <svg width={w} height={Math.round(w * 0.66)} viewBox="0 0 400 264">
+          <defs>
+            <pattern id="air" width="28" height="28" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+              <rect width="28" height="28" fill="#fbf4e6" />
+              <rect width="7" height="28" fill="#c8372d" />
+              <rect x="14" width="7" height="28" fill="#2b5ea8" />
+            </pattern>
+          </defs>
+          {/* a dotted flight path, from far away to here */}
+          <path d="M10 60 C 80 0, 150 10, 200 40" fill="none" stroke="#fbf4e6" strokeWidth="3" strokeDasharray="2 9" strokeLinecap="round" opacity="0.8" />
+          <path d="M200 40 l 18 -2 l -12 -8 l 4 -6 l -6 1 l -6 9 l -10 -1 l 3 5 z" fill="#fbf4e6" />
+          <g transform="rotate(-5 200 160)">
+            <rect x="60" y="70" width="280" height="176" rx="6" fill="url(#air)" />
+            <rect x="72" y="82" width="256" height="152" rx="3" fill="#fbf4e6" />
+            <path d="M72 82 L 200 168 L 328 82" fill="none" stroke="#d9c9ac" strokeWidth="3" />
+            {/* the seal: a heart pressed in red wax */}
+            <circle cx="200" cy="168" r="24" fill="#a8152a" />
+            <path d="M200 182 C 190 175 184 169 184 162 A 7 7 0 0 1 200 158 A 7 7 0 0 1 216 162 C 216 169 210 175 200 182 Z" fill="#d42a42" />
+            {/* the stamp */}
+            <rect x="272" y="94" width="42" height="50" fill="#f0c46a" stroke="#fbf4e6" strokeWidth="4" strokeDasharray="4 3" />
+            <circle cx="293" cy="119" r="11" fill="#2b5ea8" />
+            <circle cx="293" cy="119" r="4" fill="#f0c46a" />
+          </g>
+        </svg>
+      )
+    case 'table':
+      return (
+        <svg width={w} height={Math.round(w * 0.66)} viewBox="0 0 400 264">
+          <defs>
+            <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stopColor="#ffcf7a" stopOpacity="0.55" />
+              <stop offset="1" stopColor="#ffcf7a" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* the empty chair, pulled in */}
+          <rect x="66" y="58" width="12" height="130" rx="4" fill="#3a2a1c" />
+          <rect x="150" y="58" width="12" height="130" rx="4" fill="#3a2a1c" />
+          <rect x="66" y="58" width="96" height="12" rx="4" fill="#3a2a1c" />
+          <rect x="66" y="92" width="96" height="9" rx="4" fill="#3a2a1c" />
+          <circle cx="282" cy="96" r="92" fill="url(#glow)" />
+          {/* the cloth, and the place still laid */}
+          <path d="M0 170 H400 V264 H0 Z" fill="#f1e8d8" />
+          <path d="M0 170 H400 V178 H0 Z" fill="#ddd0b8" />
+          <ellipse cx="128" cy="204" rx="64" ry="18" fill="#ffffff" stroke="#d8cab0" strokeWidth="3" />
+          <ellipse cx="128" cy="204" rx="40" ry="10" fill="#f6efe2" />
+          <rect x="44" y="190" width="6" height="34" rx="3" fill="#b9ad98" transform="rotate(-8 47 207)" />
+          <rect x="206" y="190" width="6" height="34" rx="3" fill="#b9ad98" transform="rotate(8 209 207)" />
+          {/* a glass, poured */}
+          <path d="M238 140 h28 c 0 22, -8 30, -14 30 c -6 0, -14 -8, -14 -30 z" fill="#f6efe2" fillOpacity="0.5" stroke="#d8cab0" strokeWidth="2" />
+          <path d="M241 150 h22 c -2 12, -6 16, -11 16 c -5 0, -9 -4, -11 -16 z" fill="#7a1420" />
+          <rect x="250" y="170" width="4" height="22" fill="#d8cab0" />
+          <ellipse cx="252" cy="194" rx="12" ry="3" fill="#d8cab0" />
+          {/* the candle */}
+          <rect x="268" y="116" width="28" height="74" rx="4" fill="#fbf6ea" />
+          <ellipse cx="282" cy="192" rx="26" ry="7" fill="#c9a24a" />
+          <path d="M282 72 C 270 92, 274 108, 282 112 C 290 108, 294 92, 282 72 Z" fill="#ffd27a" />
+          <path d="M282 90 C 278 100, 279 106, 282 108 C 285 106, 286 100, 282 90 Z" fill="#fff4d6" />
+          <rect x="281" y="110" width="2" height="7" fill="#3a2a1c" />
+        </svg>
+      )
     case 'bubbles':
       return (
         <svg width={w} height={Math.round(w * 0.55)} viewBox="0 0 400 220">

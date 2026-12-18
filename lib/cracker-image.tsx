@@ -146,7 +146,7 @@ export async function cardImage(
   const headBase = L.script ? 78 : headLen > 48 ? 52 : 60
   const headSize = Math.round(headBase * u * k * (wide ? 0.85 : 1))
   /* Each drawing has its own proportions; sized so none reaches into the type below it. */
-  const artScale = { menu: 0.74, tram: 0.84, bubbles: 0.88, fish: 0.9, hearts: 0.85, kiss: 0.86 }[L.art as string] ?? 1
+  const artScale = { menu: 0.74, tram: 0.84, bubbles: 0.88, fish: 0.9, hearts: 0.85, kiss: 0.86, shoes: 0.95, dnd: 0.8, airmail: 0.86, table: 0.86 }[L.art as string] ?? 1
   const artW = Math.round((wide ? 560 : 820) * u * (wide ? 1.2 : 1) * artScale)
   const foot = 'Pull your Portuguese cracker · ' + host
   const center = !wide
@@ -179,11 +179,23 @@ export async function cardImage(
   const footer = (colour: string) => (
     <div style={{ display: 'flex', fontSize: Math.round(26 * u * (wide ? 1.3 : 1)), marginTop: 32 * u, color: colour, fontWeight: 700 }}>{foot}</div>
   )
+  /*
+    A quiet card (missing someone, someone lost) leads with its line, large and handwritten,
+    and lets the greeting step back: it is a card about a person before it is a Christmas one.
+  */
+  const quietLine = (colour: string) => (
+    <div style={{ display: 'flex', fontFamily: hand, fontSize: Math.round(greetSize * (hand === 'Caveat' ? 0.78 : 0.6)), fontWeight: 700, lineHeight: 1, marginTop: 14 * u, color: colour, textAlign: center ? 'center' : 'left', maxWidth: wide ? width * 0.55 : width - pad * 2 }}>
+      {t.headline}
+    </div>
+  )
+  const quietGreet = (colour: string) => (
+    <div style={{ display: 'flex', fontSize: Math.round(46 * u * k), fontWeight: 800, marginTop: 22 * u, color: colour, letterSpacing: -0.5 }}>{g.pt}</div>
+  )
   const textBlock = (colours: { brand: string; greet: string; head: string; foot: string }) => (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: center ? 'center' : 'flex-start', maxWidth: wide ? width * 0.58 : width }}>
       {brand(colours.brand)}
-      {greeting(colours.greet)}
-      {headline(colours.head)}
+      {t.quiet || L.lineFirst ? quietLine(colours.head) : greeting(colours.greet)}
+      {t.quiet || L.lineFirst ? quietGreet(colours.greet) : headline(colours.head)}
       {footer(colours.foot)}
     </div>
   )

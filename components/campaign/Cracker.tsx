@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AudioButton } from '@/components/AudioButton'
 import { primeAudio } from '@/engine/audio'
 import type { Campaign, Surprise } from '@/content/campaigns/types'
-import { greetingByKey, messageLines } from '@/content/campaigns/christmas-cracker'
+import { greetingByKey, messageLines, templateById } from '@/content/campaigns/christmas-cracker'
 import { CrackerLeft, CrackerRight } from './crackerShape'
 import { ShareSheet, count } from './ShareSheet'
 import { Crowd, Dividend, useCrowd } from './Movement'
@@ -51,6 +51,11 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
   const crowd = useCrowd(campaign, mine ?? 0)
   const g = greetingByKey(campaign, card.greeting)
   const T = campaign.theme
+  /*
+    A quiet card — missing someone, someone lost — opens gently: no bang, no confetti, and
+    no prices on the invitation. The words in it were chosen by somebody who means them.
+  */
+  const quiet = Boolean(templateById(campaign, card.template).quiet)
 
   /* Counted after the page is on a real screen: link-preview robots never run this. */
   useEffect(() => count(card.id, 'opened'), [card.id])
@@ -84,7 +89,7 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
         </header>
 
         {step === 'closed' ? (
-          <Closed campaign={campaign} card={card} crowd={crowd} onOpen={() => setStep('revealed')} />
+          <Closed campaign={campaign} card={card} crowd={quiet ? null : crowd} quiet={quiet} onOpen={() => setStep('revealed')} />
         ) : null}
         {step === 'revealed' ? (
           <Revealed campaign={campaign} card={card} onNext={() => setStep('invite')} />
@@ -96,8 +101,12 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
             </p>
             <h1 className="font-display text-4xl font-extrabold leading-tight text-balance">{campaign.invitation.head}</h1>
             <p className="text-lg leading-relaxed text-white/85">{campaign.invitation.body}</p>
-            <Crowd campaign={campaign} n={crowd} />
-            <Dividend campaign={campaign} n={crowd} />
+            {quiet ? null : (
+              <>
+                <Crowd campaign={campaign} n={crowd} />
+                <Dividend campaign={campaign} n={crowd} />
+              </>
+            )}
             <div className="mt-2 flex flex-col gap-3">
               {/*
                 THE ONE JOURNEY: somebody who has just opened one starts theirs by sending one
@@ -210,7 +219,19 @@ const secondary =
 
 const PULL_AT = 90
 
-function Closed({ campaign, card, crowd, onOpen }: { campaign: Campaign; card: CrackerCardView; crowd: number | null; onOpen: () => void }) {
+function Closed({
+  campaign,
+  card,
+  crowd,
+  quiet,
+  onOpen,
+}: {
+  campaign: Campaign
+  card: CrackerCardView
+  crowd: number | null
+  quiet: boolean
+  onOpen: () => void
+}) {
   const T = campaign.theme
   const [phase, setPhase] = useState<'idle' | 'tug' | 'bang'>('idle')
   const [drag, setDrag] = useState(0)
@@ -221,27 +242,36 @@ function Closed({ campaign, card, crowd, onOpen }: { campaign: Campaign; card: C
     if (fired.current) return
     fired.current = true
     primeAudio()
-    pop()
-    try {
-      navigator.vibrate?.(40)
-    } catch {
-      /* No vibration motor, or not allowed. */
+    if (!quiet) {
+      pop()
+      try {
+        navigator.vibrate?.(40)
+      } catch {
+        /* No vibration motor, or not allowed. */
+      }
     }
     setDrag(0)
     setPhase('bang')
     count(card.id, 'pulled')
-    setTimeout(onOpen, reduced() ? 250 : 900)
+    setTimeout(onOpen, reduced() || quiet ? 250 : 900)
   }
 
   const pull = () => {
     if (phase !== 'idle') return
     primeAudio()
-    if (reduced()) return bang()
+    if (reduced() || quiet) return bang()
     setPhase('tug')
     setTimeout(bang, 520)
   }
 
-  const intro = card.from ? campaign.reveal.introFrom.replace('{from}', card.from) : campaign.reveal.intro
+  const R = campaign.reveal
+  const intro = quiet
+    ? card.from
+      ? R.quietIntroFrom.replace('{from}', card.from)
+      : R.quietIntro
+    : card.from
+      ? R.introFrom.replace('{from}', card.from)
+      : R.intro
 
   return (
     <section className="mt-auto flex flex-col items-center gap-8 pt-16 text-center">
@@ -280,7 +310,7 @@ function Closed({ campaign, card, crowd, onOpen }: { campaign: Campaign; card: C
         }}
         role="button"
         tabIndex={0}
-        aria-label={campaign.reveal.cta}
+        aria-label={quiet ? R.quietCta : R.cta}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
@@ -297,7 +327,7 @@ function Closed({ campaign, card, crowd, onOpen }: { campaign: Campaign; card: C
             <CrackerRight wrap={T.wrap} gold={T.gold} paper={T.paper} />
           </g>
         </svg>
-        {phase === 'bang' ? <Confetti colours={[T.gold, T.paper, T.wrap, '#7fb3da']} /> : null}
+        {phase === 'bang' && !quiet ? <Confetti colours={[T.gold, T.paper, T.wrap, '#7fb3da']} /> : null}
       </div>
 
       <div className="flex w-full flex-col items-center gap-3">
@@ -308,9 +338,9 @@ function Closed({ campaign, card, crowd, onOpen }: { campaign: Campaign; card: C
           className={primary + ' w-full'}
           style={{ background: T.gold, color: T.ink }}
         >
-          {campaign.reveal.cta}
+          {quiet ? R.quietCta : R.cta}
         </button>
-        <p className="text-sm text-white/70">or grab both ends and pull</p>
+        {quiet ? null : <p className="text-sm text-white/70">or grab both ends and pull</p>}
       </div>
     </section>
   )

@@ -51,6 +51,18 @@ export interface Template {
   picture: string
   /** How the card is drawn (lib/cracker-image.tsx). */
   look: CardLook
+  /**
+   * A tender card — missing someone, or someone lost (Sam, 2026-12-18: "people who are
+   * missing each other this Christmas, or who have lost someone"). Its message carries no
+   * campaign pitch, its picture leads with the line rather than the greeting, and the
+   * person who receives it gets no bang, no confetti and no prices.
+   */
+  quiet?: boolean
+  /**
+   * The line the message ends on, before the link, when the campaign's own ("I'm number 12.
+   * The more of us, the less we all pay") would spoil it — a love note, a tender card.
+   */
+  close?: string
 }
 
 /**
@@ -75,11 +87,15 @@ export interface CardLook {
   greet: string
   /** DUB CLUB, the footer and the art's highlights. */
   accent: string
-  art: 'cracker' | 'hearts' | 'kiss' | 'bubbles' | 'menu' | 'tiles' | 'tram' | 'fish' | 'none'
+  art: 'cracker' | 'hearts' | 'kiss' | 'shoes' | 'dnd' | 'airmail' | 'table' | 'bubbles' | 'menu' | 'tiles' | 'tram' | 'fish' | 'none'
   /** The headline in handwriting (Caveat) rather than Archivo. */
   script?: boolean
   /** For a receipt: the lines it itemises. */
   items?: [string, string][]
+  /** The line leads, large and handwritten, and the greeting steps back (quiet cards do this too). */
+  lineFirst?: boolean
+  /** For the shoes card: which two pairs were kicked off. The pictures tell the couple. */
+  pair?: 'brogue-heel' | 'brogue-brogue' | 'heel-heel'
 }
 
 export interface Campaign {
@@ -106,6 +122,10 @@ export interface Campaign {
     introFrom: string
     cta: string
     sayItAloud: string
+    /** For a quiet card (missing someone, someone lost): no bang, gentler words. */
+    quietIntro: string
+    quietIntroFrom: string
+    quietCta: string
   }
   greetings: Greeting[]
   surprises: Surprise[]
