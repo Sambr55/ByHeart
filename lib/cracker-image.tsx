@@ -2,9 +2,10 @@ import 'server-only'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { ImageResponse } from 'next/og'
-import { CrackerLeft, CrackerRight } from '@/components/campaign/crackerShape'
+import { art, receiptEdge, ruled, tiles } from '@/lib/card-art'
 import { greetingByKey, templateById } from '@/content/campaigns/christmas-cracker'
 import type { Card } from '@/lib/campaigns'
+import type { Campaign } from '@/content/campaigns/types'
 
 /**
  * THE CRACKER AS A PICTURE (2026-12-18): the social card in every shape the brief asks for.
@@ -27,33 +28,57 @@ export const FORMATS = {
   portrait: { width: 1080, height: 1350 },
   story: { width: 1080, height: 1920 },
   og: { width: 1200, height: 630 },
+  /** The maker's card picker. */
+  thumb: { width: 360, height: 360 },
 } as const
 export type Format = keyof typeof FORMATS
 
-async function archivo(weight: 700 | 800): Promise<ArrayBuffer | null> {
-  try {
-    /* An old Mac user-agent gets TTF from Google, which Satori can read; woff2 it cannot. */
-    const css = await fetch('https://fonts.googleapis.com/css2?family=Archivo:wght@' + weight + '&display=swap', {
-      headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
-    }).then((r) => r.text())
-    const url = css.match(/src: url\((https:[^)]+)\) format\('(truetype|opentype)'\)/)?.[1]
-    if (!url) return null
-    return await fetch(url).then((r) => r.arrayBuffer())
-  } catch {
-    return null
-  }
+/*
+  FONTS, fetched once per server instance and kept: Archivo for the type, Caveat for the
+  handwritten cards, Space Mono for the receipt. An old Mac user-agent gets TTF from Google,
+  which Satori can read; woff2 it cannot.
+*/
+const fontCache = new Map<string, Promise<ArrayBuffer | null>>()
+function googleFont(family: string, weight: number): Promise<ArrayBuffer | null> {
+  const key = family + weight
+  const hit = fontCache.get(key)
+  if (hit) return hit
+  const p: Promise<ArrayBuffer | null> = (async (): Promise<ArrayBuffer | null> => {
+      try {
+        const css = await fetch('https://fonts.googleapis.com/css2?family=' + family.replace(/ /g, '+') + ':wght@' + weight + '&display=swap', {
+          headers: { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' },
+        }).then((r) => r.text())
+        const url = css.match(/src: url\((https:[^)]+)\) format\('(truetype|opentype)'\)/)?.[1]
+        if (!url) return null
+        return await fetch(url).then((r) => r.arrayBuffer())
+      } catch {
+        return null
+      }
+    })()
+  fontCache.set(key, p)
+  // A failed fetch is not remembered, so the next card tries again.
+  void p.then((v) => v === null && fontCache.delete(key))
+  return p
 }
 
-let backdrop: string | null | undefined
-async function photo(path: string): Promise<string | null> {
-  if (backdrop !== undefined) return backdrop
-  try {
-    backdrop = 'data:image/jpeg;base64,' + (await readFile(join(process.cwd(), 'public', path), 'base64'))
-  } catch {
-    /* A card without the photograph falls back to the dusk gradient underneath it. */
-    backdrop = null
+/** A light ground wants dark small print. */
+function light(hex: string): boolean {
+  const n = parseInt(hex.replace('#', '').slice(0, 6), 16)
+  const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255
+  return 0.299 * r + 0.587 * g + 0.114 * b > 150
+}
+
+const photoCache = new Map<string, Promise<string | null>>()
+function photo(path: string): Promise<string | null> {
+  let p = photoCache.get(path)
+  if (!p) {
+    p = readFile(join(process.cwd(), 'public', path), 'base64')
+      .then((b) => 'data:image/jpeg;base64,' + b)
+      /* A card without its photograph falls back to the colour underneath it. */
+      .catch(() => null)
+    photoCache.set(path, p)
   }
-  return backdrop
+  return p
 }
 
 /*
@@ -75,120 +100,213 @@ async function asJpeg(png: Response): Promise<Response> {
 }
 
 export async function crackerImage(card: Card, format: Format, host: string): Promise<Response> {
+  return cardImage({ campaign: card.campaign, greeting: card.greeting, template: card.template }, format, host)
+}
+
+/**
+ * ONE CARD, DRAWN (2026-12-18): the template's look (content/campaigns, CardLook) decides
+ * the ground, the art and the type; the layout is shared so every card reads the same way —
+ * DUB CLUB, the greeting big, the card's line, where to pull your own. Used by the cards
+ * people send (/x/<id>/image) and by the maker's previews (/cracker/card), so what somebody
+ * picks is exactly what goes out.
+ */
+export async function cardImage(
+  input: { campaign: Campaign; greeting: string; template: string },
+  format: Format,
+  host: string,
+): Promise<Response> {
   const { width, height } = FORMATS[format]
-  const c = card.campaign
-  const g = greetingByKey(c, card.greeting)
-  const t = templateById(c, card.template)
-  const [bold, black, bg] = await Promise.all([archivo(700), archivo(800), photo(c.theme.backdrop)])
+  const c = input.campaign
+  const g = greetingByKey(c, input.greeting)
+  const t = templateById(c, input.template)
+  const L = t.look
+  const [bold, black, script, mono, bg] = await Promise.all([
+    googleFont('Archivo', 700),
+    googleFont('Archivo', 800),
+    L.script || L.kind === 'letter' ? googleFont('Caveat', 700) : Promise.resolve(null),
+    L.kind === 'receipt' ? googleFont('Space Mono', 700) : Promise.resolve(null),
+    L.photo ? photo(L.photo) : Promise.resolve(null),
+  ])
   const fonts = [
     ...(bold ? [{ name: 'Archivo', data: bold, weight: 700 as const, style: 'normal' as const }] : []),
     ...(black ? [{ name: 'Archivo', data: black, weight: 800 as const, style: 'normal' as const }] : []),
+    ...(script ? [{ name: 'Caveat', data: script, weight: 700 as const, style: 'normal' as const }] : []),
+    ...(mono ? [{ name: 'Space Mono', data: mono, weight: 700 as const, style: 'normal' as const }] : []),
   ]
+  const hand = script ? 'Caveat' : 'Archivo'
 
   const wide = format === 'og'
-  /* Scale type to the short side so every shape reads at thumbnail size. */
-  const unit = Math.min(width, height) / 1080
-  const greetSize = Math.round((wide ? 120 : format === 'story' ? 190 : 170) * unit * (wide ? 1.6 : 1))
-  const headSize = Math.round((wide ? 40 : 58) * unit * (wide ? 1.6 : 1))
-  const crackerW = Math.round((wide ? 420 : 760) * unit * (wide ? 1.3 : 1))
+  const tall = format === 'story'
+  /* Everything is sized off the short side, so a card reads the same at every shape. */
+  const u = Math.min(width, height) / 1080
+  const k = wide ? 1.55 : 1
+  const pad = Math.round(84 * u * (wide ? 1.2 : 1))
+  const greetSize = Math.round((tall ? 190 : 168) * u * k * (wide ? 0.78 : 1))
+  const headLen = t.headline.length
+  const headBase = L.script ? 78 : headLen > 48 ? 52 : 60
+  const headSize = Math.round(headBase * u * k * (wide ? 0.85 : 1))
+  /* Each drawing has its own proportions; sized so none reaches into the type below it. */
+  const artScale = { menu: 0.74, tram: 0.84, bubbles: 0.88, fish: 0.9, hearts: 0.85 }[L.art as string] ?? 1
+  const artW = Math.round((wide ? 560 : 820) * u * (wide ? 1.2 : 1) * artScale)
+  const foot = 'Pull your Portuguese cracker · ' + host
+  const center = !wide
 
-  const png = new ImageResponse(
-    (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          position: 'relative',
-          backgroundColor: '#2a1a12',
-          backgroundImage: 'linear-gradient(180deg, #f2b467 0%, #b8603a 45%, #2a1a12 100%)',
-          fontFamily: 'Archivo',
-        }}
-      >
+  const brand = (colour: string) => (
+    <div style={{ display: 'flex', fontSize: Math.round(26 * u * (wide ? 1.4 : 1)), letterSpacing: 6, color: colour, fontWeight: 700 }}>DUB CLUB</div>
+  )
+  const greeting = (colour: string, family = 'Archivo') => (
+    <div style={{ display: 'flex', fontFamily: family, fontSize: greetSize, fontWeight: 800, lineHeight: 1, marginTop: 14 * u, color: colour, letterSpacing: family === 'Archivo' ? -2 : 0, textAlign: center ? 'center' : 'left' }}>
+      {g.pt}
+    </div>
+  )
+  const headline = (colour: string, family = L.script ? hand : 'Archivo') => (
+    <div
+      style={{
+        display: 'flex',
+        fontFamily: family,
+        fontSize: family === 'Caveat' ? Math.round(headSize * 1.15) : headSize,
+        fontWeight: 700,
+        lineHeight: family === 'Caveat' ? 1.05 : 1.15,
+        marginTop: 24 * u,
+        color: colour,
+        textAlign: center ? 'center' : 'left',
+        maxWidth: wide ? width * 0.55 : width - pad * 2,
+      }}
+    >
+      {t.headline}
+    </div>
+  )
+  const footer = (colour: string) => (
+    <div style={{ display: 'flex', fontSize: Math.round(26 * u * (wide ? 1.3 : 1)), marginTop: 32 * u, color: colour, fontWeight: 700 }}>{foot}</div>
+  )
+  const textBlock = (colours: { brand: string; greet: string; head: string; foot: string }) => (
+    <div style={{ display: 'flex', flexDirection: 'column', alignItems: center ? 'center' : 'flex-start', maxWidth: wide ? width * 0.58 : width }}>
+      {brand(colours.brand)}
+      {greeting(colours.greet)}
+      {headline(colours.head)}
+      {footer(colours.foot)}
+    </div>
+  )
+  const full = { position: 'absolute' as const, top: 0, left: 0, width, height, display: 'flex' }
+  const theArt = art(L, artW, c.theme)
+
+  let body: React.ReactNode
+  if (L.kind === 'photo') {
+    body = (
+      <div style={{ ...full, backgroundColor: L.bg }}>
         {bg ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={bg} width={width} height={height} style={{ position: 'absolute', top: 0, left: 0, width, height, objectFit: 'cover' }} alt="" />
         ) : null}
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width,
-            height,
-            display: 'flex',
-            backgroundImage: 'linear-gradient(180deg, rgba(20,12,8,0.15) 0%, rgba(20,12,8,0.35) 40%, rgba(20,12,8,0.88) 100%)',
-          }}
-        />
-        <div
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width,
-            height,
-            display: 'flex',
-            flexDirection: wide ? 'row' : 'column',
-            alignItems: 'center',
-            justifyContent: wide ? 'space-between' : 'flex-end',
-            padding: Math.round((wide ? 56 : 84) * unit * (wide ? 1.3 : 1)),
-            color: '#fff',
-          }}
-        >
-          {!wide ? (
-            <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-              <svg width={crackerW} height={Math.round((crackerW * 140) / 400)} viewBox="0 0 400 140">
-                <g transform="rotate(-8 200 70)">
-                  {CrackerLeft(c.theme)}
-                  {CrackerRight(c.theme)}
-                </g>
-              </svg>
-            </div>
-          ) : null}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: wide ? 'flex-start' : 'center', maxWidth: wide ? width * 0.62 : width }}>
-            <div style={{ display: 'flex', fontSize: Math.round(26 * unit * (wide ? 1.4 : 1)), letterSpacing: 6, color: c.theme.gold, fontWeight: 700 }}>
-              DUB CLUB
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                fontSize: greetSize,
-                fontWeight: 800,
-                lineHeight: 1,
-                marginTop: 18 * unit,
-                color: c.theme.paper,
-                letterSpacing: -2,
-                textAlign: wide ? 'left' : 'center',
-              }}
-            >
-              {g.pt}
-            </div>
-            <div
-              style={{
-                display: 'flex',
-                fontSize: headSize,
-                fontWeight: 700,
-                lineHeight: 1.2,
-                marginTop: 28 * unit,
-                textAlign: wide ? 'left' : 'center',
-                color: '#fff',
-              }}
-            >
-              {t.headline}
-            </div>
-            <div style={{ display: 'flex', fontSize: Math.round(28 * unit * (wide ? 1.4 : 1)), marginTop: 36 * unit, color: 'rgba(255,255,255,0.78)', fontWeight: 700 }}>
-              {'Pull your Portuguese cracker · ' + host}
-            </div>
-          </div>
-          {wide ? (
-            <svg width={crackerW} height={Math.round((crackerW * 140) / 400)} viewBox="0 0 400 140">
-              <g transform="rotate(-12 200 70)">
-                {CrackerLeft(c.theme)}
-                {CrackerRight(c.theme)}
-              </g>
-            </svg>
-          ) : null}
+        <div style={{ ...full, backgroundImage: `linear-gradient(${wide ? '90deg' : '180deg'}, ${L.bg}10 0%, ${L.bg}66 ${wide ? '55%' : '42%'}, ${L.bg}ee 100%)` }} />
+        <div style={{ ...full, flexDirection: wide ? 'row-reverse' : 'column', alignItems: 'center', justifyContent: wide ? 'space-between' : 'flex-end', padding: pad, color: L.ink }}>
+          {theArt ? <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center' }}>{theArt}</div> : null}
+          {textBlock({ brand: L.accent, greet: L.greet, head: L.ink, foot: 'rgba(255,255,255,0.8)' })}
         </div>
+      </div>
+    )
+  } else if (L.kind === 'flat') {
+    const isTiles = L.art === 'tiles'
+    body = (
+      <div style={{ ...full, backgroundColor: L.bg }}>
+        {isTiles ? <div style={{ ...full }}>{tiles(width, height, L.accent)}</div> : null}
+        <div style={{ ...full, flexDirection: wide ? 'row-reverse' : 'column', alignItems: 'center', justifyContent: wide ? 'space-between' : 'space-between', padding: pad, color: L.ink }}>
+          {isTiles ? <div style={{ display: 'flex', flex: 1 }} /> : <div style={{ display: 'flex', flex: 1, alignItems: 'center', justifyContent: 'center' }}>{theArt}</div>}
+          <div
+            style={{
+              display: 'flex',
+              ...(isTiles
+                ? { backgroundColor: '#fbfaf6', padding: `${Math.round(48 * u)}px ${Math.round(56 * u)}px`, borderRadius: 28 * u, border: `${Math.round(6 * u)}px solid ${L.accent}` }
+                : {}),
+            }}
+          >
+            {textBlock({ brand: L.accent, greet: L.greet, head: L.ink, foot: isTiles || light(L.bg) ? 'rgba(26,36,48,0.7)' : 'rgba(255,255,255,0.75)' })}
+          </div>
+        </div>
+      </div>
+    )
+  } else if (L.kind === 'letter') {
+    /* Dear Santa: a handwritten letter on ruled paper, laid on brown wrapping paper, stamped. */
+    const sheetW = Math.round(wide ? width * 0.62 : width - pad * 1.6)
+    const sheetH = Math.round(wide ? height - pad * 1.2 : height - pad * 2.2)
+    const gap = Math.round(56 * u * (wide ? 1.1 : 1))
+    body = (
+      <div style={{ ...full, backgroundColor: L.bg, alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ display: 'flex', position: 'relative', width: sheetW, height: sheetH, transform: 'rotate(-2deg)', boxShadow: '0 20px 40px rgba(0,0,0,0.35)' }}>
+          <div style={{ position: 'absolute', top: 0, left: 0, width: sheetW, height: sheetH, display: 'flex' }}>{ruled(sheetW, sheetH, gap)}</div>
+          <div style={{ position: 'absolute', top: 0, left: 0, width: sheetW, height: sheetH, display: 'flex', flexDirection: 'column', padding: `${gap * 1.2}px ${gap * 0.9}px ${gap * 0.8}px ${gap * 2.1}px`, color: L.ink }}>
+            <div style={{ display: 'flex', fontFamily: hand, fontSize: Math.round(gap * 1.05), lineHeight: 1 }}>Querido Pai Natal,</div>
+            <div style={{ display: 'flex', fontFamily: hand, fontSize: Math.round(gap * 1.15), lineHeight: 1.05, marginTop: gap * 0.5, maxWidth: sheetW * 0.8 }}>
+              Please bring me some Portuguese.
+            </div>
+            <div style={{ display: 'flex', fontFamily: hand, fontSize: Math.round(gap * 0.95), lineHeight: 1.05, marginTop: gap * 0.4, color: '#4a5a75', maxWidth: sheetW * 0.8 }}>
+              Actually, leave it with me. I’ve got this.
+            </div>
+            <div style={{ display: 'flex', flex: 1 }} />
+            <div style={{ display: 'flex', fontFamily: 'Archivo', fontSize: Math.round(greetSize * (wide ? 0.62 : 0.72)), fontWeight: 800, color: L.greet, letterSpacing: -1, lineHeight: 1 }}>{g.pt}</div>
+            <div style={{ display: 'flex', fontSize: Math.round(22 * u * (wide ? 1.3 : 1)), marginTop: 18 * u, color: 'rgba(36,50,74,0.7)', fontWeight: 700 }}>{foot}</div>
+          </div>
+          {/* the stamp */}
+          <div style={{ position: 'absolute', top: gap * 0.6, right: gap * 0.6, width: gap * 2.1, height: gap * 2.5, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', backgroundColor: L.accent, border: `${Math.round(6 * u)}px dashed #fbf6ea`, transform: 'rotate(6deg)' }}>
+            <div style={{ display: 'flex', color: '#fbf6ea', fontSize: Math.round(gap * 0.42), fontWeight: 800, letterSpacing: 2 }}>DUB</div>
+            <div style={{ display: 'flex', color: '#fbf6ea', fontSize: Math.round(gap * 0.32), fontWeight: 700 }}>CLUB</div>
+            <div style={{ display: 'flex', color: '#fbf6ea', fontSize: Math.round(gap * 0.36), fontWeight: 800, marginTop: 4 }}>2027</div>
+          </div>
+        </div>
+      </div>
+    )
+  } else {
+    /* The receipt: My Portuguese, itemised. */
+    const paperW = Math.round(wide ? width * 0.46 : Math.min(width - pad * 2.4, 760 * u))
+    const m = Math.round(34 * u * (wide ? 1.15 : 1))
+    const row = (a: string, b: string, size = m, weight = 700) => (
+      <div style={{ display: 'flex', justifyContent: 'space-between', width: '100%', fontSize: size, fontWeight: weight, marginTop: m * 0.45 }}>
+        <span>{a}</span>
+        <span>{b}</span>
+      </div>
+    )
+    const dashes = <div style={{ display: 'flex', width: '100%', borderTop: `${Math.max(2, Math.round(3 * u))}px dashed #1a1a1a`, marginTop: m * 0.8 }} />
+    const paper = (
+      <div style={{ display: 'flex', flexDirection: 'column', width: paperW, transform: 'rotate(-2deg)' }}>
+        {receiptEdge(paperW, Math.round(18 * u), false)}
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', backgroundColor: '#fbfaf6', padding: `${m * 0.6}px ${m * 1.1}px ${m}px`, fontFamily: 'Space Mono', color: L.ink }}>
+          <div style={{ display: 'flex', fontSize: m * 1.05, fontWeight: 700, letterSpacing: 4 }}>DUB CLUB</div>
+          <div style={{ display: 'flex', fontSize: m * 0.7, marginTop: 4 }}>MY PORTUGUESE, ITEMISED</div>
+          {dashes}
+          {(L.items ?? []).map(([a, b]) => (
+            <div key={a} style={{ display: 'flex', width: '100%' }}>{row(a, b)}</div>
+          ))}
+          {dashes}
+          {row('TOTAL', '3 WORDS', Math.round(m * 1.15))}
+          {row('(AND A QUESTION)', '', Math.round(m * 0.7))}
+          {dashes}
+          <div style={{ display: 'flex', fontFamily: 'Archivo', fontSize: Math.round(greetSize * (wide ? 0.5 : 0.55)), fontWeight: 800, marginTop: m, color: L.accent, letterSpacing: -1 }}>{g.pt}</div>
+          <div style={{ display: 'flex', fontSize: m * 0.75, marginTop: m * 0.6, textAlign: 'center' }}>CHANGE DUE: EVERYTHING, IN 2027</div>
+        </div>
+        {receiptEdge(paperW, Math.round(18 * u), true)}
+      </div>
+    )
+    body = (
+      <div style={{ ...full, backgroundColor: L.bg, flexDirection: wide ? 'row' : 'column', alignItems: 'center', justifyContent: 'center', padding: pad }}>
+        {paper}
+        {wide ? (
+          <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 56 * u, maxWidth: width * 0.4, color: '#fbfaf6' }}>
+            {brand(L.accent)}
+            <div style={{ display: 'flex', fontSize: Math.round(64 * u * 1.3), fontWeight: 800, lineHeight: 1.05, marginTop: 16 * u, letterSpacing: -1 }}>{t.headline}</div>
+            <div style={{ display: 'flex', fontSize: Math.round(34 * u * 1.3), fontWeight: 700, lineHeight: 1.2, marginTop: 18 * u, color: 'rgba(255,255,255,0.8)' }}>Let’s fix that in 2027.</div>
+            {footer('rgba(255,255,255,0.7)')}
+          </div>
+        ) : (
+          <div style={{ display: 'flex', fontSize: Math.round(24 * u), marginTop: 36 * u, color: 'rgba(255,255,255,0.75)', fontWeight: 700, fontFamily: 'Archivo' }}>{foot}</div>
+        )}
+      </div>
+    )
+  }
+
+  const png = new ImageResponse(
+    (
+      <div style={{ width: '100%', height: '100%', display: 'flex', position: 'relative', fontFamily: 'Archivo', backgroundColor: L.bg }}>
+        {body}
       </div>
     ),
     { width, height, ...(fonts.length ? { fonts } : {}) },

@@ -43,6 +43,39 @@ export interface Template {
   heart?: boolean
   /** In the first set of six (spec §10). The rest are offered further down. */
   core: boolean
+  /** The card's mood, as the sender picks it: Warm, Sexy, Cheeky… */
+  tone: string
+  /** How the card is drawn (lib/cracker-image.tsx). */
+  look: CardLook
+}
+
+/**
+ * THE CARD'S LOOK (Sam, 2026-12-18: "10 variants … funny, sexy, cheeky … the Christmas card
+ * you want to send in an age when Christmas cards don't get sent anymore"). Each template is
+ * a card with its own art, not just its own words.
+ *
+ *   photo    a golden-hour photograph under a gradient, with art over it
+ *   flat     a colour field, a pattern or illustration, big type
+ *   letter   a handwritten letter on lined paper (Dear Santa)
+ *   receipt  a till receipt (My Portuguese, itemised)
+ */
+export interface CardLook {
+  kind: 'photo' | 'flat' | 'letter' | 'receipt'
+  /** Under public/, for photo cards. */
+  photo?: string
+  /** The ground, and for photo cards the gradient's dark end. */
+  bg: string
+  /** The headline's colour. */
+  ink: string
+  /** The greeting's colour. */
+  greet: string
+  /** DUB CLUB, the footer and the art's highlights. */
+  accent: string
+  art: 'cracker' | 'hearts' | 'bubbles' | 'menu' | 'tiles' | 'tram' | 'fish' | 'none'
+  /** The headline in handwriting (Caveat) rather than Archivo. */
+  script?: boolean
+  /** For a receipt: the lines it itemises. */
+  items?: [string, string][]
 }
 
 export interface Campaign {
