@@ -18,11 +18,23 @@ import './cracker.css'
  * The labels teach while they ask (De, Para, Mensagem): every question in DUB is a lesson.
  * Names and the message go to the server and are never put in the link.
  */
-export function CrackerMaker({ campaign, refId, source }: { campaign: Campaign; refId: string | null; source: string | null }) {
+export function CrackerMaker({
+  campaign,
+  refId,
+  source,
+  start = null,
+}: {
+  campaign: Campaign
+  refId: string | null
+  source: string | null
+  /** The message to open on (?t=), already checked against the campaign's templates. */
+  start?: string | null
+}) {
   const T = campaign.theme
   const [greeting, setGreeting] = useState(campaign.greetings[0].key)
-  const [template, setTemplate] = useState('everyone')
-  const [more, setMore] = useState(false)
+  const [template, setTemplate] = useState(start ?? 'everyone')
+  // A starting message outside the first six opens the full list, so it shows as picked.
+  const [more, setMore] = useState(Boolean(start && !campaign.templates.find((x) => x.id === start)?.core))
   const [personal, setPersonal] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
