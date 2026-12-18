@@ -45,6 +45,14 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
 
   /* Counted after the page is on a real screen: link-preview robots never run this. */
   useEffect(() => count(card.id, 'opened'), [card.id])
+  /*
+    /x/natal#challenge opens straight at the January pledge: the website's "count me in"
+    buttons promise exactly that (dub-site content/campaign.ts pledgeUrl). Read after mount,
+    because the server never sees the hash.
+  */
+  useEffect(() => {
+    if (window.location.hash === '#challenge') setStep('pledge')
+  }, [])
   /* Each step starts at the top, as a new screen would. */
   useEffect(() => {
     if (step !== 'closed') window.scrollTo({ top: 0, behavior: 'smooth' })
