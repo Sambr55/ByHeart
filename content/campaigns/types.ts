@@ -98,6 +98,30 @@ export interface Campaign {
     /** The template a buddy invitation goes out with. */
     template: string
   }
+  /**
+   * THE MOVEMENT (Sam, 2026-12-18: "it currently feels like one by one rather than starting
+   * a movement"). The crowd so far, the DUB Dividend — the price falling for everyone as more
+   * of us join — and the ask that follows joining: bring your people.
+   */
+  movement: {
+    /** "{n} of us are in" — {n} is the live count of people who said count me in. */
+    crowd: string
+    crowdOne: string
+    dividend: {
+      eyebrow: string
+      head: string
+      body: string
+      /** People in → monthly price per person, in euros. Lowest first. */
+      steps: { members: number; price: number }[]
+      /** Under the ladder: what the steps are and are not. */
+      small: string
+    }
+    /** After "count me in": your number, then straight to bringing people. */
+    joined: { head: string; body: string }
+    bring: { head: string; body: string; groupCta: string; oneCta: string; next: string }
+    /** Appended to every invitation sent after joining. {n} = their number. */
+    shareLine: string
+  }
   gift: {
     /** Off until there is a way to pay for it and a way to redeem it (spec §10: build second). */
     enabled: boolean

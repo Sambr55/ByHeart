@@ -84,3 +84,8 @@
   .ck-slip, .ck-rise { animation: ck-fade 300ms both; }
 }
 @keyframes ck-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* The crowd badge's dot: alive, gently. Still for anyone who asked for less motion. */
+.ck-pulse { animation: ck-pulse 1.8s ease-in-out infinite; }
+@keyframes ck-pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.8); } }
+@media (prefers-reduced-motion: reduce) { .ck-pulse { animation: none; } }

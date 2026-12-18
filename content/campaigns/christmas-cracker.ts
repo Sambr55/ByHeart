@@ -75,8 +75,8 @@ export const CHRISTMAS_CRACKER: Campaign = {
   invitation: {
     eyebrow: 'This time next year…',
     head: 'Imagine what else we’ll be able to say.',
-    body: 'We’ve been putting it off for long enough. Let’s finally learn Portuguese. Together.',
-    primary: 'I’m in!',
+    body: 'We’ve been putting it off for long enough. Let’s finally learn Portuguese — together, starting today.',
+    primary: 'Count me in!',
     secondary: 'Send someone a cracker',
   },
   challenge: {
@@ -95,6 +95,37 @@ export const CHRISTMAS_CRACKER: Campaign = {
     head: 'Who’s doing it with you?',
     body: 'A partner, a friend, the family group. Send them a cracker of their own — we never see who you send it to.',
     template: 'groups',
+  },
+  movement: {
+    crowd: '{n} of us are in',
+    crowdOne: 'Be the first one in',
+    dividend: {
+      eyebrow: 'The DUB Dividend',
+      head: 'The more of us, the less we each pay.',
+      body: 'Membership opens in February, and its price is set by how many of us there are. Every person who joins brings it down — for everyone.',
+      steps: [
+        { members: 100, price: 10 },
+        { members: 500, price: 8 },
+        { members: 1000, price: 6 },
+        { members: 2500, price: 4 },
+        { members: 5000, price: 3 },
+        { members: 10000, price: 2 },
+        { members: 25000, price: 1 },
+      ],
+      small: 'A month, per person. Nobody earns commission for bringing anyone — the only reward is cheaper Portuguese for all of us. These are the steps we’re starting with; we’ll publish what DUB costs to run and refine them as we learn.',
+    },
+    joined: {
+      head: 'You’re in.',
+      body: 'And every person you bring makes it cheaper for all of us.',
+    },
+    bring: {
+      head: 'Bring your people.',
+      body: 'The family group, the neighbours, the expat chat that’s been saying “we should learn Portuguese” for three years. One message does it.',
+      groupCta: 'Send it to a group chat',
+      oneCta: 'Or send one person their own cracker',
+      next: 'Now bring your people →',
+    },
+    shareLine: 'I’m number {n}. The more of us, the less we all pay — join me:',
   },
   gift: {
     enabled: false,
