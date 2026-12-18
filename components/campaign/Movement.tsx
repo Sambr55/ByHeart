@@ -30,12 +30,18 @@ export function useCrowd(campaign: Campaign, bump = 0): number | null {
   return n
 }
 
-export function Crowd({ campaign, n }: { campaign: Campaign; n: number | null }) {
+export function Crowd({ campaign, n, tone = 'dark' }: { campaign: Campaign; n: number | null; tone?: 'dark' | 'light' }) {
   if (n === null) return null
   const T = campaign.theme
   const text = n === 0 ? campaign.movement.crowdOne : campaign.movement.crowd.replace('{n}', n.toLocaleString('en-GB'))
   return (
-    <p className="ck-rise inline-flex items-center gap-2 self-start rounded-full bg-black/35 px-3 py-1.5 text-sm font-semibold backdrop-blur" aria-live="polite">
+    <p
+      className={
+        'ck-rise inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-sm font-semibold ' +
+        (tone === 'dark' ? 'bg-black/35 backdrop-blur' : 'bg-[#1a2430] text-white')
+      }
+      aria-live="polite"
+    >
       <span className="ck-pulse h-2 w-2 rounded-full" style={{ background: T.gold }} aria-hidden="true" />
       {text}
     </p>

@@ -121,6 +121,28 @@ export interface Campaign {
     bring: { head: string; body: string; groupCta: string; oneCta: string; next: string }
     /** Appended to every invitation sent after joining. {n} = their number. */
     shareLine: string
+    /**
+     * THE ONE JOURNEY (Sam, 2026-12-18: the greeting and the 2027 challenge "are the same
+     * thing — one leads to another"). Sending a greeting is December's victory and how you
+     * start the challenge; the maker says so before you wrap, and after you send.
+     */
+    maker: {
+      head: string
+      body: string
+      wrap: string
+      ready: string
+      readyIn: string
+      victory: string
+      victoryBody: string
+      next: string
+      remindAsk: string
+      remindConsent: string
+      remindSaved: string
+      group: string
+      again: string
+    }
+    /** For somebody who has just opened one: send one back to start yours. */
+    reply: { cta: string; justJoin: string }
   }
   gift: {
     /** Off until there is a way to pay for it and a way to redeem it (spec §10: build second). */

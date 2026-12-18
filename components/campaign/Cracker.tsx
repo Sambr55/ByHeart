@@ -99,12 +99,17 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
             <Crowd campaign={campaign} n={crowd} />
             <Dividend campaign={campaign} n={crowd} />
             <div className="mt-2 flex flex-col gap-3">
-              <button type="button" onClick={() => setStep('pledge')} className={primary} style={{ background: T.gold, color: T.ink }}>
-                {campaign.invitation.primary}
-              </button>
-              <Link href={'/cracker?ref=' + card.id} className={secondary}>
-                {campaign.invitation.secondary}
+              {/*
+                THE ONE JOURNEY: somebody who has just opened one starts theirs by sending one
+                back (the maker enters them and gives them their number). Joining without
+                sending stays possible, quietly.
+              */}
+              <Link href={'/cracker?ref=' + card.id + '&s=reply'} className={primary} style={{ background: T.gold, color: T.ink }}>
+                {campaign.movement.reply.cta}
               </Link>
+              <button type="button" onClick={() => setStep('pledge')} className="text-sm font-semibold text-white/80 underline underline-offset-4">
+                {campaign.movement.reply.justJoin}
+              </button>
             </div>
           </section>
         ) : null}
@@ -186,7 +191,7 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
                 Start learning now
               </Link>
               <Link href={'/cracker?ref=' + card.id} className={secondary}>
-                Send someone a cracker
+                Send another
               </Link>
             </div>
           </section>
