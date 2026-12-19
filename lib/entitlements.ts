@@ -233,9 +233,20 @@ export const PRO_ENTITLEMENTS: Entitlements = {
 /** past_due keeps access: dunning is Stripe's job, and yanking a lesson mid-week is not. */
 const GRANTS_PRO: SubStatus[] = ['active', 'trialing', 'past_due']
 
+/**
+ * FREE UNTIL FEBRUARY (Sam, 2026-12-19: "let's make it free for December and the month of
+ * January"). Everybody — with or without an account, no card — gets the full plan until
+ * this moment; membership opens in February at the DUB Dividend price. Ends by itself.
+ */
+export const FREE_UNTIL = new Date('2027-02-01T00:00:00Z')
+export function freeWindowOpen(now: Date = new Date()): boolean {
+  return now < FREE_UNTIL
+}
+
 export function entitlementsFor(
   sub: { plan?: string | null; status?: string | null } | null | undefined,
 ): Entitlements {
+  if (freeWindowOpen()) return PRO_ENTITLEMENTS
   if (!sub) return FREE_ENTITLEMENTS
   const status = (sub.status ?? 'inactive') as SubStatus
   if (sub.plan === 'pro' && GRANTS_PRO.includes(status)) return PRO_ENTITLEMENTS

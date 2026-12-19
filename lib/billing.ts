@@ -2,7 +2,7 @@ import 'server-only'
 import Stripe from 'stripe'
 import { db } from './db'
 import { billingMoments } from './billing-moments'
-import { entitlementsFor, type Entitlements, type Plan, type SubStatus } from './entitlements'
+import { entitlementsFor, FREE_UNTIL, type Entitlements, type Plan, type SubStatus } from './entitlements'
 
 /**
  * Billing.
@@ -152,6 +152,13 @@ export async function checkoutUrl(opts: {
   const customer = await ensureCustomer(opts.userId, opts.email)
   const had = await subscriptionFor(opts.userId)
   const trial = had?.stripe_subscription_id ? 0 : trialDays()
+  /*
+    Somebody who subscribes before February isn't charged until it: everybody else has it
+    free until then (lib/entitlements FREE_UNTIL). Stripe wants trial_end at least two days
+    out, so the last two days of January fall back to the normal trial.
+  */
+  const freeEnd = Math.floor(FREE_UNTIL.getTime() / 1000)
+  const untilFebruary = freeEnd - Date.now() / 1000 > 2 * 86400 ? freeEnd : null
   const session = await s.checkout.sessions.create({
     mode: 'subscription',
     customer: customer ?? undefined,
@@ -168,7 +175,12 @@ export async function checkoutUrl(opts: {
       metadata: { user_id: opts.userId },
       /* Stripe's recommended billing mode (the integration plan, 2026-11-05). */
       billing_mode: { type: 'flexible' },
-      ...(trial
+      ...(untilFebruary
+        ? {
+            trial_end: untilFebruary,
+            trial_settings: { end_behavior: { missing_payment_method: 'cancel' as const } },
+          }
+        : trial
         ? {
             trial_period_days: trial,
             /* A trial that somehow ends with no card is cancelled, never left owing. */
