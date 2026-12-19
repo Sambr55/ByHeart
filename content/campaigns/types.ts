@@ -154,6 +154,8 @@ export interface Campaign {
     /** The Portuguese the button teaches while you press it. */
     lesson: Phrase
     cta: string
+    /** Under the button: what counting in does and doesn't commit you to. */
+    ctaNote: string
     /** ISO date the reminder goes out. */
     remindOn: string
     done: string
