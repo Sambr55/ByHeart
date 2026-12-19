@@ -7,6 +7,7 @@ import type { Campaign } from '@/content/campaigns/types'
 import { activeTemplates, greetingByKey, messageLines, templateById } from '@/content/campaigns/christmas-cracker'
 import { ShareSheet } from './ShareSheet'
 import { Crowd, Dividend, useCrowd } from './Movement'
+import { Reminders, StartNow, Year } from './Challenge'
 import './cracker.css'
 
 /**
@@ -51,18 +52,15 @@ export function CrackerMaker({
   */
   const [joined, setJoined] = useState<{ n: number | null; pt: string | null; card: string } | null>(null)
   const [sent, setSent] = useState(false)
-  const [remind, setRemind] = useState(false)
-  const [email, setEmail] = useState('')
-  const [saved, setSaved] = useState(false)
   const crowd = useCrowd(campaign, joined?.n ?? 0)
   const M = campaign.movement.maker
 
-  async function join(card: string, withEmail = '') {
+  async function join(card: string) {
     try {
       const res = await fetch('/api/cracker/pledge', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id: card, email: withEmail }),
+        body: JSON.stringify({ id: card }),
       })
       const b = (await res.json()) as { ok: boolean; n?: number | null; pt?: string | null; saved?: boolean }
       if (b.ok) setJoined((j) => ({ n: b.n ?? j?.n ?? null, pt: b.pt ?? j?.pt ?? null, card }))
@@ -303,40 +301,9 @@ export function CrackerMaker({
             <Dividend campaign={campaign} n={joined.n ?? crowd} />
             <p className="text-lg font-bold">{M.next}</p>
 
-            {saved ? (
-              <p className="font-semibold" style={{ color: T.gold }}>{M.remindSaved}</p>
-            ) : (
-              <div className="flex flex-col gap-2 rounded-2xl bg-white/10 p-4">
-                <label className="flex items-start gap-3 text-base">
-                  <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#e0b04f]" />
-                  <span>{M.remindAsk}</span>
-                </label>
-                {remind ? (
-                  <>
-                    <input
-                      type="email"
-                      inputMode="email"
-                      autoComplete="email"
-                      aria-label="Your email"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="nome@exemplo.pt"
-                      className="rounded-2xl border px-4 py-3 text-base text-[#1a2430]"
-                    />
-                    <p className="text-xs leading-relaxed text-white/70">{M.remindConsent}</p>
-                    <button
-                      type="button"
-                      disabled={!/^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(email.trim())}
-                      onClick={async () => setSaved(await join(joined.card, email.trim()))}
-                      className="tap-target rounded-full px-5 py-3 font-bold disabled:opacity-50"
-                      style={{ background: T.gold, color: T.ink }}
-                    >
-                      Remind me
-                    </button>
-                  </>
-                ) : null}
-              </div>
-            )}
+            <Year campaign={campaign} />
+            <Reminders campaign={campaign} cardId={joined.card} />
+            <StartNow campaign={campaign} />
 
             <button
               type="button"

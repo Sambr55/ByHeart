@@ -191,16 +191,25 @@ export async function pledge(p: {
   cardId: string | null
   visitor: string
   email: string | null
+  /** The monthly 2027 emails, with the words the address was given against. */
+  monthly?: { consent: string } | null
 }): Promise<{ ok: boolean; n: number | null }> {
   const sql = db()
   if (!sql) return { ok: false, n: null }
   const ch = p.campaign.challenge
+  const monthly = Boolean(p.email && p.monthly)
+  const consent = monthly ? p.monthly!.consent.slice(0, 600) : null
   await sql`
-    insert into campaign_pledges (campaign, challenge, card_id, visitor, email, remind_on)
-    values (${p.campaign.id}, ${ch.id}, ${p.cardId}, ${p.visitor}, ${p.email}, ${p.email ? ch.remindOn : null})
+    insert into campaign_pledges (campaign, challenge, card_id, visitor, email, remind_on, monthly, consent, consented_at)
+    values (${p.campaign.id}, ${ch.id}, ${p.cardId}, ${p.visitor}, ${p.email}, ${p.email ? ch.remindOn : null},
+            ${monthly}, ${consent}, ${monthly ? new Date() : null})
     on conflict (challenge, visitor) do update
       set email = coalesce(excluded.email, campaign_pledges.email),
-          remind_on = coalesce(excluded.remind_on, campaign_pledges.remind_on)
+          remind_on = coalesce(excluded.remind_on, campaign_pledges.remind_on),
+          monthly = campaign_pledges.monthly or excluded.monthly,
+          consent = coalesce(excluded.consent, campaign_pledges.consent),
+          consented_at = coalesce(excluded.consented_at, campaign_pledges.consented_at),
+          unsubscribed_at = case when excluded.email is not null then null else campaign_pledges.unsubscribed_at end
   `
   const [{ n }] = await sql<{ n: number }[]>`
     select count(*)::int as n from campaign_pledges where challenge = ${ch.id}

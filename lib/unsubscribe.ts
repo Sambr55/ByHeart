@@ -27,3 +27,19 @@ export function unsubscribeValid(userId: string, token: string): boolean {
 export function unsubscribeUrl(origin: string, userId: string): string {
   return origin + '/api/email/unsubscribe?u=' + encodeURIComponent(userId) + '&t=' + unsubscribeToken(userId)
 }
+
+/** The 2027 challenge emails (2026-12-19): the same idea, keyed on the pledge row. */
+export function challengeToken(pledgeId: number | string): string {
+  return createHmac('sha256', secret()).update('challenge:' + pledgeId).digest('base64url').slice(0, 32)
+}
+
+export function challengeTokenValid(pledgeId: string, token: string): boolean {
+  if (!secret() || !pledgeId || !token) return false
+  const a = Buffer.from(challengeToken(pledgeId))
+  const b = Buffer.from(token)
+  return a.length === b.length && timingSafeEqual(a, b)
+}
+
+export function challengeUnsubscribeUrl(origin: string, pledgeId: number | string): string {
+  return origin + '/api/cracker/unsubscribe?p=' + encodeURIComponent(String(pledgeId)) + '&t=' + challengeToken(pledgeId)
+}
