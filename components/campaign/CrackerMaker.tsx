@@ -36,6 +36,12 @@ export function CrackerMaker({
   startGreeting?: string | null
 }) {
   const T = campaign.theme
+  /*
+    ONE PERSON OR A GROUP CHAT, FROM THE START (Sam, 2026-12-19: "where do we even show the
+    WhatsApp group message?"). It used to appear only after you'd wrapped and sent a card.
+    The website's group-chat button opens straight onto it.
+  */
+  const [mode, setMode] = useState<'one' | 'group'>(source === 'web-group' || source === 'group' ? 'group' : 'one')
   const [greeting, setGreeting] = useState(startGreeting ?? campaign.greetings[0].key)
   const [template, setTemplate] = useState(start ?? activeTemplates(campaign)[0].id)
   const [personal, setPersonal] = useState(false)
@@ -124,6 +130,28 @@ export function CrackerMaker({
           <p className="text-base leading-relaxed text-[#1a2430]/75">{M.body}</p>
           <Crowd campaign={campaign} n={crowd} tone="light" />
         </header>
+
+        <div className="grid grid-cols-2 gap-2 rounded-full bg-[#eadfca] p-1" role="tablist" aria-label="Who is it for?">
+          {(['one', 'group'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              role="tab"
+              aria-selected={mode === m}
+              onClick={() => setMode(m)}
+              className={'tap-target rounded-full px-3 py-2.5 text-sm font-bold transition ' + (mode === m ? 'bg-[#1a2430] text-white shadow' : 'text-[#1a2430]/75')}
+            >
+              {m === 'one' ? '💌 To one person' : '👥 To a group chat'}
+            </button>
+          ))}
+        </div>
+
+        {mode === 'group' ? (
+          <section className="rounded-3xl bg-[#1a2430] p-4">
+            <Bring campaign={campaign} refId={refId} greeting={greeting} only="group" join />
+          </section>
+        ) : (
+        <>
 
         {/*
           Preview: the picture that travels with the link, drawn by the same renderer as the
@@ -336,6 +364,8 @@ export function CrackerMaker({
             />
           </section>
         ) : null}
+        </>
+        )}
       </div>
     </main>
   )

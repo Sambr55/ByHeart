@@ -20,12 +20,18 @@ export function Bring({
   refId,
   greeting,
   onOne,
+  only,
+  join,
 }: {
   campaign: Campaign
   /** The card this came from, for the referral chain; null for the generic one. */
   refId: string | null
   greeting: string
   onOne?: () => void
+  /** Just the group-chat panel (the maker's "To a group chat" tab). */
+  only?: 'group'
+  /** Count the sender in when the group card is made (they haven't counted in anywhere else). */
+  join?: boolean
 }) {
   const B = campaign.movement.bring
   const T = campaign.theme
@@ -59,6 +65,9 @@ export function Bring({
       }).then((r) => r.json() as Promise<{ ok: boolean; id?: string; path?: string; fallback?: string }>)
       const path = res.path ?? res.fallback
       if (!path) return null
+      if (join && res.id) {
+        await fetch('/api/cracker/pledge', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: res.id }) }).catch(() => null)
+      }
       return { url: window.location.origin + path, id: res.id ?? campaign.genericId }
     } catch {
       return null
@@ -68,6 +77,7 @@ export function Bring({
   const option = 'flex flex-col gap-3 rounded-3xl border border-white/20 bg-white/10 p-5 text-white backdrop-blur'
   return (
     <div className="flex flex-col gap-4">
+      {only === 'group' ? null : (
       <div className={option}>
         <p className="font-display text-2xl font-extrabold">{B.one.head}</p>
         <p className="text-base text-white/85">{B.one.body}</p>
@@ -81,6 +91,7 @@ export function Bring({
           </Link>
         )}
       </div>
+      )}
 
       <div className={option}>
         <p className="font-display text-2xl font-extrabold">{B.group.head}</p>
