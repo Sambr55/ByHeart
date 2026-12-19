@@ -120,7 +120,11 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
                 sending stays possible, quietly.
               */}
               <Link href={'/cracker?ref=' + card.id + '&s=reply'} className={primary} style={{ background: T.gold, color: T.ink }}>
-                {campaign.movement.reply.cta}
+                {/* Two lines (Sam, 2026-12-19): the act, then what it starts. */}
+                <span className="flex flex-col items-center leading-tight">
+                  <span className="text-2xl font-extrabold">{campaign.movement.reply.cta}</span>
+                  <span className="mt-1 text-base font-bold opacity-85">{campaign.movement.reply.ctaSub}</span>
+                </span>
               </Link>
               {/* A real button, not a footnote (Sam, 2026-12-19: "the Count me in link is too recessive"). */}
               <button type="button" onClick={() => setStep('pledge')} className={secondary}>
@@ -521,7 +525,11 @@ function Pledge({
         <Dividend campaign={campaign} n={done.n ?? crowd} />
         <Reminders campaign={campaign} cardId={card.id} />
         <button type="button" onClick={onNext} className={primary} style={{ background: T.gold, color: T.ink }}>
-          {campaign.movement.bring.next}
+          {/* Two lines, like Send one back (Sam, 2026-12-19): the ask, then why it pays. */}
+          <span className="flex flex-col items-center leading-tight">
+            <span className="text-2xl font-extrabold">{campaign.movement.bring.next}</span>
+            <span className="mt-1 text-sm font-bold opacity-85">{campaign.movement.bring.nextSub}</span>
+          </span>
         </button>
       </section>
     )

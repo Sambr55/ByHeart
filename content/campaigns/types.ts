@@ -202,7 +202,9 @@ export interface Campaign {
     }
     /** After "count me in": your number, then straight to bringing people. */
     joined: { head: string; body: string }
-    bring: { head: string; body: string; groupCta: string; oneCta: string; next: string }
+    bring: { head: string; body: string; groupCta: string; oneCta: string; next: string
+      /** Its second line: why bringing people matters (the price falls for everyone). */
+      nextSub: string }
     /** Appended to every invitation sent after joining. {n} = their number. */
     shareLine: string
     /**
@@ -223,7 +225,8 @@ export interface Campaign {
       again: string
     }
     /** For somebody who has just opened one: send one back to start yours. */
-    reply: { cta: string; justJoin: string }
+    /** cta is the big line on the button; ctaSub sits on its own line beneath it. */
+    reply: { cta: string; ctaSub: string; justJoin: string }
   }
   gift: {
     /** Off until there is a way to pay for it and a way to redeem it (spec §10: build second). */
