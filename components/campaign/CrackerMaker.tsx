@@ -130,7 +130,10 @@ export function CrackerMaker({
           card that is sent (/cracker/card), so what you pick is what goes out.
         */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        {t.look.kind === 'finished' && t.look.photo ? (
+        {t.look.video ? (
+          /* A card that moves: plays silently here, with sound for whoever pulls the cracker. */
+          <video key={t.id} src={t.look.video} poster={t.look.photo} autoPlay muted loop playsInline aria-label={'Your card: ' + t.picture} className="mx-auto w-full max-w-[19rem] rounded-3xl bg-[#e9dcc2] shadow-xl" />
+        ) : t.look.kind === 'finished' && t.look.photo ? (
           /* Sam's finished cards are tall: shown whole, as big as the screen allows. */
           <img src={t.look.photo} alt={'Your card: ' + t.picture} width={740} height={1262} className="mx-auto w-full max-w-[19rem] rounded-3xl bg-[#e9dcc2] shadow-xl" />
         ) : (
@@ -162,8 +165,13 @@ export function CrackerMaker({
                 aria-checked={template === x.id}
                 aria-label={x.picture}
                 onClick={() => setTemplate(x.id)}
-                className="tap-target w-[7.5rem] shrink-0 snap-start"
+                className="tap-target relative w-[7.5rem] shrink-0 snap-start"
               >
+                {x.look.video ? (
+                  <span className="absolute left-2 top-2 z-10 rounded-full bg-black/60 px-2 py-0.5 text-xs font-bold text-white" aria-hidden="true">
+                    ▶ video
+                  </span>
+                ) : null}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={'/cracker/card/thumb.jpg?t=' + x.id + '&g=' + greeting}
@@ -278,6 +286,7 @@ export function CrackerMaker({
               text=""
               subject={g.pt + ' A Portuguese Christmas cracker for you'}
               imageBase={'/x/' + made.id + '/image'}
+              video={t.look.video}
               tone="light"
               onShared={() => {
                 setSent(true)
