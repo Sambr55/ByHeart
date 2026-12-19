@@ -232,7 +232,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
         ['six-pack', 'A man lifting a Christmas jumper to show his stomach, jeans low.', 'You look like this. I’ll learn the Portuguese.', ['You look like this.', 'I’ll learn the Portuguese.'], true],
         ['small-packages', 'A muscular man in a red vest and Christmas briefs, holding up a phone with DUB on it.', 'The best things come in small packages.', ['The best things come in small packages. 😉', 'Let’s speak their language.'], true],
         ['his-language', 'A shirtless man in a red-and-green Portuguese-colours jacket on a snowy street.', 'Let’s speak his language.', ['Let’s speak his language. 🇵🇹', 'Feliz Natal!'], true],
-        ['praia', 'Tanned legs on white sand, a glass of red wine balanced on one foot, turquoise sea behind.', 'Leve-me à praia.', ['Leve-me à praia — take me to the beach.', 'Let’s speak their language in 2027.'], true],
+        ['praia', 'Tanned legs on white sand, a glass of red wine balanced on one foot, turquoise sea behind.', 'Leva-me à praia.', ['Leva-me à praia — take me to the beach.', 'Let’s speak their language in 2027.'], true],
         ['learnin', 'A pin-up in a Santa dress raising a glass of red wine.', 'I’m learnin’ Portuguese. Oh yes, I think so!', ['I’m learnin’ Portuguese, I’m learnin’ Portuguese.', 'Oh yes, I think so! 🍷'], false],
         ['tinsel', 'A retro Mrs Claus pointing straight at you, a nutcracker in her other hand.', 'Oi, tinsel tits.', ['Oi, tinsel tits.', 'This year we are going to learn some frickin’ Portuguese!'], false],
       ] as const
