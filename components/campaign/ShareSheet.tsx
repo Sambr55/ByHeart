@@ -38,6 +38,7 @@ export function ShareSheet({
   cardId,
   imageBase,
   tone = 'dark',
+  onShared,
 }: {
   url?: string
   mint?: () => Promise<{ url: string; id: string } | null>
@@ -47,6 +48,8 @@ export function ShareSheet({
   /** /x/<id>/image — the social images, when there is a card to draw. */
   imageBase?: string
   tone?: 'dark' | 'light'
+  /** A share was started (any channel): the maker uses it to say "victory 1 done". */
+  onShared?: (channel: string) => void
 }) {
   const [copied, setCopied] = useState(false)
   const [made, setMade] = useState<{ url: string; id: string } | null>(url && cardId ? { url, id: cardId } : null)
@@ -78,6 +81,7 @@ export function ShareSheet({
       return
     }
     count(t.id, 'share_initiated', channel)
+    onShared?.(channel)
     const full = text + '\n\n' + t.url
     if (channel === 'whatsapp') {
       const href = 'https://wa.me/?text=' + encodeURIComponent(full)

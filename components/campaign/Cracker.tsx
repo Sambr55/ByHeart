@@ -5,9 +5,10 @@ import { useEffect, useRef, useState } from 'react'
 import { AudioButton } from '@/components/AudioButton'
 import { primeAudio } from '@/engine/audio'
 import type { Campaign, Surprise } from '@/content/campaigns/types'
-import { greetingByKey, messageLines } from '@/content/campaigns/christmas-cracker'
+import { greetingByKey, messageLines, templateById } from '@/content/campaigns/christmas-cracker'
 import { CrackerLeft, CrackerRight } from './crackerShape'
 import { ShareSheet, count } from './ShareSheet'
+import { Crowd, Dividend, useCrowd } from './Movement'
 import './cracker.css'
 
 /**
@@ -16,8 +17,13 @@ import './cracker.css'
  *   closed   → "Pull the cracker!"           (drag the ends apart, or tap)
  *   revealed → the greeting, its meaning, a speaker, and a little surprise
  *   invite   → "This time next year…"
- *   pledge   → count to 100 in January, with an optional reminder
- *   buddy    → who's doing it with you
+ *   pledge   → count me in (January's count to 100), with an optional reminder → your number
+ *   buddy    → bring your people: a group chat first, then one person
+ *
+ * THE MOVEMENT RUNS THROUGH IT (Sam, 2026-12-18: it felt "one by one rather than starting a
+ * movement"). The crowd so far is on the first screen and the pledge; the DUB Dividend — the
+ * price falling for everyone as more of us join — is the reason on the invitation and the
+ * reward on joining; and joining leads straight to bringing people, carrying your number.
  *   gift     → only when gifts are switched on (spec §10 builds them second)
  *   done
  *
@@ -40,8 +46,16 @@ type Step = 'closed' | 'revealed' | 'invite' | 'pledge' | 'buddy' | 'gift' | 'do
 
 export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerCardView }) {
   const [step, setStep] = useState<Step>('closed')
+  /* Your place in the count once you've joined, and a nudge to re-read the crowd after. */
+  const [mine, setMine] = useState<number | null>(null)
+  const crowd = useCrowd(campaign, mine ?? 0)
   const g = greetingByKey(campaign, card.greeting)
   const T = campaign.theme
+  /*
+    A quiet card — missing someone, someone lost — opens gently: no bang, no confetti, and
+    no prices on the invitation. The words in it were chosen by somebody who means them.
+  */
+  const quiet = Boolean(templateById(campaign, card.template).quiet)
 
   /* Counted after the page is on a real screen: link-preview robots never run this. */
   useEffect(() => count(card.id, 'opened'), [card.id])
@@ -75,7 +89,7 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
         </header>
 
         {step === 'closed' ? (
-          <Closed campaign={campaign} card={card} onOpen={() => setStep('revealed')} />
+          <Closed campaign={campaign} card={card} crowd={quiet ? null : crowd} quiet={quiet} onOpen={() => setStep('revealed')} />
         ) : null}
         {step === 'revealed' ? (
           <Revealed campaign={campaign} card={card} onNext={() => setStep('invite')} />
@@ -87,23 +101,43 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
             </p>
             <h1 className="font-display text-4xl font-extrabold leading-tight text-balance">{campaign.invitation.head}</h1>
             <p className="text-lg leading-relaxed text-white/85">{campaign.invitation.body}</p>
-            <div className="mt-4 flex flex-col gap-3">
-              <button type="button" onClick={() => setStep('pledge')} className={primary} style={{ background: T.gold, color: T.ink }}>
-                {campaign.invitation.primary}
-              </button>
-              <Link href={'/cracker?ref=' + card.id} className={secondary}>
-                {campaign.invitation.secondary}
+            {quiet ? null : (
+              <>
+                <Crowd campaign={campaign} n={crowd} />
+                <Dividend campaign={campaign} n={crowd} />
+              </>
+            )}
+            <div className="mt-2 flex flex-col gap-3">
+              {/*
+                THE ONE JOURNEY: somebody who has just opened one starts theirs by sending one
+                back (the maker enters them and gives them their number). Joining without
+                sending stays possible, quietly.
+              */}
+              <Link href={'/cracker?ref=' + card.id + '&s=reply'} className={primary} style={{ background: T.gold, color: T.ink }}>
+                {campaign.movement.reply.cta}
               </Link>
+              <button type="button" onClick={() => setStep('pledge')} className="text-sm font-semibold text-white/80 underline underline-offset-4">
+                {campaign.movement.reply.justJoin}
+              </button>
             </div>
           </section>
         ) : null}
         {step === 'pledge' ? (
-          <Pledge campaign={campaign} card={card} onNext={() => setStep('buddy')} />
+          <Pledge
+            campaign={campaign}
+            card={card}
+            crowd={crowd}
+            onJoined={setMine}
+            onNext={() => setStep('buddy')}
+          />
         ) : null}
         {step === 'buddy' ? (
           <section className="ck-rise mt-auto flex flex-col gap-5 pt-24">
-            <h1 className="font-display text-4xl font-extrabold leading-tight">{campaign.buddy.head}</h1>
-            <p className="text-lg leading-relaxed text-white/85">{campaign.buddy.body}</p>
+            <h1 className="font-display text-4xl font-extrabold leading-tight">{campaign.movement.bring.head}</h1>
+            <p className="text-lg leading-relaxed text-white/85">{campaign.movement.bring.body}</p>
+            <p className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: T.gold }}>
+              {campaign.movement.bring.groupCta}
+            </p>
             <ShareSheet
               mint={async () => {
                 const res = await fetch('/api/cracker', {
@@ -122,10 +156,19 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
                 if (!path) return null
                 return { url: window.location.origin + path, id: res.id ?? campaign.genericId }
               }}
-              text={messageLines(campaign, campaign.buddy.template, card.greeting).join('\n') + '\n\nCount to 100 with me in January? Pull your cracker:'}
+              text={
+                messageLines(campaign, campaign.buddy.template, card.greeting).join('\n') +
+                '\n\n' +
+                (mine
+                  ? campaign.movement.shareLine.replace('{n}', mine.toLocaleString('en-GB'))
+                  : 'The more of us, the less we all pay. Pull your cracker:')
+              }
               subject={g.pt + ' — count to 100 with me in January?'}
             />
-            <button type="button" onClick={() => setStep(campaign.gift.enabled ? 'gift' : 'done')} className={secondary}>
+            <Link href={'/cracker?ref=' + card.id} className={secondary}>
+              {campaign.movement.bring.oneCta}
+            </Link>
+            <button type="button" onClick={() => setStep(campaign.gift.enabled ? 'gift' : 'done')} className="text-sm font-semibold text-white/70 underline underline-offset-4">
               {campaign.gift.enabled ? 'Next' : 'Done for now'}
             </button>
           </section>
@@ -148,6 +191,7 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
               {g.pt}
             </p>
             <h1 className="text-2xl font-bold leading-snug">{campaign.challenge.done}</h1>
+            <Crowd campaign={campaign} n={crowd} />
             <p className="text-base leading-relaxed text-white/80">
               Can’t wait? DUB teaches the Portuguese for the situations you’re actually in — free to start, no card.
             </p>
@@ -156,7 +200,7 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
                 Start learning now
               </Link>
               <Link href={'/cracker?ref=' + card.id} className={secondary}>
-                Send someone a cracker
+                Send another
               </Link>
             </div>
           </section>
@@ -175,7 +219,19 @@ const secondary =
 
 const PULL_AT = 90
 
-function Closed({ campaign, card, onOpen }: { campaign: Campaign; card: CrackerCardView; onOpen: () => void }) {
+function Closed({
+  campaign,
+  card,
+  crowd,
+  quiet,
+  onOpen,
+}: {
+  campaign: Campaign
+  card: CrackerCardView
+  crowd: number | null
+  quiet: boolean
+  onOpen: () => void
+}) {
   const T = campaign.theme
   const [phase, setPhase] = useState<'idle' | 'tug' | 'bang'>('idle')
   const [drag, setDrag] = useState(0)
@@ -186,31 +242,41 @@ function Closed({ campaign, card, onOpen }: { campaign: Campaign; card: CrackerC
     if (fired.current) return
     fired.current = true
     primeAudio()
-    pop()
-    try {
-      navigator.vibrate?.(40)
-    } catch {
-      /* No vibration motor, or not allowed. */
+    if (!quiet) {
+      pop()
+      try {
+        navigator.vibrate?.(40)
+      } catch {
+        /* No vibration motor, or not allowed. */
+      }
     }
     setDrag(0)
     setPhase('bang')
     count(card.id, 'pulled')
-    setTimeout(onOpen, reduced() ? 250 : 900)
+    setTimeout(onOpen, reduced() || quiet ? 250 : 900)
   }
 
   const pull = () => {
     if (phase !== 'idle') return
     primeAudio()
-    if (reduced()) return bang()
+    if (reduced() || quiet) return bang()
     setPhase('tug')
     setTimeout(bang, 520)
   }
 
-  const intro = card.from ? campaign.reveal.introFrom.replace('{from}', card.from) : campaign.reveal.intro
+  const R = campaign.reveal
+  const intro = quiet
+    ? card.from
+      ? R.quietIntroFrom.replace('{from}', card.from)
+      : R.quietIntro
+    : card.from
+      ? R.introFrom.replace('{from}', card.from)
+      : R.intro
 
   return (
     <section className="mt-auto flex flex-col items-center gap-8 pt-16 text-center">
-      <div className="ck-rise flex flex-col gap-3">
+      <div className="ck-rise flex flex-col items-center gap-3">
+        <Crowd campaign={campaign} n={crowd} />
         {card.to ? <p className="text-base font-semibold text-white/80">For {card.to}</p> : null}
         <h1 className="font-display text-3xl font-extrabold leading-tight text-balance">{intro}</h1>
       </div>
@@ -244,7 +310,7 @@ function Closed({ campaign, card, onOpen }: { campaign: Campaign; card: CrackerC
         }}
         role="button"
         tabIndex={0}
-        aria-label={campaign.reveal.cta}
+        aria-label={quiet ? R.quietCta : R.cta}
         onKeyDown={(e) => {
           if (e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
@@ -261,7 +327,7 @@ function Closed({ campaign, card, onOpen }: { campaign: Campaign; card: CrackerC
             <CrackerRight wrap={T.wrap} gold={T.gold} paper={T.paper} />
           </g>
         </svg>
-        {phase === 'bang' ? <Confetti colours={[T.gold, T.paper, T.wrap, '#7fb3da']} /> : null}
+        {phase === 'bang' && !quiet ? <Confetti colours={[T.gold, T.paper, T.wrap, '#7fb3da']} /> : null}
       </div>
 
       <div className="flex w-full flex-col items-center gap-3">
@@ -272,9 +338,9 @@ function Closed({ campaign, card, onOpen }: { campaign: Campaign; card: CrackerC
           className={primary + ' w-full'}
           style={{ background: T.gold, color: T.ink }}
         >
-          {campaign.reveal.cta}
+          {quiet ? R.quietCta : R.cta}
         </button>
-        <p className="text-sm text-white/70">or grab both ends and pull</p>
+        {quiet ? null : <p className="text-sm text-white/70">or grab both ends and pull</p>}
       </div>
     </section>
   )
@@ -314,8 +380,15 @@ function Revealed({ campaign, card, onNext }: { campaign: Campaign; card: Cracke
     count(card.id, 'pronounced')
   }
 
+  const t = templateById(campaign, card.template)
+
   return (
     <section className="mt-auto flex flex-col gap-5 pt-10">
+      {/* One of Sam's finished cards: the card itself comes out of the cracker first. */}
+      {t.look.kind === 'finished' && t.look.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={t.look.photo} alt={t.picture + ' “' + t.headline + '”'} width={740} height={1262} className="ck-slip mx-auto w-full max-w-xs rounded-2xl shadow-2xl shadow-black/50" />
+      ) : null}
       <div className="ck-slip rounded-3xl p-6 shadow-2xl shadow-black/40" style={{ background: T.paper, color: T.ink }}>
         <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: T.wrap }}>
           Inside your cracker
@@ -364,7 +437,19 @@ function Revealed({ campaign, card, onNext }: { campaign: Campaign; card: Cracke
 
 /* ── Screen 4: the January challenge ──────────────────────────────────────────────── */
 
-function Pledge({ campaign, card, onNext }: { campaign: Campaign; card: CrackerCardView; onNext: () => void }) {
+function Pledge({
+  campaign,
+  card,
+  crowd,
+  onJoined,
+  onNext,
+}: {
+  campaign: Campaign
+  card: CrackerCardView
+  crowd: number | null
+  onJoined: (n: number) => void
+  onNext: () => void
+}) {
   const T = campaign.theme
   const ch = campaign.challenge
   const [remind, setRemind] = useState(false)
@@ -384,7 +469,10 @@ function Pledge({ campaign, card, onNext }: { campaign: Campaign; card: CrackerC
       })
       const body = (await res.json()) as { ok: boolean; n?: number | null; pt?: string | null; reason?: string }
       if (!body.ok) setError(body.reason ?? 'That didn’t work — try again?')
-      else setDone({ n: body.n ?? null, pt: body.pt ?? null })
+      else {
+        setDone({ n: body.n ?? null, pt: body.pt ?? null })
+        if (body.n) onJoined(body.n)
+      }
     } catch {
       setError('No connection. Try again in a moment?')
     } finally {
@@ -411,9 +499,11 @@ function Pledge({ campaign, card, onNext }: { campaign: Campaign; card: CrackerC
         ) : (
           <p className="text-xl font-semibold">You’re in{done.n ? ' — number ' + done.n.toLocaleString('en-GB') : ''}.</p>
         )}
+        <p className="text-lg font-semibold">{campaign.movement.joined.body}</p>
+        <Dividend campaign={campaign} n={done.n ?? crowd} />
         {remind && email ? <p className="text-sm text-white/75">We’ll email you on 1 January. Just the once.</p> : null}
         <button type="button" onClick={onNext} className={primary} style={{ background: T.gold, color: T.ink }}>
-          Who’s doing it with you?
+          {campaign.movement.bring.next}
         </button>
       </section>
     )
@@ -421,6 +511,7 @@ function Pledge({ campaign, card, onNext }: { campaign: Campaign; card: CrackerC
 
   return (
     <section className="ck-rise mt-auto flex flex-col gap-5 pt-16">
+      <Crowd campaign={campaign} n={crowd} />
       <h1 className="font-display text-4xl font-extrabold leading-tight text-balance">{ch.head}</h1>
       <p className="text-lg leading-relaxed text-white/85">{ch.body}</p>
 

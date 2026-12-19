@@ -23,6 +23,9 @@ export const CHRISTMAS_CRACKER: Campaign = {
     introFrom: '{from} has sent you a little Portuguese Christmas magic.',
     cta: 'Pull the cracker!',
     sayItAloud: 'Now say it out loud. Go on — nobody’s listening.',
+    quietIntro: 'Someone’s thinking of you this Christmas.',
+    quietIntroFrom: '{from} is thinking of you this Christmas.',
+    quietCta: 'Open it',
   },
   greetings: [
     {
@@ -75,8 +78,8 @@ export const CHRISTMAS_CRACKER: Campaign = {
   invitation: {
     eyebrow: 'This time next year…',
     head: 'Imagine what else we’ll be able to say.',
-    body: 'We’ve been putting it off for long enough. Let’s finally learn Portuguese. Together.',
-    primary: 'I’m in!',
+    body: 'We’ve been putting it off for long enough. Let’s finally learn Portuguese — together, starting today.',
+    primary: 'Send one back — start your 2027 challenge',
     secondary: 'Send someone a cracker',
   },
   challenge: {
@@ -96,6 +99,56 @@ export const CHRISTMAS_CRACKER: Campaign = {
     body: 'A partner, a friend, the family group. Send them a cracker of their own — we never see who you send it to.',
     template: 'groups',
   },
+  movement: {
+    crowd: '{n} of us are in',
+    crowdOne: 'Be the first one in',
+    dividend: {
+      eyebrow: 'The DUB Dividend',
+      head: 'The more of us, the less we each pay.',
+      body: 'Membership opens in February, and its price is set by how many of us there are. Every person who joins brings it down — for everyone.',
+      steps: [
+        { members: 100, price: 10 },
+        { members: 500, price: 8 },
+        { members: 1000, price: 6 },
+        { members: 2500, price: 4 },
+        { members: 5000, price: 3 },
+        { members: 10000, price: 2 },
+        { members: 25000, price: 1 },
+      ],
+      small: 'A month, per person. Nobody earns commission for bringing anyone — the only reward is cheaper Portuguese for all of us. These are the steps we’re starting with; we’ll publish what DUB costs to run and refine them as we learn.',
+    },
+    joined: {
+      head: 'You’re in.',
+      body: 'And every person you bring makes it cheaper for all of us.',
+    },
+    bring: {
+      head: 'Bring your people.',
+      body: 'The family group, the neighbours, the expat chat that’s been saying “we should learn Portuguese” for three years. One message does it.',
+      groupCta: 'Send it to a group chat',
+      oneCta: 'Or send one person their own cracker',
+      next: 'Now bring your people →',
+    },
+    shareLine: 'I’m number {n}. The more of us, the less we all pay — join me:',
+    maker: {
+      head: 'Send a Christmas greeting. Start your 2027 challenge.',
+      body: 'Sending one is December’s little victory — the first of the twelve. They pull it, hear the Portuguese, and get asked to join you. Free, and no app needed.',
+      wrap: 'Wrap it — and start my 2027 challenge',
+      ready: 'Ready to send 🎄',
+      readyIn: 'Send it and you’re number {n} in the 2027 challenge.',
+      victory: 'Victory 1: done ✓',
+      victoryBody: 'You’ve started the 2027 challenge. Every person who follows you in brings the price down for all of us.',
+      next: 'Next: 1 January — all of us count to 100, together.',
+      remindAsk: 'Want a nudge on the first of January?',
+      remindConsent: 'One email on 1 January with the first ten numbers, and nothing else. Your address is deleted after it’s sent.',
+      remindSaved: 'Done — see you on the first. Até janeiro!',
+      group: 'Now send one to a group chat',
+      again: 'Send another',
+    },
+    reply: {
+      cta: 'Send one back — start your 2027 challenge',
+      justJoin: 'Just count me in',
+    },
+  },
   gift: {
     enabled: false,
     head: 'Fancy giving it away?',
@@ -103,65 +156,218 @@ export const CHRISTMAS_CRACKER: Campaign = {
     priceEur: 10,
     seats: 10,
   },
+  /*
+    THE TEN CARDS (Sam, 2026-12-18): the Christmas card you'd actually want to send, now
+    that nobody sends them. Ids kept from the first set (other-half, friends, groups, …) so a
+    card already sent still draws; two new (bacalhau, receipt). Every one is a template —
+    its own line on the picture and its own words in the message — and a look.
+  */
   templates: [
+    /*
+      SAM'S OWN (2026-12-19: "here are a set of images to use, all made by me"). Finished
+      cards, words and all — the picture is shown whole and nothing is drawn over it. They
+      lead the picker. The message that goes with each says the card's line again in plain
+      text, because a preview can be skipped and a message cannot.
+    */
+    ...(
+      [
+        ['boas-festas', 'Lisbon’s giant Christmas tree lit up in Praça do Comércio, a Portuguese flag flying across it.', 'Boas Festas! This time next year I will falar a língua.', ['Boas Festas! 🎄', 'This time next year I will falar a língua.'], false],
+        ['this-year', 'A pin-up in a red Santa dress swinging from a Portuguese-flag bauble.', 'This year we are learning Portuguese, baby.', ['This year we are learning Portuguese, baby.'], true],
+        ['meu-amor', 'A woman in a white dress kissing Father Christmas by the tree.', 'Feliz Natal, meu amor.', ['Feliz Natal, meu amor. ❤️', 'Next year we’re gonna learn some frickin’ Portuguese.'], true],
+        ['santa-bebe', 'A pin-up in stockings perched on a giant green bauble, Santa hat in hand.', 'Santa Bebé, desce pela minha chaminé esta noite.', ['Santa Bebé, desce pela minha chaminé esta noite.', '(Look it up. Better still — learn it with me.)'], true],
+        ['six-pack', 'A man lifting a Christmas jumper to show his stomach, jeans low.', 'You look like this. I’ll learn the Portuguese.', ['You look like this.', 'I’ll learn the Portuguese.'], true],
+        ['small-packages', 'A muscular man in a red vest and Christmas briefs, holding up a phone with DUB on it.', 'The best things come in small packages.', ['The best things come in small packages. 😉', 'Let’s speak their language.'], true],
+        ['his-language', 'A shirtless man in a red-and-green Portuguese-colours jacket on a snowy street.', 'Let’s speak his language.', ['Let’s speak his language. 🇵🇹', 'Feliz Natal!'], true],
+        ['praia', 'Tanned legs on white sand, a glass of red wine balanced on one foot, turquoise sea behind.', 'Leve-me à praia.', ['Leve-me à praia — take me to the beach.', 'Let’s speak their language in 2027.'], true],
+        ['learnin', 'A pin-up in a Santa dress raising a glass of red wine.', 'I’m learnin’ Portuguese. Oh yes, I think so!', ['I’m learnin’ Portuguese, I’m learnin’ Portuguese.', 'Oh yes, I think so! 🍷'], false],
+        ['tinsel', 'A retro Mrs Claus pointing straight at you, a nutcracker in her other hand.', 'Oi, tinsel tits.', ['Oi, tinsel tits.', 'This year we are going to learn some frickin’ Portuguese!'], false],
+      ] as const
+    ).map(([id, picture, headline, lines, love]) => ({
+      id,
+      picture,
+      audience: love ? 'You two' : 'Everyone',
+      headline,
+      lines: [...lines],
+      ...(love ? { close: 'Learn it with me in 2027 — pull your cracker:' } : {}),
+      core: true,
+      look: { kind: 'finished' as const, photo: '/cards/' + id + '.jpg', wash: '/cards/' + id + '-wash.jpg', bg: '#1a1210', ink: '#ffffff', greet: '#ffffff', accent: '#d9a441', art: 'none' as const },
+    })),
+    {
+      id: 'everyone',
+      picture: 'A Christmas cracker over a sunlit Lisbon street, Feliz Natal in big letters.',
+      audience: 'Everyone',
+      headline: 'Less pointing. More talking. More living.',
+      lines: ['Less pointing. More talking. More living.', 'Let’s make 2027 the year we learn Portuguese.'],
+      core: true,
+      look: { kind: 'photo', photo: '/hero/lisbon.jpg', bg: '#2a1a12', ink: '#ffffff', greet: '#fbf4e6', accent: '#d9a441', art: 'cracker' },
+    },
     {
       id: 'other-half',
+      picture: 'A red lipstick kiss on a dark card under a sprig of mistletoe, “Fala comigo…” written in lipstick.',
       audience: 'Your other half',
-      headline: 'This time next year, let’s be speaking Portuguese.',
-      lines: ['Darling, we’ve been putting this off for long enough.', 'This time next year, let’s be speaking Portuguese.'],
+      headline: 'Fala comigo…',
+      lines: ['Fala comigo — talk to me.', 'This time next year, I’m whispering sweet nothings in Portuguese.', 'Starting with you.'],
+      close: 'Learn it with me in 2027 — pull your cracker:',
       signOff: true,
       heart: true,
       core: true,
+      look: { kind: 'flat', bg: '#1c0b10', ink: '#f7e4da', greet: '#f7e4da', accent: '#e0b04f', art: 'kiss', script: true },
+    },
+    /*
+      LOVE LANGUAGE (Sam, 2026-12-18: "if we learn Portuguese our love language improves").
+      "Vem cá" in three pairings — the shoes kicked off at the foot of the bed are the only
+      thing that says who; the sender picks theirs. Then a door that wants to be left alone.
+    */
+    ...(['brogue-heel', 'brogue-brogue', 'heel-heel'] as const).map((pair) => ({
+      id: 'vem-ca-' + pair,
+      picture:
+        'Two pairs of shoes kicked off at the foot of a bed — ' +
+        { 'brogue-heel': 'brogues and heels', 'brogue-brogue': 'two pairs of brogues', 'heel-heel': 'two pairs of heels' }[pair] +
+        ' — a Santa hat on the floor, mistletoe above, “Vem cá.”',
+      audience: 'You two',
+      headline: 'Vem cá.',
+      lines: ['Vem cá — come here.', 'Imagine what I’ll be able to say to you next Christmas.'],
+      close: 'Learn it with me in 2027 — pull your cracker:',
+      signOff: true,
+      heart: true,
+      core: true,
+      look: { kind: 'flat' as const, bg: '#24131f', ink: '#ffe3cf', greet: '#ffe3cf', accent: '#e8a85a', art: 'shoes' as const, script: true, lineFirst: true, pair },
+    })),
+    {
+      id: 'nao-incomodar',
+      picture: 'A do-not-disturb sign on a hotel door handle, a Santa hat hung over it, “Não incomodar.”',
+      audience: 'You two',
+      headline: 'Não incomodar.',
+      lines: ['Não incomodar — do not disturb.', 'Our first Portuguese for 2027. There’s more where that came from.'],
+      close: 'Learn it with me in 2027 — pull your cracker:',
+      signOff: true,
+      core: true,
+      look: { kind: 'flat', bg: '#7a1420', ink: '#fbecd9', greet: '#fbecd9', accent: '#f0c46a', art: 'dnd', script: true, lineFirst: true },
+    },
+    {
+      id: 'groups',
+      picture: 'Speech bubbles on a bright red poster.',
+      audience: 'WhatsApp groups',
+      headline: 'Right, you lot. Let’s bloody do it.',
+      lines: ['Right, you lot. Let’s bloody do it.', '12 months. 12 challenges. One language.', 'Who’s in?'],
+      core: true,
+      look: { kind: 'flat', bg: '#c8372d', ink: '#fff4df', greet: '#ffd34d', accent: '#ffd34d', art: 'bubbles' },
     },
     {
       id: 'friends',
+      picture: 'A cartoon finger jabbing at a café menu.',
       audience: 'Friends',
       headline: 'Another year. Another menu pointed at.',
       lines: ['Another year. Another menu pointed at.', 'Shall we finally learn Portuguese in 2027?'],
       signOff: true,
       core: true,
+      look: { kind: 'flat', bg: '#f6ecd9', ink: '#1a2430', greet: '#c8372d', accent: '#1f5d8c', art: 'menu' },
     },
     {
-      id: 'groups',
-      audience: 'WhatsApp groups',
-      headline: 'Right, you lot. Let’s bloody do it.',
-      lines: ['Right, you lot. Let’s bloody do it.', '12 months. 12 challenges. One language.', 'Who’s in?'],
+      id: 'procrastinators',
+      picture: 'A handwritten letter to Father Christmas on lined paper, with a stamp.',
+      audience: 'Procrastinators',
+      headline: 'Dear Santa, please bring me some Portuguese.',
+      lines: ['Dear Santa, please bring me some Portuguese.', 'Actually, Santa, leave it with me. I’ve got this.'],
+      signOff: true,
       core: true,
+      look: { kind: 'letter', bg: '#b9895a', ink: '#24324a', greet: '#a8322a', accent: '#a8322a', art: 'none', script: true },
+    },
+    {
+      id: 'lisbon-lovers',
+      picture: 'Blue-and-white azulejo tiles framing the greeting.',
+      audience: 'Lisbon lovers',
+      headline: 'We fell in love with Lisbon. Now let’s fall in love with its language.',
+      lines: ['We fell in love with Lisbon.', 'Now let’s fall in love with its language.'],
+      core: true,
+      look: { kind: 'flat', bg: '#f7f4ec', ink: '#163d7a', greet: '#163d7a', accent: '#2b62b8', art: 'tiles' },
+    },
+    {
+      id: 'movers',
+      picture: 'A yellow Lisbon tram with tinsel on its roof.',
+      audience: 'We’ve moved',
+      headline: 'We’ve moved to Portugal. Now let’s move into Portuguese.',
+      lines: ['We’ve moved to Portugal.', 'Now let’s move into Portuguese.'],
+      core: true,
+      look: { kind: 'flat', bg: '#f1b630', ink: '#1a2430', greet: '#1a2430', accent: '#b8231c', art: 'tram' },
     },
     {
       id: 'new-arrivals',
+      picture: 'Neighbours chatting in a doorway on a steep street at golden hour.',
       audience: 'New arrivals',
       headline: 'The best thing about Portugal? The Portuguese.',
       lines: ['The best thing about Portugal? The Portuguese.', 'Let’s get to know them a little better.'],
       core: true,
+      look: { kind: 'photo', photo: '/hero/club-welcome.jpg', bg: '#1d140c', ink: '#ffffff', greet: '#fbf4e6', accent: '#d9a441', art: 'none' },
     },
     {
-      id: 'procrastinators',
-      audience: 'Procrastinators',
-      headline: 'Dear Santa, please bring me some Portuguese.',
-      lines: ['Dear Santa, please bring me some Portuguese.', 'Actually, Santa, leave it with me. I’ve got this.'],
+      id: 'bacalhau',
+      picture: 'A cod in a Santa hat on a navy background.',
+      audience: 'The foodie',
+      headline: 'Bacalhau again? Fine. But I’m ordering it in Portuguese.',
+      lines: ['Bacalhau again? Fine.', 'But next Christmas, I’m ordering it in Portuguese.'],
+      signOff: true,
       core: true,
+      look: { kind: 'flat', bg: '#14284a', ink: '#f6ecd9', greet: '#f6ecd9', accent: '#e8b25a', art: 'fish' },
     },
+    /*
+      THE TENDER ONES (Sam: "people who are missing each other this Christmas, or who have
+      lost someone. Let's dig deep."). quiet: no pitch in the message, no bang on opening.
+    */
     {
-      id: 'everyone',
-      audience: 'Everyone',
-      headline: 'Less pointing. More talking. More living.',
-      lines: ['Less pointing. More talking. More living.', 'Let’s make 2027 the year we learn Portuguese.'],
+      id: 'saudades',
+      picture: 'An airmail envelope sealed with a red wax heart, “Tenho saudades tuas.”',
+      audience: 'Someone far away',
+      headline: 'Tenho saudades tuas.',
+      lines: [
+        'Tenho saudades tuas — I miss you.',
+        'Saudade: the Portuguese have a word for missing someone so much it’s almost a place.',
+        'Next Christmas, I want to say it to you properly.',
+      ],
+      signOff: true,
+      heart: true,
       core: true,
+      quiet: true,
+      close: 'Open it here:',
+      look: { kind: 'flat', bg: '#3c5a78', ink: '#fbf4e6', greet: '#fbf4e6', accent: '#f0c46a', art: 'airmail', script: true },
     },
     {
-      id: 'lisbon-lovers',
-      audience: 'Lisbon lovers',
-      headline: 'We fell in love with Lisbon.',
-      lines: ['We fell in love with Lisbon.', 'Now let’s fall in love with its language.'],
-      core: false,
+      id: 'lugar-a-mesa',
+      picture: 'A table laid for one more, a single candle lit, an empty chair, “Um lugar à mesa.”',
+      audience: 'Someone we’ve lost',
+      headline: 'Um lugar à mesa.',
+      lines: [
+        'Um lugar à mesa — a place at the table.',
+        'In parts of Portugal the Consoada table is left laid overnight, for the ones who aren’t with us any more.',
+        'Thinking of you this Christmas.',
+      ],
+      core: true,
+      quiet: true,
+      close: 'Open it here:',
+      look: { kind: 'flat', bg: '#21170f', ink: '#f6e7cf', greet: '#d9b679', accent: '#e8b25a', art: 'table', script: true },
     },
     {
-      id: 'movers',
-      audience: 'We’ve moved',
-      headline: 'We’ve moved to Portugal.',
-      lines: ['We’ve moved to Portugal.', 'Now let’s move into Portuguese.'],
-      core: false,
+      id: 'receipt',
+      picture: 'A till receipt itemising someone’s Portuguese: obrigado, bica, desculpe — total, three words.',
+      audience: 'Be honest',
+      headline: 'My Portuguese, itemised.',
+      lines: ['My Portuguese, itemised: obrigado, bica, desculpe.', 'Total: three words. Let’s fix that in 2027.'],
+      signOff: true,
+      core: true,
+      look: {
+        kind: 'receipt',
+        bg: '#2c2c2c',
+        ink: '#1a1a1a',
+        greet: '#1a1a1a',
+        accent: '#c8372d',
+        art: 'none',
+        items: [
+          ['OBRIGADO', '×1,204'],
+          ['BICA', '×312'],
+          ['DESCULPE', '×88'],
+          ['FALA INGLÊS?', '×41'],
+        ],
+      },
     },
   ],
 }

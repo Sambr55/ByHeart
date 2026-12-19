@@ -1,0 +1,106 @@
+'use client'
+
+import { useEffect, useState } from 'react'
+import type { Campaign } from '@/content/campaigns/types'
+
+/**
+ * THE MOVEMENT, ON THE CRACKER (2026-12-18). Sam: the journey "feels like one by one rather
+ * than starting a movement". So every screen carries the crowd so far, and the moment that
+ * explains why the crowd matters to each of us — the DUB Dividend, the price falling for
+ * everyone as more of us join.
+ *
+ * The count is the real one: /api/cracker/stats `pledged`, people who said count me in
+ * (distinct visitors). Nothing is seeded or rounded up; before it loads, nothing is shown
+ * rather than a guess. The website reads the same endpoint, so both say the same number.
+ */
+export function useCrowd(campaign: Campaign, bump = 0): number | null {
+  const [n, setN] = useState<number | null>(null)
+  useEffect(() => {
+    let live = true
+    fetch('/api/cracker/stats?campaign=' + encodeURIComponent(campaign.id), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { pledged?: number } | null) => {
+        if (live && j && typeof j.pledged === 'number') setN(j.pledged)
+      })
+      .catch(() => {})
+    return () => {
+      live = false
+    }
+  }, [campaign.id, bump])
+  return n
+}
+
+export function Crowd({ campaign, n, tone = 'dark' }: { campaign: Campaign; n: number | null; tone?: 'dark' | 'light' }) {
+  if (n === null) return null
+  const T = campaign.theme
+  const text = n === 0 ? campaign.movement.crowdOne : campaign.movement.crowd.replace('{n}', n.toLocaleString('en-GB'))
+  return (
+    <p
+      className={
+        'ck-rise inline-flex items-center gap-2 self-start rounded-full px-3 py-1.5 text-sm font-semibold ' +
+        (tone === 'dark' ? 'bg-black/35 backdrop-blur' : 'bg-[#1a2430] text-white')
+      }
+      aria-live="polite"
+    >
+      <span className="ck-pulse h-2 w-2 rounded-full" style={{ background: T.gold }} aria-hidden="true" />
+      {text}
+    </p>
+  )
+}
+
+/**
+ * The ladder. Each step is "this many of us → this price each"; the steps already reached
+ * are filled, the next one says how many more people it needs. On paper, so it reads as
+ * the one card on the screen that is about money.
+ */
+export function Dividend({ campaign, n }: { campaign: Campaign; n: number | null }) {
+  const T = campaign.theme
+  const d = campaign.movement.dividend
+  const have = n ?? 0
+  const next = d.steps.find((s) => s.members > have)
+  const fmt = (x: number) => x.toLocaleString('en-GB')
+  const short = (x: number) => (x >= 1000 ? x / 1000 + 'k' : String(x))
+
+  return (
+    <div className="rounded-3xl p-5" style={{ background: T.paper, color: T.ink }}>
+      <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: T.wrap }}>
+        {d.eyebrow}
+      </p>
+      <p className="mt-1 font-display text-2xl font-extrabold leading-tight">{d.head}</p>
+      <p className="mt-2 text-sm leading-relaxed opacity-80">{d.body}</p>
+
+      <ol className="mt-4 grid grid-cols-7 items-end gap-1" aria-label="Monthly price per person, by how many of us there are">
+        {d.steps.map((s, i) => {
+          const reached = have >= s.members
+          const isNext = s === next
+          // Taller for the higher price, so the row reads as a staircase coming down.
+          const h = 34 + (d.steps.length - 1 - i) * 9
+          return (
+            <li key={s.members} className="flex flex-col items-center gap-1">
+              <span
+                className="flex w-full items-end justify-center rounded-t-lg pb-1 text-sm font-extrabold"
+                style={{
+                  height: h,
+                  background: reached ? '#1f5d8c' : isNext ? T.gold : '#eadfca',
+                  color: reached ? '#fff' : T.ink,
+                  outline: isNext ? '2px solid ' + T.wrap : undefined,
+                }}
+              >
+                €{s.price}
+              </span>
+              <span className="text-[11px] font-semibold opacity-70">{short(s.members)}</span>
+            </li>
+          )
+        })}
+      </ol>
+      <p className="mt-1 text-center text-[11px] opacity-60">people in → price a month, each</p>
+
+      {n !== null && next ? (
+        <p className="mt-3 rounded-2xl px-3 py-2 text-sm font-semibold" style={{ background: '#f1e4c8' }}>
+          {fmt(have)} of us so far. {fmt(next.members - have)} more and it’s €{next.price} a month each.
+        </p>
+      ) : null}
+      <p className="mt-3 text-xs leading-relaxed opacity-65">{d.small}</p>
+    </div>
+  )
+}

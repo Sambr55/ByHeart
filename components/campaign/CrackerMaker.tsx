@@ -5,8 +5,8 @@ import { useEffect, useState } from 'react'
 import { AudioButton } from '@/components/AudioButton'
 import type { Campaign } from '@/content/campaigns/types'
 import { greetingByKey, messageLines, templateById } from '@/content/campaigns/christmas-cracker'
-import { CrackerLeft, CrackerRight } from './crackerShape'
 import { ShareSheet } from './ShareSheet'
+import { Crowd, Dividend, useCrowd } from './Movement'
 import './cracker.css'
 
 /**
@@ -18,11 +18,24 @@ import './cracker.css'
  * The labels teach while they ask (De, Para, Mensagem): every question in DUB is a lesson.
  * Names and the message go to the server and are never put in the link.
  */
-export function CrackerMaker({ campaign, refId, source }: { campaign: Campaign; refId: string | null; source: string | null }) {
+export function CrackerMaker({
+  campaign,
+  refId,
+  source,
+  start = null,
+  startGreeting = null,
+}: {
+  campaign: Campaign
+  refId: string | null
+  source: string | null
+  /** The message to open on (?t=), already checked against the campaign's templates. */
+  start?: string | null
+  /** The greeting to open on (?g=), already checked. */
+  startGreeting?: string | null
+}) {
   const T = campaign.theme
-  const [greeting, setGreeting] = useState(campaign.greetings[0].key)
-  const [template, setTemplate] = useState('everyone')
-  const [more, setMore] = useState(false)
+  const [greeting, setGreeting] = useState(startGreeting ?? campaign.greetings[0].key)
+  const [template, setTemplate] = useState(start ?? campaign.templates[0].id)
   const [personal, setPersonal] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -30,6 +43,34 @@ export function CrackerMaker({ campaign, refId, source }: { campaign: Campaign; 
   const [made, setMade] = useState<{ id: string; url: string; personal: boolean } | null>(null)
   const [busy, setBusy] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  /*
+    THE ONE JOURNEY: wrapping your greeting puts you in the 2027 challenge (the pledge, against
+    the card you made), so the number exists before you send and your message can carry it;
+    a share started is victory 1. Kept across "send another", so a second card is not a
+    second person.
+  */
+  const [joined, setJoined] = useState<{ n: number | null; pt: string | null; card: string } | null>(null)
+  const [sent, setSent] = useState(false)
+  const [remind, setRemind] = useState(false)
+  const [email, setEmail] = useState('')
+  const [saved, setSaved] = useState(false)
+  const crowd = useCrowd(campaign, joined?.n ?? 0)
+  const M = campaign.movement.maker
+
+  async function join(card: string, withEmail = '') {
+    try {
+      const res = await fetch('/api/cracker/pledge', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ id: card, email: withEmail }),
+      })
+      const b = (await res.json()) as { ok: boolean; n?: number | null; pt?: string | null; saved?: boolean }
+      if (b.ok) setJoined((j) => ({ n: b.n ?? j?.n ?? null, pt: b.pt ?? j?.pt ?? null, card }))
+      return b.ok
+    } catch {
+      return false
+    }
+  }
 
   /* Any change after making one means the link no longer matches what is on screen. */
   useEffect(() => setMade(null), [greeting, template, from, to, message])
@@ -37,7 +78,7 @@ export function CrackerMaker({ campaign, refId, source }: { campaign: Campaign; 
   const g = greetingByKey(campaign, greeting)
   const t = templateById(campaign, template)
   const lines = messageLines(campaign, template, greeting)
-  const templates = more ? campaign.templates : campaign.templates.filter((x) => x.core)
+  const templates = campaign.templates
 
   async function make() {
     setBusy(true)
@@ -51,9 +92,11 @@ export function CrackerMaker({ campaign, refId, source }: { campaign: Campaign; 
       const body = (await res.json()) as { ok: boolean; id?: string; path?: string; reason?: string; fallback?: string }
       if (body.ok && body.id && body.path) {
         setMade({ id: body.id, url: window.location.origin + body.path, personal: true })
+        if (!joined) await join(body.id)
       } else if (body.fallback) {
         setNote(body.reason ?? null)
         setMade({ id: campaign.genericId, url: window.location.origin + body.fallback, personal: false })
+        if (!joined) await join(campaign.genericId)
       } else {
         setNote(body.reason ?? 'That didn’t work — try again?')
       }
@@ -74,18 +117,75 @@ export function CrackerMaker({ campaign, refId, source }: { campaign: Campaign; 
           <span className="text-xs font-bold tracking-[0.25em]" style={{ color: T.wrap }}>
             DUB CLUB
           </span>
-          <h1 className="font-display text-4xl font-extrabold leading-tight">Send a Portuguese Christmas cracker</h1>
-          <p className="text-base leading-relaxed text-[#1a2430]/75">
-            They pull it, hear the Portuguese, and get asked to learn it with you. Free, and no app needed — for you or them.
-          </p>
+          <h1 className="font-display text-4xl font-extrabold leading-tight">{M.head}</h1>
+          <p className="text-base leading-relaxed text-[#1a2430]/75">{M.body}</p>
+          <Crowd campaign={campaign} n={crowd} tone="light" />
         </header>
 
-        {/* Preview: the picture that travels with the link. */}
-        <Preview campaign={campaign} greeting={g.pt} headline={t.headline} />
+        {/*
+          Preview: the picture that travels with the link, drawn by the same renderer as the
+          card that is sent (/cracker/card), so what you pick is what goes out.
+        */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {t.look.kind === 'finished' && t.look.photo ? (
+          /* Sam's finished cards are tall: shown whole, as big as the screen allows. */
+          <img src={t.look.photo} alt={'Your card: ' + t.picture} width={740} height={1262} className="mx-auto w-full max-w-[19rem] rounded-3xl bg-[#e9dcc2] shadow-xl" />
+        ) : (
+        <img
+          src={'/cracker/card/square.jpg?t=' + template + '&g=' + greeting}
+          alt={'Your card: ' + t.picture + ' ' + g.pt}
+          width={1080}
+          height={1080}
+          className="aspect-square w-full rounded-3xl bg-[#e9dcc2] shadow-xl"
+        />
+        )}
 
         <section className="flex flex-col gap-3">
           <p className={label} style={{ color: T.wrap }}>
-            1 · The greeting
+            1 · Pick your card
+          </p>
+          {/*
+            THE TEN CARDS (Sam, 2026-12-18): the Christmas card you'd actually want to send. A strip
+            to swipe on a phone, each the real picture, small — and NO LABELS: "let the picture do
+            the talking … it's about the user's interpretation, not what we label it". A screen
+            reader hears what each picture shows (`picture`), never a mood.
+          */}
+          <div className="-mx-5 flex snap-x gap-3 overflow-x-auto px-5 pb-2" role="radiogroup" aria-label="Pick your card">
+            {templates.map((x) => (
+              <button
+                key={x.id}
+                type="button"
+                role="radio"
+                aria-checked={template === x.id}
+                aria-label={x.picture}
+                onClick={() => setTemplate(x.id)}
+                className="tap-target w-[7.5rem] shrink-0 snap-start"
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={'/cracker/card/thumb.jpg?t=' + x.id + '&g=' + greeting}
+                  alt=""
+                  width={360}
+                  height={360}
+                  loading="lazy"
+                  className={
+                    'aspect-square w-full rounded-2xl bg-[#e9dcc2] object-cover transition ' +
+                    (template === x.id ? 'ring-4 ring-[#1f5d8c] ring-offset-2 ring-offset-[#f6ecd9]' : 'opacity-90')
+                  }
+                />
+              </button>
+            ))}
+          </div>
+          <div className="rounded-2xl bg-white p-4 text-base leading-relaxed shadow-sm">
+            {lines.map((l, i) => (
+              <p key={i}>{l}</p>
+            ))}
+          </div>
+        </section>
+
+        <section className="flex flex-col gap-3">
+          <p className={label} style={{ color: T.wrap }}>
+            2 · The greeting
           </p>
           <div className="grid grid-cols-2 gap-3">
             {campaign.greetings.map((x) => (
@@ -112,38 +212,6 @@ export function CrackerMaker({ campaign, refId, source }: { campaign: Campaign; 
             ))}
           </div>
           <p className="text-sm leading-relaxed text-[#1a2430]/70">{g.note}</p>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <p className={label} style={{ color: T.wrap }}>
-            2 · Who’s it for?
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {templates.map((x) => (
-              <button
-                key={x.id}
-                type="button"
-                aria-pressed={template === x.id}
-                onClick={() => setTemplate(x.id)}
-                className={
-                  'tap-target rounded-full border px-4 py-2.5 text-sm font-semibold transition ' +
-                  (template === x.id ? 'border-[#1f5d8c] bg-[#1f5d8c] text-white' : 'border-[#d8c8a6] bg-white')
-                }
-              >
-                {x.audience}
-              </button>
-            ))}
-            {!more ? (
-              <button type="button" onClick={() => setMore(true)} className="tap-target rounded-full px-3 py-2.5 text-sm font-semibold underline underline-offset-4">
-                More…
-              </button>
-            ) : null}
-          </div>
-          <div className="rounded-2xl bg-white p-4 text-base leading-relaxed shadow-sm">
-            {lines.map((l, i) => (
-              <p key={i}>{l}</p>
-            ))}
-          </div>
         </section>
 
         <section className="flex flex-col gap-3">
@@ -191,52 +259,114 @@ export function CrackerMaker({ campaign, refId, source }: { campaign: Campaign; 
             className="tap-target flex items-center justify-center rounded-full px-6 py-4 text-lg font-extrabold shadow-lg transition active:scale-95 disabled:opacity-60"
             style={{ background: T.wrap, color: '#fff' }}
           >
-            {busy ? 'Wrapping it…' : 'Wrap my cracker'}
+            {busy ? 'Wrapping it…' : joined ? 'Wrap it' : M.wrap}
           </button>
         ) : (
           <section className="ck-rise flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-md">
-            <p className="font-display text-2xl font-extrabold">Ready to send 🎄</p>
+            <p className="font-display text-2xl font-extrabold">{M.ready}</p>
+            {joined?.n && !sent ? <p className="text-base font-semibold">{M.readyIn.replace('{n}', joined.n.toLocaleString('en-GB'))}</p> : null}
             {note ? <p className="text-sm text-[#8a5a12]">{note}</p> : null}
             <ShareSheet
               url={made.url}
               cardId={made.id}
-              text={lines.join('\n') + '\n\nPull your cracker:'}
+              text={
+                lines.join('\n') +
+                '\n\n' +
+                (t.close
+                  ? t.close
+                  : joined?.n
+                    ? campaign.movement.shareLine.replace('{n}', joined.n.toLocaleString('en-GB'))
+                    : 'Pull your cracker:')
+              }
               subject={g.pt + ' A Portuguese Christmas cracker for you'}
               imageBase={'/x/' + made.id + '/image'}
               tone="light"
+              onShared={() => setSent(true)}
             />
             <Link href={made.url.replace(window.location.origin, '')} target="_blank" className="text-center text-sm font-semibold underline underline-offset-4">
               Pull it yourself first
             </Link>
           </section>
         )}
+
+        {sent && joined ? (
+          <section className="ck-rise flex flex-col gap-4 rounded-3xl p-5 text-white shadow-md" style={{ background: '#173d2d' }}>
+            <p className="font-display text-3xl font-extrabold" style={{ color: T.gold }}>
+              {M.victory}
+            </p>
+            {joined.pt ? (
+              <p lang="pt-PT" className="font-display text-2xl font-extrabold" style={{ color: T.paper }}>
+                És o número {joined.pt}.
+                <span lang="en" className="mt-1 block text-base font-semibold text-white/85">
+                  You’re number {joined.n}. That’s your first number learnt.
+                </span>
+              </p>
+            ) : null}
+            <p className="text-base leading-relaxed text-white/85">{M.victoryBody}</p>
+            <Dividend campaign={campaign} n={joined.n ?? crowd} />
+            <p className="text-lg font-bold">{M.next}</p>
+
+            {saved ? (
+              <p className="font-semibold" style={{ color: T.gold }}>{M.remindSaved}</p>
+            ) : (
+              <div className="flex flex-col gap-2 rounded-2xl bg-white/10 p-4">
+                <label className="flex items-start gap-3 text-base">
+                  <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#e0b04f]" />
+                  <span>{M.remindAsk}</span>
+                </label>
+                {remind ? (
+                  <>
+                    <input
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      aria-label="Your email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="nome@exemplo.pt"
+                      className="rounded-2xl border px-4 py-3 text-base text-[#1a2430]"
+                    />
+                    <p className="text-xs leading-relaxed text-white/70">{M.remindConsent}</p>
+                    <button
+                      type="button"
+                      disabled={!/^[^@\s]+@[^@\s.]+\.[^@\s]+$/.test(email.trim())}
+                      onClick={async () => setSaved(await join(joined.card, email.trim()))}
+                      className="tap-target rounded-full px-5 py-3 font-bold disabled:opacity-50"
+                      style={{ background: T.gold, color: T.ink }}
+                    >
+                      Remind me
+                    </button>
+                  </>
+                ) : null}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setTemplate('groups')
+                setSent(false)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              className="tap-target rounded-full px-6 py-4 text-lg font-extrabold"
+              style={{ background: T.gold, color: T.ink }}
+            >
+              {M.group}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMade(null)
+                setSent(false)
+                window.scrollTo({ top: 0, behavior: 'smooth' })
+              }}
+              className="text-sm font-semibold text-white/80 underline underline-offset-4"
+            >
+              {M.again}
+            </button>
+          </section>
+        ) : null}
       </div>
     </main>
-  )
-}
-
-function Preview({ campaign, greeting, headline }: { campaign: Campaign; greeting: string; headline: string }) {
-  const T = campaign.theme
-  return (
-    <div className="relative aspect-square w-full overflow-hidden rounded-3xl shadow-xl" aria-label="Preview of the picture">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={T.backdrop} alt="" className="absolute inset-0 h-full w-full object-cover" />
-      <div className="absolute inset-0" style={{ background: 'linear-gradient(180deg, rgba(20,12,8,0.15) 0%, rgba(20,12,8,0.35) 40%, rgba(20,12,8,0.88) 100%)' }} />
-      <div className="absolute inset-0 flex flex-col items-center justify-end p-6 text-center text-white">
-        <svg viewBox="0 0 400 140" className="mb-auto mt-8 w-[70%]" aria-hidden="true">
-          <g transform="rotate(-8 200 70)">
-            <CrackerLeft wrap={T.wrap} gold={T.gold} paper={T.paper} />
-            <CrackerRight wrap={T.wrap} gold={T.gold} paper={T.paper} />
-          </g>
-        </svg>
-        <span className="text-[10px] font-bold tracking-[0.25em]" style={{ color: T.gold }}>
-          DUB CLUB
-        </span>
-        <span lang="pt-PT" className="font-display mt-1 text-5xl font-extrabold leading-none" style={{ color: T.paper }}>
-          {greeting}
-        </span>
-        <span className="mt-3 text-lg font-bold leading-snug">{headline}</span>
-      </div>
-    </div>
   )
 }

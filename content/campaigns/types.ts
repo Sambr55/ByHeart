@@ -43,6 +43,65 @@ export interface Template {
   heart?: boolean
   /** In the first set of six (spec §10). The rest are offered further down. */
   core: boolean
+  /**
+   * What the picture shows, for anybody who cannot see it (alt text). Describes the picture,
+   * never labels its mood — Sam, 2026-12-18: "let the picture do the talking … it's about
+   * the user's interpretation, not what we label it".
+   */
+  picture: string
+  /** How the card is drawn (lib/cracker-image.tsx). */
+  look: CardLook
+  /**
+   * A tender card — missing someone, or someone lost (Sam, 2026-12-18: "people who are
+   * missing each other this Christmas, or who have lost someone"). Its message carries no
+   * campaign pitch, its picture leads with the line rather than the greeting, and the
+   * person who receives it gets no bang, no confetti and no prices.
+   */
+  quiet?: boolean
+  /**
+   * The line the message ends on, before the link, when the campaign's own ("I'm number 12.
+   * The more of us, the less we all pay") would spoil it — a love note, a tender card.
+   */
+  close?: string
+}
+
+/**
+ * THE CARD'S LOOK (Sam, 2026-12-18: "10 variants … funny, sexy, cheeky … the Christmas card
+ * you want to send in an age when Christmas cards don't get sent anymore"). Each template is
+ * a card with its own art, not just its own words.
+ *
+ *   photo    a golden-hour photograph under a gradient, with art over it
+ *   flat     a colour field, a pattern or illustration, big type
+ *   letter   a handwritten letter on lined paper (Dear Santa)
+ *   receipt  a till receipt (My Portuguese, itemised)
+ *   finished a finished card Sam made, words and all (2026-12-19: "here are a set of images
+ *            to use, all made by me"). The picture IS the card: it is shown whole, never cut,
+ *            and nothing is written over it. `photo` is the card, `wash` a blurred copy laid
+ *            behind it wherever the shape is wider than the card.
+ */
+export interface CardLook {
+  kind: 'photo' | 'flat' | 'letter' | 'receipt' | 'finished'
+  /** Under public/, for photo cards. */
+  photo?: string
+  /** For finished cards: the blurred backdrop, under public/. */
+  wash?: string
+  /** The ground, and for photo cards the gradient's dark end. */
+  bg: string
+  /** The headline's colour. */
+  ink: string
+  /** The greeting's colour. */
+  greet: string
+  /** DUB CLUB, the footer and the art's highlights. */
+  accent: string
+  art: 'cracker' | 'hearts' | 'kiss' | 'shoes' | 'dnd' | 'airmail' | 'table' | 'bubbles' | 'menu' | 'tiles' | 'tram' | 'fish' | 'none'
+  /** The headline in handwriting (Caveat) rather than Archivo. */
+  script?: boolean
+  /** For a receipt: the lines it itemises. */
+  items?: [string, string][]
+  /** The line leads, large and handwritten, and the greeting steps back (quiet cards do this too). */
+  lineFirst?: boolean
+  /** For the shoes card: which two pairs were kicked off. The pictures tell the couple. */
+  pair?: 'brogue-heel' | 'brogue-brogue' | 'heel-heel'
 }
 
 export interface Campaign {
@@ -69,6 +128,10 @@ export interface Campaign {
     introFrom: string
     cta: string
     sayItAloud: string
+    /** For a quiet card (missing someone, someone lost): no bang, gentler words. */
+    quietIntro: string
+    quietIntroFrom: string
+    quietCta: string
   }
   greetings: Greeting[]
   surprises: Surprise[]
@@ -97,6 +160,52 @@ export interface Campaign {
     body: string
     /** The template a buddy invitation goes out with. */
     template: string
+  }
+  /**
+   * THE MOVEMENT (Sam, 2026-12-18: "it currently feels like one by one rather than starting
+   * a movement"). The crowd so far, the DUB Dividend — the price falling for everyone as more
+   * of us join — and the ask that follows joining: bring your people.
+   */
+  movement: {
+    /** "{n} of us are in" — {n} is the live count of people who said count me in. */
+    crowd: string
+    crowdOne: string
+    dividend: {
+      eyebrow: string
+      head: string
+      body: string
+      /** People in → monthly price per person, in euros. Lowest first. */
+      steps: { members: number; price: number }[]
+      /** Under the ladder: what the steps are and are not. */
+      small: string
+    }
+    /** After "count me in": your number, then straight to bringing people. */
+    joined: { head: string; body: string }
+    bring: { head: string; body: string; groupCta: string; oneCta: string; next: string }
+    /** Appended to every invitation sent after joining. {n} = their number. */
+    shareLine: string
+    /**
+     * THE ONE JOURNEY (Sam, 2026-12-18: the greeting and the 2027 challenge "are the same
+     * thing — one leads to another"). Sending a greeting is December's victory and how you
+     * start the challenge; the maker says so before you wrap, and after you send.
+     */
+    maker: {
+      head: string
+      body: string
+      wrap: string
+      ready: string
+      readyIn: string
+      victory: string
+      victoryBody: string
+      next: string
+      remindAsk: string
+      remindConsent: string
+      remindSaved: string
+      group: string
+      again: string
+    }
+    /** For somebody who has just opened one: send one back to start yours. */
+    reply: { cta: string; justJoin: string }
   }
   gift: {
     /** Off until there is a way to pay for it and a way to redeem it (spec §10: build second). */
