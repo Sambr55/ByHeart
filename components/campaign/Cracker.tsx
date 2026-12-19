@@ -371,6 +371,12 @@ function Revealed({ campaign, card, onNext }: { campaign: Campaign; card: Cracke
   const g = greetingByKey(campaign, card.greeting)
   /* Picked when the cracker opens, so each pull can find something different. */
   const [surprise] = useState<Surprise>(() => campaign.surprises[Math.floor(Math.random() * campaign.surprises.length)])
+  const [forgot, setForgot] = useState(false)
+  const forget = async () => {
+    if (!window.confirm('Delete the names and note on this card? This can’t be undone.')) return
+    const res = await fetch('/api/cracker/forget', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: card.id }) }).catch(() => null)
+    if (res?.ok) setForgot(true)
+  }
   const heard = useRef(false)
   const pronounced = () => {
     if (heard.current) return
@@ -401,11 +407,24 @@ function Revealed({ campaign, card, onNext }: { campaign: Campaign; card: Cracke
           <AudioButton slug={g.slug} text={g.pt} screenId="cracker" />
           <p className="text-base font-semibold">{campaign.reveal.sayItAloud}</p>
         </div>
-        {card.message ? (
+        {card.message && !forgot ? (
           <div className="mt-5 border-t pt-4" style={{ borderColor: '#e4d6b8' }}>
             <p className="text-lg leading-relaxed">“{card.message}”</p>
             {card.from ? <p className="mt-1 text-sm font-semibold opacity-70">— {card.from}</p> : null}
           </div>
+        ) : null}
+        {/*
+          THE RECIPIENT'S SAY (2026-12-19, Sam agreed): their name and the note are about them,
+          so they can wipe both — and the sender's name — now, rather than waiting the 90 days.
+        */}
+        {!card.generic && (card.message || card.from || card.to) ? (
+          forgot ? (
+            <p className="mt-4 text-xs opacity-60">Deleted — the names and note on this card are gone.</p>
+          ) : (
+            <button type="button" onClick={forget} className="mt-4 text-xs font-semibold underline underline-offset-4 opacity-60">
+              Delete the names and note on this card
+            </button>
+          )
         ) : null}
       </div>
 

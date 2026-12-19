@@ -155,6 +155,9 @@ export async function sendNudgeEmail(o: {
 /**
  * THE 2027 CHALLENGE EMAILS (2026-12-18, monthly since 2026-12-19).
  *
+ * Treated as marketing whatever they are (Sam agreed, 2026-12-19): opt-in only, consent kept,
+ * unsubscribe in each, the sender named — and only ever the month's challenge, never an offer.
+ *
  * January's carries the first ten numbers. A monthly subscriber's every email ends with the
  * reason they are getting it and a one-tap unsubscribe (also as List-Unsubscribe, so a mail
  * app can show its own button); an old one-off row's says it is the only one.
@@ -165,9 +168,11 @@ function challengeFooter(o: { unsubscribe: string | null }): { text: string; htm
     return { text: t, html: esc(t) }
   }
   const t = 'You asked for the 2027 challenge emails — one on the 1st of each month — when you pulled a Christmas cracker. Not a DUB account, nothing else.'
+  /* Who is writing, and how to reach a person (2026-12-19: treated as marketing, so said). */
+  const who = 'DUB is made and run by Sam Brownfield, United Kingdom · hello@thisisdub.club'
   return {
-    text: t + '\nUnsubscribe (one tap, and we delete your address): ' + o.unsubscribe,
-    html: esc(t) + ` <a href="${esc(o.unsubscribe)}" style="color:#999">Unsubscribe</a> — one tap, and we delete your address.`,
+    text: t + '\nUnsubscribe (one tap, and we delete your address): ' + o.unsubscribe + '\n' + who,
+    html: esc(t) + ` <a href="${esc(o.unsubscribe)}" style="color:#999">Unsubscribe</a> — one tap, and we delete your address.<br>${esc(who)}`,
   }
 }
 

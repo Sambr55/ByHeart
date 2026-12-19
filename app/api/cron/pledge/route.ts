@@ -22,6 +22,8 @@ export const maxDuration = 60
  *   push    The same, to phones that switched on challenge notifications.
  *   tidy    Names and notes on cards are cleared 90 days after the card was made (the
  *           privacy policy says so).
+ *   end     Challenge push sign-ups end in January 2028; the campaign's per-person records
+ *           (cards, pledges, events) are deleted from 1 February 2028.
  *
  * ?dry=1 says how many are due and sends nothing.
  */
@@ -104,5 +106,23 @@ export async function GET(request: Request) {
     }
   }
 
-  return NextResponse.json({ ok: true, month: inYear ? key : null, due: due.length, sent, pushed, cleared, email: sendable() })
+  /*
+    THE CAMPAIGN'S END (2026-12-19, Sam agreed; the privacy policy says so). Challenge phone
+    sign-ups end after December 2027's push; everything else the campaign kept per person
+    goes on 1 February 2028. Only the overall totals were ever worth keeping, and they are
+    in the analytics as numbers.
+  */
+  let retired = 0
+  if (now >= new Date('2028-01-01T00:00:00Z')) {
+    await sql`update push_subscriptions set topics = array_remove(topics, 'challenge') where 'challenge' = any(topics)`.catch(() => {})
+    retired += await sql`delete from push_subscriptions where cadence = 'off' and topics = '{}'`.then((r) => r.count).catch(() => 0)
+  }
+  if (now >= new Date('2028-02-01T00:00:00Z')) {
+    const ids = [CHRISTMAS_CRACKER.id]
+    retired += await sql`delete from campaign_events where campaign = any(${ids})`.then((r) => r.count).catch(() => 0)
+    retired += await sql`delete from campaign_pledges where campaign = any(${ids})`.then((r) => r.count).catch(() => 0)
+    retired += await sql`delete from campaign_cards where campaign = any(${ids})`.then((r) => r.count).catch(() => 0)
+  }
+
+  return NextResponse.json({ ok: true, month: inYear ? key : null, due: due.length, sent, pushed, cleared, retired, email: sendable() })
 }

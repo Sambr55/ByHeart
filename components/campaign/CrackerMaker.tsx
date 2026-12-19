@@ -243,7 +243,7 @@ export function CrackerMaker({
                 <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={160} rows={3} className={field} placeholder="Something just for them" />
               </label>
               <p className="text-xs leading-relaxed text-[#1a2430]/65">
-                Your name shows on the link preview, so they know who it’s from. Their name and your note show only on the cracker itself.
+                Your name shows on the link preview, so they know who it’s from. Their name and your note show only on the cracker itself — only write what they’d be happy for us to keep for 90 days.
               </p>
             </>
           )}

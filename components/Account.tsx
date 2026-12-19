@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { Entitlements } from '@/lib/entitlements'
-import { PLANS } from '@/lib/entitlements'
+import { PLANS, freeWindowOpen } from '@/lib/entitlements'
 import { BottomNav, BottomNavSpace } from '@/components/BottomNav'
 import { Back } from '@/components/Back'
 import { IDENTITY } from '@/content/identity'
@@ -180,6 +180,9 @@ export function Account({ user, entitlements, subscription, billingReady }: Prop
           ) : null}
         </div>
         <p className="mt-3 text-sm">{pro ? PLANS.pro.line : PLANS.free.line}</p>
+        {freeWindowOpen() && !subscription ? (
+          <p className="mt-3 text-sm font-semibold">Everything’s free until 1 February — no card needed. Membership opens in February.</p>
+        ) : null}
 
         {subscription?.current_period_end ? (
           <p className="mt-3 text-xs text-muted">
