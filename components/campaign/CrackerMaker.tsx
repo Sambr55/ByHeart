@@ -8,6 +8,7 @@ import { activeTemplates, greetingByKey, messageLines, templateById } from '@/co
 import { ShareSheet } from './ShareSheet'
 import { Crowd, Dividend, useCrowd } from './Movement'
 import { Reminders, StartNow, Year } from './Challenge'
+import { Bring } from './Bring'
 import './cracker.css'
 
 /**
@@ -305,29 +306,21 @@ export function CrackerMaker({
             <Reminders campaign={campaign} cardId={joined.card} />
             <StartNow campaign={campaign} />
 
-            <button
-              type="button"
-              onClick={() => {
-                setTemplate('boas-festas')
-                setSent(false)
-                window.scrollTo({ top: 0, behavior: 'smooth' })
-              }}
-              className="tap-target rounded-full px-6 py-4 text-lg font-extrabold"
-              style={{ background: T.gold, color: T.ink }}
-            >
-              {M.group}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
+            {/* Bring your people, two ways (Sam, 2026-12-19): one person, or a whole group chat. */}
+            <p className="font-display text-2xl font-extrabold" style={{ color: T.gold }}>
+              {campaign.movement.bring.next}
+            </p>
+            <p className="-mt-2 text-sm font-bold text-white/85">{campaign.movement.bring.nextSub}</p>
+            <Bring
+              campaign={campaign}
+              refId={joined.card}
+              greeting={greeting}
+              onOne={() => {
                 setMade(null)
                 setSent(false)
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
-              className="text-sm font-semibold text-white/80 underline underline-offset-4"
-            >
-              {M.again}
-            </button>
+            />
           </section>
         ) : null}
       </div>

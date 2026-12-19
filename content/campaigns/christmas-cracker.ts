@@ -153,9 +153,19 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     bring: {
       head: 'Bring your people.',
-      body: 'The family group, the neighbours, the expat chat that’s been saying “we should learn Portuguese” for three years. One message does it.',
-      groupCta: 'Send it to a group chat',
-      oneCta: 'Or send one person their own cracker',
+      body: 'The more of us, the cheaper it gets for everyone. Send someone special their own card — or get a whole group chat in with one message.',
+      one: {
+        head: '💌 To one person',
+        body: 'Pick a card, add their name and a note — just for them.',
+        cta: 'Make them a card',
+      },
+      group: {
+        head: '👥 To a group chat',
+        body: 'The family group, the neighbours, the expat chat that’s been saying “we should learn Portuguese” for three years.',
+        preview: 'What your group will see:',
+        message:
+          '🎄 Right, who’s in?\nLet’s finally learn Portuguese in 2027 — together.\n\n12 months, 12 little victories, starting with counting to 100 in January. And the more of us who join, the cheaper it gets for everyone.\n\nFree until February. No commitment. Pull this cracker to join 👇',
+      },
       next: 'Now bring your people 🙌',
       nextSub: '💸 More of us = cheaper for everyone',
     },
@@ -169,8 +179,6 @@ export const CHRISTMAS_CRACKER: Campaign = {
       victory: 'Victory 1: done ✓',
       victoryBody: 'You’ve started the 2027 challenge. Every person who follows you in brings the price down for all of us.',
       next: 'Next: 1 January — all of us count to 100, together. Then a new challenge every month:',
-      group: 'Now send one to a group chat',
-      again: 'Send another',
     },
     reply: {
       cta: 'Send one back 🎁',

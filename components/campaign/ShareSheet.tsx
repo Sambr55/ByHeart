@@ -134,13 +134,13 @@ export function ShareSheet({
           </button>
         ) : (
           <button type="button" onClick={() => go('copy')} className={btn}>
-            {copied ? 'Copied ✓' : 'Copy link'}
+            {copied ? 'Copied ✓' : text ? 'Copy message' : 'Copy link'}
           </button>
         )}
       </div>
       {canNative ? (
         <button type="button" onClick={() => go('copy')} className={btn}>
-          {copied ? 'Copied ✓' : 'Copy link'}
+          {copied ? 'Copied ✓' : text ? 'Copy message' : 'Copy link'}
         </button>
       ) : null}
       {imageBase && made ? <SaveImage base={imageBase} id={made.id} tone={tone} /> : null}
