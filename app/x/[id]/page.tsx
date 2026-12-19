@@ -27,6 +27,16 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const description = t.quiet
     ? 'A little Portuguese, sent with love.'
     : 'Tap to reveal 🎁'
+  /* An invitation card (the group-chat message) says what it is instead of keeping a surprise. */
+  if (t.invite) {
+    return {
+      title: t.invite.title,
+      description: t.invite.description,
+      robots: { index: false, follow: false },
+      openGraph: { title: t.invite.title, description: t.invite.description, type: 'website', siteName: 'DUB CLUB' },
+      twitter: { card: 'summary_large_image', title: t.invite.title, description: t.invite.description },
+    }
+  }
   return {
     title,
     description,

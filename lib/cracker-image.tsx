@@ -170,7 +170,7 @@ export async function cardImage(
       cracker still went out the old way): Sam's cards blur the picture itself, the drawn
       cards blur their own square card.
     */
-    format === 'og' && !input.plain
+    format === 'og' && !input.plain && !L.open
       ? teaser(
           c.id + '/' + t.id + '/' + (L.kind === 'finished' ? '' : g.key),
           L.kind === 'finished' && L.photo
@@ -319,8 +319,8 @@ export async function cardImage(
           {wide ? (
             <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 64, maxWidth: width - cardW - rim * 2 - margin * 4 - 64, color: '#ffffff' }}>
               {brand(L.accent)}
-              <div style={{ display: 'flex', fontSize: 64, fontWeight: 800, lineHeight: 1.05, marginTop: 18, letterSpacing: -1 }}>Someone’s sent you a Christmas cracker.</div>
-              <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, lineHeight: 1.2, marginTop: 18, color: 'rgba(255,255,255,0.85)' }}>Pull it — there’s Portuguese inside.</div>
+              <div style={{ display: 'flex', fontSize: 64, fontWeight: 800, lineHeight: 1.05, marginTop: 18, letterSpacing: -1 }}>{t.invite?.head ?? 'Someone’s sent you a Christmas cracker.'}</div>
+              <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, lineHeight: 1.2, marginTop: 18, color: 'rgba(255,255,255,0.85)' }}>{t.invite?.sub ?? 'Pull it — there’s Portuguese inside.'}</div>
               {footer('rgba(255,255,255,0.75)')}
             </div>
           ) : null}

@@ -39,6 +39,11 @@ export interface Template {
   lines: string[]
   /** End with the greeting the sender chose (the copy that already ends with one). */
   signOff?: boolean
+  /**
+   * A card that's an invitation, not a surprise (the group-chat message): its own words for the
+   * link preview's title and description, and beside the card in the preview picture.
+   */
+  invite?: { title: string; description: string; head: string; sub: string }
   /** The greeting that goes with it, for a finished card whose picture already says one. */
   greeting?: string
   /** A heart after the sign-off. */
@@ -97,6 +102,8 @@ export interface CardLook {
    * still its poster frame — link previews, thumbnails and the post/story pictures are stills.
    */
   video?: string
+  /** The link preview shows the card itself, not the blurred tap-to-reveal teaser. */
+  open?: boolean
   /** The ground, and for photo cards the gradient's dark end. */
   bg: string
   /** The headline's colour. */
