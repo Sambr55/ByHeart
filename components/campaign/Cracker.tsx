@@ -11,6 +11,7 @@ import { count } from './ShareSheet'
 import { Crowd, Dividend, priceNow, useCrowd } from './Movement'
 import { Reminders, StartNow, Year } from './Challenge'
 import { Bring } from './Bring'
+import { CardVideo } from './CardVideo'
 import './cracker.css'
 
 /**
@@ -362,7 +363,7 @@ function Revealed({ campaign, card, onNext }: { campaign: Campaign; card: Cracke
     <section className="mt-auto flex flex-col gap-5 pt-10">
       {/* One of Sam's finished cards: the card itself comes out of the cracker first. */}
       {t.look.video ? (
-        <RevealVideo src={t.look.video} poster={t.look.photo} label={t.picture} />
+        <CardVideo src={t.look.video} poster={t.look.photo} label={t.picture} className="ck-slip max-w-xs" />
       ) : t.look.kind === 'finished' && t.look.photo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={t.look.photo} alt={t.picture + ' “' + t.headline + '”'} width={740} height={1262} className="ck-slip mx-auto w-full max-w-xs rounded-2xl shadow-2xl shadow-black/50" />
@@ -630,37 +631,5 @@ function SoundToggle() {
     >
       {on ? '🔊' : '🔇'}
     </button>
-  )
-}
-
-/**
- * A card that moves (2026-12-19). It starts playing silently as the cracker opens (a browser
- * won't play sound until the person taps), with a big "tap for sound" on top; tapping plays it
- * again from the start with sound.
- */
-function RevealVideo({ src, poster, label }: { src: string; poster?: string; label: string }) {
-  const ref = useRef<HTMLVideoElement>(null)
-  const [sound, setSound] = useState(false)
-  return (
-    <div className="ck-slip relative mx-auto w-full max-w-xs">
-      <video ref={ref} src={src} poster={poster} autoPlay muted={!sound} loop={!sound} playsInline controls={sound} aria-label={label} className="w-full rounded-2xl shadow-2xl shadow-black/50" />
-      {sound ? null : (
-        <button
-          type="button"
-          onClick={() => {
-            const v = ref.current
-            if (!v) return
-            setSound(true)
-            v.muted = false
-            v.loop = false
-            v.currentTime = 0
-            void v.play().catch(() => {})
-          }}
-          className="absolute inset-x-0 bottom-4 mx-auto w-max rounded-full bg-black/70 px-4 py-2 text-sm font-bold text-white backdrop-blur"
-        >
-          🔊 Tap for sound
-        </button>
-      )}
-    </div>
   )
 }
