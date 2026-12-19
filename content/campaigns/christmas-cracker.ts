@@ -163,6 +163,35 @@ export const CHRISTMAS_CRACKER: Campaign = {
     its own line on the picture and its own words in the message — and a look.
   */
   templates: [
+    /*
+      SAM'S OWN (2026-12-19: "here are a set of images to use, all made by me"). Finished
+      cards, words and all — the picture is shown whole and nothing is drawn over it. They
+      lead the picker. The message that goes with each says the card's line again in plain
+      text, because a preview can be skipped and a message cannot.
+    */
+    ...(
+      [
+        ['boas-festas', 'Lisbon’s giant Christmas tree lit up in Praça do Comércio, a Portuguese flag flying across it.', 'Boas Festas! This time next year I will fala a língua.', ['Boas Festas! 🎄', 'This time next year I will fala a língua.'], false],
+        ['this-year', 'A pin-up in a red Santa dress swinging from a Portuguese-flag bauble.', 'This year we are learning Portuguese, baby.', ['This year we are learning Portuguese, baby.'], true],
+        ['meu-amor', 'A woman in a white dress kissing Father Christmas by the tree.', 'Feliz Natal, meu amor.', ['Feliz Natal, meu amor. ❤️', 'Next year we’re gonna learn some frickin’ Portuguese.'], true],
+        ['santa-bebe', 'A pin-up in stockings perched on a giant green bauble, Santa hat in hand.', 'Santa Bebé, desce pela minha chaminé esta noite.', ['Santa Bebé, desce pela minha chaminé esta noite.', '(Look it up. Better still — learn it with me.)'], true],
+        ['six-pack', 'A man lifting a Christmas jumper to show his stomach, jeans low.', 'You do the six pack. I’ll learn the Portuguese.', ['You do the six pack.', 'I’ll learn the Portuguese.'], true],
+        ['small-packages', 'A muscular man in a red vest and Christmas briefs, holding up a phone with DUB on it.', 'The best things come in small packages.', ['The best things come in small packages. 😉', 'Let’s speak their language.'], true],
+        ['his-language', 'A shirtless man in a red-and-green Portuguese-colours jacket on a snowy street.', 'Let’s speak his language.', ['Let’s speak his language. 🇵🇹', 'Feliz Natal!'], true],
+        ['praia', 'Tanned legs on white sand, a glass of red wine balanced on one foot, turquoise sea behind.', 'Leve-me à praia.', ['Leve-me à praia — take me to the beach.', 'Let’s speak their language in 2027.'], true],
+        ['learnin', 'A pin-up in a Santa dress raising a glass of red wine.', 'I’m learnin’ Portuguese. Oh yes, I think so!', ['I’m learnin’ Portuguese, I’m learnin’ Portuguese.', 'Oh yes, I think so! 🍷'], false],
+        ['tinsel', 'A retro Mrs Claus pointing straight at you, a nutcracker in her other hand.', 'Oi, tinsel tits.', ['Oi, tinsel tits.', 'This year we are going to learn some frickin’ Portuguese!'], false],
+      ] as const
+    ).map(([id, picture, headline, lines, love]) => ({
+      id,
+      picture,
+      audience: love ? 'You two' : 'Everyone',
+      headline,
+      lines: [...lines],
+      ...(love ? { close: 'Learn it with me in 2027 — pull your cracker:' } : {}),
+      core: true,
+      look: { kind: 'finished' as const, photo: '/cards/' + id + '.jpg', wash: '/cards/' + id + '-wash.jpg', bg: '#1a1210', ink: '#ffffff', greet: '#ffffff', accent: '#d9a441', art: 'none' as const },
+    })),
     {
       id: 'everyone',
       picture: 'A Christmas cracker over a sunlit Lisbon street, Feliz Natal in big letters.',

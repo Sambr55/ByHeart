@@ -120,12 +120,13 @@ export async function cardImage(
   const g = greetingByKey(c, input.greeting)
   const t = templateById(c, input.template)
   const L = t.look
-  const [bold, black, script, mono, bg] = await Promise.all([
+  const [bold, black, script, mono, bg, wash] = await Promise.all([
     googleFont('Archivo', 700),
     googleFont('Archivo', 800),
     L.script || L.kind === 'letter' ? googleFont('Caveat', 700) : Promise.resolve(null),
     L.kind === 'receipt' ? googleFont('Space Mono', 700) : Promise.resolve(null),
     L.photo ? photo(L.photo) : Promise.resolve(null),
+    L.wash ? photo(L.wash) : Promise.resolve(null),
   ])
   const fonts = [
     ...(bold ? [{ name: 'Archivo', data: bold, weight: 700 as const, style: 'normal' as const }] : []),
@@ -203,7 +204,42 @@ export async function cardImage(
   const theArt = art(L, artW, c.theme)
 
   let body: React.ReactNode
-  if (L.kind === 'photo') {
+  if (L.kind === 'finished') {
+    /*
+      SAM'S OWN CARDS: the picture is the card, words and all, so it is shown whole — never
+      cropped, nothing written over it — on a blurred wash of itself where the shape is wider.
+      The link preview (og) puts the card on the left and says what it is on the right.
+    */
+    const ratio = 740 / 1262
+    const margin = format === 'story' ? 0 : wide ? 30 : Math.round(48 * u)
+    const boxW = wide ? width * 0.4 : width - margin * 2
+    const boxH = height - margin * 2
+    const cardH = Math.round(Math.min(boxH, boxW / ratio))
+    const cardW = Math.round(cardH * ratio)
+    const card = bg ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={bg} width={cardW} height={cardH} style={{ width: cardW, height: cardH, borderRadius: format === 'story' ? 0 : Math.round(18 * u), boxShadow: '0 24px 60px rgba(0,0,0,0.45)' }} alt="" />
+    ) : null
+    body = (
+      <div style={{ ...full, backgroundColor: L.bg }}>
+        {wash ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={wash} width={width} height={height} style={{ position: 'absolute', top: 0, left: 0, width, height, objectFit: 'cover' }} alt="" />
+        ) : null}
+        <div style={{ ...full, alignItems: 'center', justifyContent: wide ? 'flex-start' : 'center', padding: wide ? `0 ${margin * 2}px` : 0 }}>
+          {card}
+          {wide ? (
+            <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 64, maxWidth: width - cardW - margin * 4 - 64, color: '#ffffff' }}>
+              {brand(L.accent)}
+              <div style={{ display: 'flex', fontSize: 64, fontWeight: 800, lineHeight: 1.05, marginTop: 18, letterSpacing: -1 }}>Someone’s sent you a Christmas cracker.</div>
+              <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, lineHeight: 1.2, marginTop: 18, color: 'rgba(255,255,255,0.85)' }}>Pull it — there’s Portuguese inside.</div>
+              {footer('rgba(255,255,255,0.75)')}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    )
+  } else if (L.kind === 'photo') {
     body = (
       <div style={{ ...full, backgroundColor: L.bg }}>
         {bg ? (

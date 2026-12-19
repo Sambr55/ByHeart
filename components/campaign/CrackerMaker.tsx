@@ -35,7 +35,7 @@ export function CrackerMaker({
 }) {
   const T = campaign.theme
   const [greeting, setGreeting] = useState(startGreeting ?? campaign.greetings[0].key)
-  const [template, setTemplate] = useState(start ?? 'everyone')
+  const [template, setTemplate] = useState(start ?? campaign.templates[0].id)
   const [personal, setPersonal] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -127,6 +127,10 @@ export function CrackerMaker({
           card that is sent (/cracker/card), so what you pick is what goes out.
         */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
+        {t.look.kind === 'finished' && t.look.photo ? (
+          /* Sam's finished cards are tall: shown whole, as big as the screen allows. */
+          <img src={t.look.photo} alt={'Your card: ' + t.picture} width={740} height={1262} className="mx-auto w-full max-w-[19rem] rounded-3xl bg-[#e9dcc2] shadow-xl" />
+        ) : (
         <img
           src={'/cracker/card/square.jpg?t=' + template + '&g=' + greeting}
           alt={'Your card: ' + t.picture + ' ' + g.pt}
@@ -134,6 +138,7 @@ export function CrackerMaker({
           height={1080}
           className="aspect-square w-full rounded-3xl bg-[#e9dcc2] shadow-xl"
         />
+        )}
 
         <section className="flex flex-col gap-3">
           <p className={label} style={{ color: T.wrap }}>

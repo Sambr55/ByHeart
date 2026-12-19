@@ -74,11 +74,17 @@ export interface Template {
  *   flat     a colour field, a pattern or illustration, big type
  *   letter   a handwritten letter on lined paper (Dear Santa)
  *   receipt  a till receipt (My Portuguese, itemised)
+ *   finished a finished card Sam made, words and all (2026-12-19: "here are a set of images
+ *            to use, all made by me"). The picture IS the card: it is shown whole, never cut,
+ *            and nothing is written over it. `photo` is the card, `wash` a blurred copy laid
+ *            behind it wherever the shape is wider than the card.
  */
 export interface CardLook {
-  kind: 'photo' | 'flat' | 'letter' | 'receipt'
+  kind: 'photo' | 'flat' | 'letter' | 'receipt' | 'finished'
   /** Under public/, for photo cards. */
   photo?: string
+  /** For finished cards: the blurred backdrop, under public/. */
+  wash?: string
   /** The ground, and for photo cards the gradient's dark end. */
   bg: string
   /** The headline's colour. */

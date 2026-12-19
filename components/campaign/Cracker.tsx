@@ -380,8 +380,15 @@ function Revealed({ campaign, card, onNext }: { campaign: Campaign; card: Cracke
     count(card.id, 'pronounced')
   }
 
+  const t = templateById(campaign, card.template)
+
   return (
     <section className="mt-auto flex flex-col gap-5 pt-10">
+      {/* One of Sam's finished cards: the card itself comes out of the cracker first. */}
+      {t.look.kind === 'finished' && t.look.photo ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={t.look.photo} alt={t.picture + ' “' + t.headline + '”'} width={740} height={1262} className="ck-slip mx-auto w-full max-w-xs rounded-2xl shadow-2xl shadow-black/50" />
+      ) : null}
       <div className="ck-slip rounded-3xl p-6 shadow-2xl shadow-black/40" style={{ background: T.paper, color: T.ink }}>
         <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: T.wrap }}>
           Inside your cracker
