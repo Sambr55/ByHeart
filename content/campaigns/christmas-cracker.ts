@@ -88,6 +88,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     body: 'One month, one hundred numbers. From um to cem.',
     lesson: { pt: 'Conta comigo!', en: 'Count me in! — literally, “count with me”', slug: 'conta-comigo' },
     cta: 'Count me in!',
+    ctaNote: 'Don’t worry — you’re not committing to anything. No sign-up, no payment, no email needed. It just adds you to the count.',
     remindOn: '2027-01-01',
     done: 'See you on the first. Até janeiro!',
     year: [

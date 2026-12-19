@@ -537,6 +537,7 @@ function Pledge({
           {ch.lesson.pt}
         </span>
       </button>
+      <p className="-mt-2 text-center text-sm leading-relaxed text-white/75">{ch.ctaNote}</p>
     </section>
   )
 }
