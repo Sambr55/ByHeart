@@ -202,9 +202,20 @@ export interface Campaign {
     }
     /** After "count me in": your number, then straight to bringing people. */
     joined: { head: string; body: string }
-    bring: { head: string; body: string; groupCta: string; oneCta: string; next: string
+    bring: {
+      head: string
+      body: string
+      next: string
       /** Its second line: why bringing people matters (the price falls for everyone). */
-      nextSub: string }
+      nextSub: string
+      /**
+       * TWO WAYS TO BRING PEOPLE (Sam, 2026-12-19: "a recipient needs to be able to send an
+       * individual message OR a generic one to a WhatsApp group"). One person gets a card made
+       * for them in the maker; a group gets one message that says what the challenge is.
+       */
+      one: { head: string; body: string; cta: string }
+      group: { head: string; body: string; message: string; preview: string }
+    }
     /** Appended to every invitation sent after joining. {n} = their number. */
     shareLine: string
     /**
@@ -221,8 +232,6 @@ export interface Campaign {
       victory: string
       victoryBody: string
       next: string
-      group: string
-      again: string
     }
     /** For somebody who has just opened one: send one back to start yours. */
     /** cta is the big line on the button; ctaSub sits on its own line beneath it. */

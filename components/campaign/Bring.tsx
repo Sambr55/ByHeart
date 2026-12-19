@@ -1,0 +1,83 @@
+'use client'
+
+import Link from 'next/link'
+import type { Campaign } from '@/content/campaigns/types'
+import { ShareSheet } from './ShareSheet'
+
+/**
+ * BRING YOUR PEOPLE, TWO WAYS (Sam, 2026-12-19: "a recipient needs to be able to send an
+ * individual message OR a generic one to a WhatsApp group").
+ *
+ *   one person   → the maker, to pick a card and write their name and a note (or, inside the
+ *                  maker, `onOne` starts another card in place).
+ *   a group chat → one message that says what the 2027 challenge is, with a cracker link of
+ *                  its own (a buddy card, credited to the card it came from). The message is
+ *                  shown before it is sent, so nobody posts something they haven't read.
+ */
+export function Bring({
+  campaign,
+  refId,
+  greeting,
+  onOne,
+}: {
+  campaign: Campaign
+  /** The card this came from, for the referral chain; null for the generic one. */
+  refId: string | null
+  greeting: string
+  onOne?: () => void
+}) {
+  const B = campaign.movement.bring
+  const T = campaign.theme
+
+  async function mint(): Promise<{ url: string; id: string } | null> {
+    try {
+      const res = await fetch('/api/cracker', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          campaign: campaign.id,
+          greeting,
+          template: campaign.buddy.template,
+          kind: 'buddy',
+          ref: refId ?? undefined,
+          source: 'group',
+        }),
+      }).then((r) => r.json() as Promise<{ ok: boolean; id?: string; path?: string; fallback?: string }>)
+      const path = res.path ?? res.fallback
+      if (!path) return null
+      return { url: window.location.origin + path, id: res.id ?? campaign.genericId }
+    } catch {
+      return null
+    }
+  }
+
+  const option = 'flex flex-col gap-3 rounded-3xl border border-white/20 bg-white/10 p-5 text-white backdrop-blur'
+  return (
+    <div className="flex flex-col gap-4">
+      <div className={option}>
+        <p className="font-display text-2xl font-extrabold">{B.one.head}</p>
+        <p className="text-base text-white/85">{B.one.body}</p>
+        {onOne ? (
+          <button type="button" onClick={onOne} className="tap-target flex items-center justify-center rounded-full px-6 py-3.5 text-lg font-extrabold transition active:scale-95" style={{ background: T.gold, color: T.ink }}>
+            {B.one.cta}
+          </button>
+        ) : (
+          <Link href={'/cracker?' + (refId ? 'ref=' + refId + '&' : '') + 's=buddy-one'} className="tap-target flex items-center justify-center rounded-full px-6 py-3.5 text-lg font-extrabold transition active:scale-95" style={{ background: T.gold, color: T.ink }}>
+            {B.one.cta}
+          </Link>
+        )}
+      </div>
+
+      <div className={option}>
+        <p className="font-display text-2xl font-extrabold">{B.group.head}</p>
+        <p className="text-base text-white/85">{B.group.body}</p>
+        <p className="text-xs font-bold uppercase tracking-[0.15em] text-white/60">{B.group.preview}</p>
+        <div className="whitespace-pre-line rounded-2xl rounded-tl-sm bg-[#dcf8c6] px-4 py-3 text-[15px] leading-snug text-[#111b21] shadow">
+          {B.group.message}
+          <span className="mt-1 block text-[#027eb5] underline">app.thisisdub.club/x/…</span>
+        </div>
+        <ShareSheet mint={mint} text={B.group.message} subject="Learn Portuguese with me in 2027?" />
+      </div>
+    </div>
+  )
+}

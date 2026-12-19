@@ -7,9 +7,10 @@ import { primeAudio } from '@/engine/audio'
 import type { Campaign, Surprise } from '@/content/campaigns/types'
 import { greetingByKey, templateById } from '@/content/campaigns/christmas-cracker'
 import { CrackerLeft, CrackerRight } from './crackerShape'
-import { ShareSheet, count } from './ShareSheet'
+import { count } from './ShareSheet'
 import { Crowd, Dividend, useCrowd } from './Movement'
 import { Reminders, StartNow, Year } from './Challenge'
+import { Bring } from './Bring'
 import './cracker.css'
 
 /**
@@ -145,35 +146,8 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
         {step === 'buddy' ? (
           <section className="ck-rise mt-auto flex flex-col gap-5 pt-24">
             <h1 className="font-display text-4xl font-extrabold leading-tight">{campaign.movement.bring.head}</h1>
-            <p className="text-lg leading-relaxed text-white/85">{campaign.movement.bring.body}</p>
-            <p className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: T.gold }}>
-              {campaign.movement.bring.groupCta}
-            </p>
-            <ShareSheet
-              mint={async () => {
-                const res = await fetch('/api/cracker', {
-                  method: 'POST',
-                  headers: { 'content-type': 'application/json' },
-                  body: JSON.stringify({
-                    campaign: campaign.id,
-                    greeting: card.greeting,
-                    template: campaign.buddy.template,
-                    kind: 'buddy',
-                    ref: card.generic ? undefined : card.id,
-                    source: card.generic ? 'generic' : undefined,
-                  }),
-                }).then((r) => r.json() as Promise<{ ok: boolean; id?: string; path?: string; fallback?: string }>)
-                const path = res.path ?? res.fallback
-                if (!path) return null
-                return { url: window.location.origin + path, id: res.id ?? campaign.genericId }
-              }}
-              /* The link alone, like every card (Sam, 2026-12-19): the preview says tap to reveal. */
-              text=""
-              subject={g.pt + ' — count to 100 with me in January?'}
-            />
-            <Link href={'/cracker?ref=' + card.id} className={secondary}>
-              {campaign.movement.bring.oneCta}
-            </Link>
+            <p className="text-lg leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)]">{campaign.movement.bring.body}</p>
+            <Bring campaign={campaign} refId={card.generic ? null : card.id} greeting={card.greeting} />
             <button type="button" onClick={() => setStep(campaign.gift.enabled ? 'gift' : 'done')} className="text-sm font-semibold text-white/70 underline underline-offset-4">
               {campaign.gift.enabled ? 'Next' : 'Done for now'}
             </button>
