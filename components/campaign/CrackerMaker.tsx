@@ -269,22 +269,12 @@ export function CrackerMaker({
             <ShareSheet
               url={made.url}
               cardId={made.id}
-              text={
-                /*
-                  Sam's finished cards go as the link alone (Sam, 2026-12-19): the preview is
-                  the card, blurred, saying tap to reveal — writing its line out would give the
-                  surprise away before they tap.
-                */
-                t.look.kind === 'finished'
-                  ? ''
-                  : lines.join('\n') +
-                '\n\n' +
-                (t.close
-                  ? t.close
-                  : joined?.n
-                    ? campaign.movement.shareLine.replace('{n}', joined.n.toLocaleString('en-GB'))
-                    : 'Pull your cracker:')
-              }
+              /*
+                Every card goes as the link alone (Sam, 2026-12-19): the preview is the card,
+                blurred, saying tap to reveal — writing its line out would give the surprise
+                away before they tap.
+              */
+              text=""
               subject={g.pt + ' A Portuguese Christmas cracker for you'}
               imageBase={'/x/' + made.id + '/image'}
               tone="light"

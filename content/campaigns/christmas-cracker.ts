@@ -22,7 +22,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     intro: "Someone's sent you a little Portuguese Christmas magic.",
     introFrom: '{from} has sent you a little Portuguese Christmas magic.',
     cta: 'Pull the cracker!',
-    sayItAloud: 'Now say it out loud. Go on — nobody’s listening.',
+    sayItAloud: 'Listen, then say it out loud.',
     quietIntro: 'Someone’s thinking of you this Christmas.',
     quietIntroFrom: '{from} is thinking of you this Christmas.',
     quietCta: 'Open it',

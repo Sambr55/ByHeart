@@ -74,14 +74,14 @@ function light(hex: string): boolean {
   link preview and blurred so you can tell there's a picture but not what it says.
 */
 const teaserCache = new Map<string, Promise<string | null>>()
-function teaser(path: string, width: number, height: number): Promise<string | null> {
-  const key = path + width + 'x' + height
+function teaser(key: string, source: () => Promise<string | Buffer>, width: number, height: number): Promise<string | null> {
   let p = teaserCache.get(key)
   if (!p) {
     p = (async () => {
       try {
         const sharp = (await import('sharp')).default
-        const buf = await sharp(join(process.cwd(), 'public', path))
+        const src = await source()
+        const buf = await sharp(typeof src === 'string' ? join(process.cwd(), 'public', src) : src)
           .resize(width, height, { fit: 'cover', position: 'centre' })
           .blur(22)
           .modulate({ brightness: 0.7 })
@@ -93,6 +93,7 @@ function teaser(path: string, width: number, height: number): Promise<string | n
       }
     })()
     teaserCache.set(key, p)
+    void p.then((v) => v === null && teaserCache.delete(key))
   }
   return p
 }
@@ -141,7 +142,14 @@ export async function crackerImage(card: Card, format: Format, host: string): Pr
  * picks is exactly what goes out.
  */
 export async function cardImage(
-  input: { campaign: Campaign; greeting: string; template: string; from?: string | null },
+  input: {
+    campaign: Campaign
+    greeting: string
+    template: string
+    from?: string | null
+    /** Draw the card itself, not the tap-to-reveal teaser (the teaser is drawn from this). */
+    plain?: boolean
+  },
   format: Format,
   host: string,
 ): Promise<Response> {
@@ -157,7 +165,21 @@ export async function cardImage(
     L.kind === 'receipt' ? googleFont('Space Mono', 700) : Promise.resolve(null),
     L.photo ? photo(L.photo) : Promise.resolve(null),
     L.wash ? photo(L.wash) : Promise.resolve(null),
-    L.kind === 'finished' && L.photo && format === 'og' ? teaser(L.photo, width, height) : Promise.resolve(null),
+    /*
+      Every card's link preview is the teaser (Sam, 2026-12-19, after a card sent on from a
+      cracker still went out the old way): Sam's cards blur the picture itself, the drawn
+      cards blur their own square card.
+    */
+    format === 'og' && !input.plain
+      ? teaser(
+          c.id + '/' + t.id + '/' + (L.kind === 'finished' ? '' : g.key),
+          L.kind === 'finished' && L.photo
+            ? async () => L.photo!
+            : async () => Buffer.from(await (await cardImage({ ...input, from: null, plain: true }, 'square', host)).arrayBuffer()),
+          width,
+          height,
+        )
+      : Promise.resolve(null),
   ])
   const fonts = [
     ...(bold ? [{ name: 'Archivo', data: bold, weight: 700 as const, style: 'normal' as const }] : []),
@@ -236,16 +258,16 @@ export async function cardImage(
 
   const who = input.from?.trim() || null
   let body: React.ReactNode
-  if (L.kind === 'finished' && wide && tease) {
+  if (wide && tease) {
     /* The link preview: the card, large and blurred, and the one thing to do — tap. */
     body = (
       <div style={{ ...full, backgroundColor: L.bg }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={tease} width={width} height={height} style={{ position: 'absolute', top: 0, left: 0, width, height }} alt="" />
         <div style={{ ...full, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 70px', color: '#ffffff', textAlign: 'center' }}>
-          {brand(L.accent)}
-          <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, marginTop: 22, color: 'rgba(255,255,255,0.92)' }}>
-            {(who ?? 'Someone') + ' sent you a Christmas cracker'}
+          {/* No DUB CLUB here (Sam, 2026-12-19: "it's just a tap"). */}
+          <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, color: 'rgba(255,255,255,0.92)' }}>
+            {(who ?? 'Someone') + (t.quiet ? ' is thinking of you this Christmas' : ' sent you a Christmas cracker')}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: 84, fontWeight: 800, lineHeight: 1, marginTop: 22, letterSpacing: -1, textShadow: '0 4px 24px rgba(0,0,0,0.5)' }}>
             <span>TAP TO REVEAL</span>
