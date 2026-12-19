@@ -41,6 +41,11 @@ export interface Template {
   signOff?: boolean
   /** A heart after the sign-off. */
   heart?: boolean
+  /**
+   * No longer offered (Sam, 2026-12-19: "remove the old style cards we made and just use the
+   * ones I made"). Kept so a card already sent with it still draws the same picture.
+   */
+  retired?: boolean
   /** In the first set of six (spec §10). The rest are offered further down. */
   core: boolean
   /**
