@@ -9,6 +9,7 @@ import { ShareSheet } from './ShareSheet'
 import { Crowd, Dividend, useCrowd } from './Movement'
 import { Reminders } from './Challenge'
 import { Bring } from './Bring'
+import { CardVideo } from './CardVideo'
 import './cracker.css'
 
 /**
@@ -160,7 +161,7 @@ export function CrackerMaker({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {t.look.video ? (
           /* A card that moves: plays silently here, with sound for whoever pulls the cracker. */
-          <video key={t.id} src={t.look.video} poster={t.look.photo} autoPlay muted loop playsInline aria-label={'Your card: ' + t.picture} className="mx-auto w-full max-w-[19rem] rounded-3xl bg-[#e9dcc2] shadow-xl" />
+          <CardVideo key={t.id} src={t.look.video} poster={t.look.photo} label={'Your card: ' + t.picture} className="max-w-[19rem]" />
         ) : t.look.kind === 'finished' && t.look.photo ? (
           /* Sam's finished cards are tall: shown whole, as big as the screen allows. */
           <img src={t.look.photo} alt={'Your card: ' + t.picture} width={740} height={1262} className="mx-auto w-full max-w-[19rem] rounded-3xl bg-[#e9dcc2] shadow-xl" />
