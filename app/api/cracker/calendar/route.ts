@@ -28,7 +28,7 @@ export function GET() {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')
   const events = CHRISTMAS_CRACKER.challenge.year.flatMap((m, i) => {
     const mm = String(i + 1).padStart(2, '0')
-    const url = absoluteUrl('/?s=challenge-' + m.short.toLowerCase() + '&n=calendar')
+    const url = absoluteUrl('/challenge?s=challenge-' + m.short.toLowerCase() + '&n=calendar')
     return [
       'BEGIN:VEVENT',
       'UID:dub-challenge-2027-' + mm + '@thisisdub.club',

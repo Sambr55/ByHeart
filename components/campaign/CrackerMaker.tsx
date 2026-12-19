@@ -4,10 +4,10 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { AudioButton } from '@/components/AudioButton'
 import type { Campaign } from '@/content/campaigns/types'
-import { activeTemplates, greetingByKey, messageLines, templateById } from '@/content/campaigns/christmas-cracker'
+import { activeTemplates, greetingByKey, templateById } from '@/content/campaigns/christmas-cracker'
 import { ShareSheet } from './ShareSheet'
 import { Crowd, Dividend, useCrowd } from './Movement'
-import { Reminders, StartNow, Year } from './Challenge'
+import { Reminders } from './Challenge'
 import { Bring } from './Bring'
 import './cracker.css'
 
@@ -74,9 +74,13 @@ export function CrackerMaker({
   /* Any change after making one means the link no longer matches what is on screen. */
   useEffect(() => setMade(null), [greeting, template, from, to, message])
 
+  /* A finished card's greeting is the one in its picture. */
+  useEffect(() => {
+    const tt = templateById(campaign, template)
+    if (tt.look.kind === 'finished') setGreeting(tt.greeting ?? 'feliz-natal')
+  }, [campaign, template])
   const g = greetingByKey(campaign, greeting)
   const t = templateById(campaign, template)
-  const lines = messageLines(campaign, template, greeting)
   const templates = activeTemplates(campaign)
 
   async function make() {
@@ -175,13 +179,10 @@ export function CrackerMaker({
               </button>
             ))}
           </div>
-          <div className="rounded-2xl bg-white p-4 text-base leading-relaxed shadow-sm">
-            {lines.map((l, i) => (
-              <p key={i}>{l}</p>
-            ))}
-          </div>
         </section>
 
+        {/* Sam's cards have their greeting in the picture, so the picker would contradict it (review, 2026-12-19). */}
+        {t.look.kind === 'finished' ? null : (
         <section className="flex flex-col gap-3">
           <p className={label} style={{ color: T.wrap }}>
             2 · The greeting
@@ -212,6 +213,7 @@ export function CrackerMaker({
           </div>
           <p className="text-sm leading-relaxed text-[#1a2430]/70">{g.note}</p>
         </section>
+        )}
 
         <section className="flex flex-col gap-3">
           {!personal ? (
@@ -221,7 +223,7 @@ export function CrackerMaker({
           ) : (
             <>
               <p className={label} style={{ color: T.wrap }}>
-                3 · Make it yours <span className="font-normal normal-case tracking-normal opacity-70">— optional</span>
+                {t.look.kind === 'finished' ? '2' : '3'} · Make it yours <span className="font-normal normal-case tracking-normal opacity-70">— optional</span>
               </p>
               <div className="grid grid-cols-2 gap-3">
                 <label className="flex flex-col gap-1">
@@ -277,7 +279,11 @@ export function CrackerMaker({
               subject={g.pt + ' A Portuguese Christmas cracker for you'}
               imageBase={'/x/' + made.id + '/image'}
               tone="light"
-              onShared={() => setSent(true)}
+              onShared={() => {
+                setSent(true)
+                /* Back from WhatsApp, the next step is on screen rather than below the fold. */
+                setTimeout(() => document.getElementById('ck-victory')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400)
+              }}
             />
             <Link href={made.url.replace(window.location.origin, '')} target="_blank" className="text-center text-sm font-semibold underline underline-offset-4">
               Pull it yourself first
@@ -286,7 +292,7 @@ export function CrackerMaker({
         )}
 
         {sent && joined ? (
-          <section className="ck-rise flex flex-col gap-4 rounded-3xl p-5 text-white shadow-md" style={{ background: '#173d2d' }}>
+          <section id="ck-victory" className="ck-rise flex flex-col gap-4 rounded-3xl p-5 text-white shadow-md" style={{ background: '#173d2d' }}>
             <p className="font-display text-3xl font-extrabold" style={{ color: T.gold }}>
               {M.victory}
             </p>
@@ -302,9 +308,7 @@ export function CrackerMaker({
             <Dividend campaign={campaign} n={joined.n ?? crowd} />
             <p className="text-lg font-bold">{M.next}</p>
 
-            <Year campaign={campaign} />
             <Reminders campaign={campaign} cardId={joined.card} />
-            <StartNow campaign={campaign} />
 
             {/* Bring your people, two ways (Sam, 2026-12-19): one person, or a whole group chat. */}
             <p className="font-display text-2xl font-extrabold" style={{ color: T.gold }}>

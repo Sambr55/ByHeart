@@ -74,7 +74,12 @@ export function Pro() {
     setBusy(null)
   }
 
-  const pro = access.entitlements.plan === 'pro'
+  /*
+    FREE UNTIL FEBRUARY makes everybody 'pro' (lib/entitlements), which hid the prices behind
+    "You already have it" for everyone (review, 2026-12-19). While the window is open, only a
+    comped account counts as already having it; everybody else sees what February costs.
+  */
+  const pro = access.entitlements.plan === 'pro' && (!freeWindowOpen() || access.comped)
 
   /*
    * THE FOUNDING OFFER, WHEN IT IS OPEN (2026-11-29). £29 a year for the first 500, and the
@@ -173,7 +178,7 @@ export function Pro() {
                 The number does not depend on who is looking.
               */}
               <p className="mt-4 text-sm font-semibold" data-testid="pro-price">
-                €{PRICING.annual.eur} a year, or €{PRICING.monthly.eur} a month.
+                €{PRICING.annual.eur} a year, or from €{PRICING.monthly.eur} a month — the monthly price falls as more of us join the 2027 challenge, and once set it never goes up.
               </p>
               {!access.known ? null : access.billingReady ? (
                 <div className="mt-6 flex flex-wrap gap-3">

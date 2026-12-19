@@ -70,12 +70,12 @@ export async function GET(request: Request) {
       const campaign = campaignById(row.campaign)
       if (!campaign) continue
       const m = campaign.challenge.year[month]
-      const url = absoluteUrl('/?s=challenge-' + m.short.toLowerCase())
+      const url = absoluteUrl('/challenge?s=challenge-' + m.short.toLowerCase())
       const unsubscribe = row.monthly ? challengeUnsubscribeUrl(origin, row.id) : null
       const last = !row.monthly || month === 11
       const ok =
         month === 0 || !row.monthly
-          ? await sendPledgeReminder({ to: row.email, head: campaign.challenge.head, numbers, url: absoluteUrl('/?s=challenge-jan'), unsubscribe })
+          ? await sendPledgeReminder({ to: row.email, head: campaign.challenge.head, numbers, url: absoluteUrl('/challenge?s=challenge-jan'), unsubscribe })
           : await sendChallengeMonth({ to: row.email, month: m.m, task: m.task, detail: m.detail, url, unsubscribe: unsubscribe!, last })
       if (ok) {
         if (last) await sql`update campaign_pledges set reminded_at = now(), last_month = ${key}, email = null where id = ${row.id}`
@@ -96,7 +96,7 @@ export async function GET(request: Request) {
       limit 500
     `
     for (const s of subs) {
-      const result = await sendPush(s, { title: m.m + '’s challenge', body: m.task, url: '/?s=challenge-' + m.short.toLowerCase() + '&n=push', tag: id })
+      const result = await sendPush(s, { title: m.m + '’s challenge', body: m.task, url: '/challenge?s=challenge-' + m.short.toLowerCase() + '&n=push', tag: id })
       if (result === 'sent') {
         pushed++
         await sql`update push_subscriptions set sent = array_append(sent, ${id}) where endpoint = ${s.endpoint}`.catch(() => {})

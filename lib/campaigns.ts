@@ -43,7 +43,8 @@ export function genericCard(campaign: Campaign): Card {
   return {
     id: campaign.genericId,
     campaign,
-    greeting: campaign.greetings[0].key,
+    /* The Boas Festas card says Boas Festas: the greeting inside matches the picture. */
+    greeting: campaign.greetings.find((g) => g.key === 'boas-festas')?.key ?? campaign.greetings[0].key,
     template: 'boas-festas',
     senderName: null,
     recipientName: null,

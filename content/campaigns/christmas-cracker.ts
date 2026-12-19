@@ -19,7 +19,8 @@ export const CHRISTMAS_CRACKER: Campaign = {
     ink: '#1a2430',
   },
   reveal: {
-    intro: "Someone's sent you a little Portuguese Christmas magic.",
+    about: 'DUB — learn the Portuguese they actually speak in Portugal.',
+    intro: 'Someone’s sent you a little Portuguese Christmas magic.',
     introFrom: '{from} has sent you a little Portuguese Christmas magic.',
     cta: 'Pull the cracker!',
     sayItAloud: 'Listen, then say it out loud.',
@@ -48,7 +49,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
       pt: 'uma prenda',
       en: 'a present',
       slug: 'uma-prenda',
-      fact: 'In Portugal a present is uma prenda. In Brazil it’s um presente — so now you can tell them apart.',
+      fact: 'In Portugal you’ll hear uma prenda for a Christmas present; in Brazil it’s almost always um presente.',
     },
     {
       pt: 'a Consoada',
@@ -78,7 +79,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
   invitation: {
     eyebrow: 'This time next year…',
     head: 'Imagine what else we’ll be able to say.',
-    body: 'We’ve been putting it off for long enough. Let’s finally learn Portuguese — together, starting today.',
+    body: 'We’ve been putting it off for long enough. Let’s finally learn Portuguese — together, from 1 January.',
     primary: 'Send one back — start your 2027 challenge',
     secondary: 'Send someone a cracker',
   },
@@ -88,7 +89,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     body: 'One month, one hundred numbers. From um to cem.',
     lesson: { pt: 'Conta comigo!', en: 'Count me in! — literally, “count with me”', slug: 'conta-comigo' },
     cta: 'Count me in!',
-    ctaNote: 'Don’t worry — you’re not committing to anything. No sign-up, no payment, no email needed. It just adds you to the count.',
+    ctaNote: 'Don’t worry — you’re not committing to anything. No sign-up, no payment. It just adds you to the count (and the price comes down).',
     remindOn: '2027-01-01',
     done: 'See you on the first. Até janeiro!',
     year: [
@@ -135,17 +136,23 @@ export const CHRISTMAS_CRACKER: Campaign = {
     dividend: {
       eyebrow: 'The DUB Dividend',
       head: 'The more of us, the less we each pay.',
-      body: 'Membership opens in February, and its price is set by how many of us there are. Every person who joins brings it down — for everyone.',
+      /*
+        SAM, 2026-12-19: starts at €8.99 (the list price) and only comes down; the price is
+        whatever we reach by 31 January, and once set it never goes up. "It will cost what it
+        costs when the campaign is ended."
+      */
+      body: 'DUB is free for everyone until 1 February. Then membership opens at the price we reach together — set by how many of us are in by 31 January, and locked for good.',
+      start: 8.99,
       steps: [
-        { members: 100, price: 10 },
-        { members: 500, price: 8 },
-        { members: 1000, price: 6 },
-        { members: 2500, price: 4 },
-        { members: 5000, price: 3 },
-        { members: 10000, price: 2 },
-        { members: 25000, price: 1 },
+        { members: 100, price: 7.99 },
+        { members: 500, price: 6.99 },
+        { members: 1000, price: 5.99 },
+        { members: 2500, price: 4.99 },
+        { members: 5000, price: 3.99 },
+        { members: 10000, price: 2.99 },
+        { members: 25000, price: 1.99 },
       ],
-      small: 'A month, per person. Nobody earns commission for bringing anyone — the only reward is cheaper Portuguese for all of us. These are the steps we’re starting with; we’ll publish what DUB costs to run and refine them as we learn.',
+      small: 'A month, per person. Your price never goes up. Nobody earns commission for bringing anyone — the only reward is cheaper Portuguese for all of us. The first two levels stay free for good.',
     },
     joined: {
       head: 'You’re in.',
@@ -172,18 +179,19 @@ export const CHRISTMAS_CRACKER: Campaign = {
     shareLine: 'I’m number {n}. The more of us, the less we all pay — join me:',
     maker: {
       head: 'Send a Christmas greeting. Start your 2027 challenge.',
-      body: 'Sending one is December’s little victory — the first of the twelve. They pull it, hear the Portuguese, and get asked to join you. Free, and no app needed.',
+      body: 'Sending one is the warm-up for the 2027 challenge — twelve little victories, from 1 January. They pull it, hear the Portuguese, and get asked to join you. Free, and no app needed.',
       wrap: 'Wrap it — and start my 2027 challenge',
       ready: 'Ready to send 🎄',
       readyIn: 'Send it and you’re number {n} in the 2027 challenge.',
-      victory: 'Victory 1: done ✓',
+      victory: 'Warm-up: done ✓',
       victoryBody: 'You’ve started the 2027 challenge. Every person who follows you in brings the price down for all of us.',
       next: 'Next: 1 January — all of us count to 100, together. Then a new challenge every month:',
     },
     reply: {
       cta: 'Send one back 🎁',
+      ctaFresh: 'Send one of your own 🎁',
       ctaSub: '✨ …and start your 2027 challenge',
-      justJoin: 'Count me in — I’ll send one later',
+      justJoin: 'Just count me in',
     },
   },
   gift: {
@@ -228,6 +236,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
       lines: [...lines],
       ...(love ? { close: 'Learn it with me in 2027 — pull your cracker:' } : {}),
       core: true,
+      greeting: id === 'boas-festas' ? 'boas-festas' : 'feliz-natal',
       look: { kind: 'finished' as const, photo: '/cards/' + id + '.jpg', wash: '/cards/' + id + '-wash.jpg', bg: '#1a1210', ink: '#ffffff', greet: '#ffffff', accent: '#d9a441', art: 'none' as const },
     })),
     {
