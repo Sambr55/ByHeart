@@ -45,7 +45,6 @@ export function CrackerMaker({
   const [mode, setMode] = useState<'one' | 'group'>(source === 'web-group' || source === 'group' ? 'group' : 'one')
   const [greeting, setGreeting] = useState(startGreeting ?? campaign.greetings[0].key)
   const [template, setTemplate] = useState(start ?? activeTemplates(campaign)[0].id)
-  const [personal, setPersonal] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [message, setMessage] = useState('')
@@ -253,12 +252,8 @@ export function CrackerMaker({
         )}
 
         <section className="flex flex-col gap-3">
-          {!personal ? (
-            <button type="button" onClick={() => setPersonal(true)} className="self-start text-sm font-semibold underline underline-offset-4">
-              + Add names or a note (optional)
-            </button>
-          ) : (
-            <>
+          {/* Open for everyone, not behind a link (Sam, 2026-12-19): a name makes the preview say who it's from. */}
+          <>
               <p className={label} style={{ color: T.wrap }}>
                 {t.look.kind === 'finished' ? '2' : '3'} · Make it yours <span className="font-normal normal-case tracking-normal opacity-70">— optional</span>
               </p>
@@ -285,8 +280,7 @@ export function CrackerMaker({
               <p className="text-xs leading-relaxed text-[#1a2430]/65">
                 Your name shows on the link preview, so they know who it’s from. Their name and your note show only on the cracker itself — only write what they’d be happy for us to keep for 90 days.
               </p>
-            </>
-          )}
+          </>
         </section>
 
         {!made ? (
