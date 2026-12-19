@@ -38,6 +38,7 @@ export function ShareSheet({
   cardId,
   imageBase,
   video,
+  preview,
   tone = 'dark',
   onShared,
 }: {
@@ -50,6 +51,8 @@ export function ShareSheet({
   imageBase?: string
   /** A card that moves: offer the video itself, for Instagram and anywhere a link isn't enough. */
   video?: string
+  /** A message preview: drawn as a WhatsApp bubble with the WhatsApp button inside it. */
+  preview?: React.ReactNode
   tone?: 'dark' | 'light'
   /** A share was started (any channel): the maker uses it to say "victory 1 done". */
   onShared?: (channel: string) => void
@@ -117,16 +120,32 @@ export function ShareSheet({
 
   return (
     <div className="flex flex-col gap-3" aria-busy={busy}>
+      {preview ? (
+        <div className="flex flex-col gap-3 rounded-2xl rounded-tl-sm bg-[#dcf8c6] p-4 shadow">
+          {preview}
       <button
-        type="button"
-        onClick={() => go('whatsapp')}
-        className="tap-target flex items-center justify-center gap-2 rounded-full bg-[#25d366] px-5 py-4 text-base font-bold text-[#0b2e17] transition active:scale-95"
-      >
-        <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
-          <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z" />
-        </svg>
-        Send on WhatsApp
-      </button>
+            type="button"
+            onClick={() => go('whatsapp')}
+            className="tap-target flex items-center justify-center gap-2 rounded-full bg-[#25d366] px-5 py-4 text-base font-bold text-[#0b2e17] transition active:scale-95"
+          >
+            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+              <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z" />
+            </svg>
+            Send on WhatsApp
+          </button>
+        </div>
+      ) : (
+      <button
+          type="button"
+          onClick={() => go('whatsapp')}
+          className="tap-target flex items-center justify-center gap-2 rounded-full bg-[#25d366] px-5 py-4 text-base font-bold text-[#0b2e17] transition active:scale-95"
+        >
+          <svg viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor" aria-hidden="true">
+            <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.3-.4.8-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z" />
+          </svg>
+          Send on WhatsApp
+        </button>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <button type="button" onClick={() => go('email')} className={btn}>
           Email

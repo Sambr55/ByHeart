@@ -170,8 +170,14 @@ export const CHRISTMAS_CRACKER: Campaign = {
         head: '👥 To a group chat',
         body: 'The family group, the neighbours, the expat chat that’s been saying “we should learn Portuguese” for three years.',
         preview: 'What your group will see:',
+        /*
+          A CALL TO ARMS (Sam, 2026-12-19: "a strong call to action to get enough users to reduce
+          the price and get a movement going"). {start}, {p100}, {p1000}, {floor} come from the
+          Dividend so the prices never drift; {count} is the live line, left out until it loads.
+        */
         message:
-          '🎄 Right, who’s in?\nLet’s finally learn Portuguese in 2027 — together.\n\n12 months, 12 little victories, starting with counting to 100 in January. And the more of us who join, the cheaper it gets for everyone.\n\nFree until February. No commitment. Pull this cracker to join 👇',
+          '🎄 Right, who’s in?\nLet’s finally learn Portuguese in 2027 — together. 🇵🇹\n\nHere’s the deal: the more of us who join, the cheaper DUB gets — for everyone, for good.\n💶 {start} a month today\n👥 100 of us → {p100}\n🔥 1,000 of us → {p1000}\n🚀 All the way down to {floor}\nWhatever we reach by 31 January is locked in.\n\nSo I need you in 👇 Pull this cracker — free, no sign-up, 10 seconds — then forward it to your groups.{count}',
+        count: '\n\nWe’re {n} so far. Let’s hit {target} by New Year! 🎆',
       },
       next: 'Now bring your people 🙌',
       nextSub: '💸 More of us = cheaper for everyone',

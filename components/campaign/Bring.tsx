@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import type { Campaign } from '@/content/campaigns/types'
 import { ShareSheet } from './ShareSheet'
+import { useCrowd } from './Movement'
 
 /**
  * BRING YOUR PEOPLE, TWO WAYS (Sam, 2026-12-19: "a recipient needs to be able to send an
@@ -28,6 +29,18 @@ export function Bring({
 }) {
   const B = campaign.movement.bring
   const T = campaign.theme
+  const crowd = useCrowd(campaign)
+  /* The message, with the real prices from the Dividend and the live count once it's in. */
+  const d = campaign.movement.dividend
+  const eur = (x: number) => '€' + x.toFixed(2)
+  const at = (m: number) => d.steps.find((s) => s.members === m)?.price ?? d.start
+  const target = crowd === null ? 100 : (d.steps.find((s) => s.members > crowd)?.members ?? crowd)
+  const message = B.group.message
+    .replace('{start}', eur(d.start))
+    .replace('{p100}', eur(at(100)))
+    .replace('{p1000}', eur(at(1000)))
+    .replace('{floor}', eur(d.steps[d.steps.length - 1].price))
+    .replace('{count}', crowd ? B.group.count.replace('{n}', crowd.toLocaleString('en-GB')).replace('{target}', target.toLocaleString('en-GB')) : '')
 
   async function mint(): Promise<{ url: string; id: string } | null> {
     try {
@@ -72,11 +85,18 @@ export function Bring({
         <p className="font-display text-2xl font-extrabold">{B.group.head}</p>
         <p className="text-base text-white/85">{B.group.body}</p>
         <p className="text-xs font-bold uppercase tracking-[0.15em] text-white/60">{B.group.preview}</p>
-        <div className="whitespace-pre-line rounded-2xl rounded-tl-sm bg-[#dcf8c6] px-4 py-3 text-[15px] leading-snug text-[#111b21] shadow">
-          {B.group.message}
-          <span className="mt-1 block text-[#027eb5] underline">app.thisisdub.club/x/…</span>
-        </div>
-        <ShareSheet mint={mint} text={B.group.message} subject="Learn Portuguese with me in 2027?" />
+        {/* The message and its WhatsApp button in one panel (Sam, 2026-12-19). */}
+        <ShareSheet
+          mint={mint}
+          text={message}
+          subject="Learn Portuguese with me in 2027?"
+          preview={
+            <div className="whitespace-pre-line text-[15px] leading-snug text-[#111b21]">
+              {message}
+              <span className="mt-1 block text-[#027eb5] underline">app.thisisdub.club/x/…</span>
+            </div>
+          }
+        />
       </div>
     </div>
   )
