@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import { PLANS, PRICING } from '@/lib/entitlements'
+import { PLANS, PRICING, freeWindowOpen } from '@/lib/entitlements'
 import { BottomNav, BottomNavSpace } from '@/components/BottomNav'
 import { Back } from '@/components/Back'
 import { useEntitlements } from '@/engine/useEntitlements'
@@ -141,7 +141,13 @@ export function Pro() {
                 access, no card"; this said "your first week is free" on a page with nothing to buy.
                 Two offers for one product. The trial line now shows only once billing is open.
               */}
-              {access.billingReady ? (
+              {/* FREE UNTIL FEBRUARY (Sam, 2026-12-19), said where the price is. */}
+              {freeWindowOpen() ? (
+                <p className="mt-3 rounded border border-accent/40 bg-accent/10 px-3 py-2 text-sm font-semibold" data-testid="pro-free-window">
+                  Everything’s free until 1 February — no card needed. Membership opens in February.
+                </p>
+              ) : null}
+              {access.billingReady && !freeWindowOpen() ? (
                 <p className="mt-3 text-sm leading-relaxed text-muted" data-testid="pro-trial">
                   Your first week is free. Cancel any time in that week, from Account, and you pay nothing.
                 </p>
@@ -212,7 +218,9 @@ export function Pro() {
                     MONTHLY · £{PRICING.monthly.gbp} A MONTH
                   </button>
                   <p className="w-full text-xs text-muted">
-                    First week free on {foundingOpen ? 'any of them' : 'either'}. No charge until day 8.
+                    {freeWindowOpen()
+                      ? 'Subscribe now and you won’t be charged until 1 February.'
+                      : 'First week free on ' + (foundingOpen ? 'any of them' : 'either') + '. No charge until day 8.'}
                     {access.signedIn ? null : ' You sign in with your email first, then come straight back here.'}
                   </p>
                 </div>

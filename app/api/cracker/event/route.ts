@@ -27,15 +27,21 @@ export async function POST(request: Request) {
   if (!event || !FROM_PAGE.includes(event)) return NextResponse.json({ ok: false }, { status: 400 })
   const card = await getCard(String(body.id ?? ''))
   if (!card) return NextResponse.json({ ok: false }, { status: 404 })
-  const visitor = await ensureDevice()
-  if (event !== 'share_initiated' && card.deviceId && card.deviceId === visitor) {
+  /* The sender checking their own cracker isn't an open: compared, never stored. */
+  const device = await ensureDevice()
+  if (event !== 'share_initiated' && card.deviceId && card.deviceId === device) {
     return NextResponse.json({ ok: true, counted: false })
   }
+  /*
+    COUNTED WITHOUT KNOWING WHO (2026-12-19, Sam agreed): campaign counts carry no device id,
+    so counting a visit needs no cookie consent. Each event is its own random row; a reload
+    can count twice, which a campaign funnel can live with.
+  */
   await recordEvent({
     cardId: card.id,
     campaign: card.campaign.id,
     event,
-    visitor,
+    visitor: 'anon-' + crypto.randomUUID(),
     detail: cleanSource(body.detail),
     source: cleanSource(body.source),
   })

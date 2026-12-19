@@ -112,7 +112,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
         label: 'By email',
         button: 'Email me each month',
         consent:
-          'One email on the 1st of each month of 2027 with that month’s challenge — nothing else, and it isn’t a DUB account. Unsubscribe in any email; we delete your address when you do, or after the last one in December 2027.',
+          'One email on the 1st of each month of 2027 with that month’s challenge — nothing else, and it isn’t a DUB account. Unsubscribe in any email; we delete your address when you do, or after the last one in December 2027. For people 13 and over.',
         saved: 'Done — your first one comes on 1 January.',
       },
       calendar: { label: 'Add all 12 dates to my calendar', done: 'Calendar file downloaded — open it to add the dates.' },
