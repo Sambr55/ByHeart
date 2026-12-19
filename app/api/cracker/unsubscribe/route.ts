@@ -9,7 +9,14 @@ export const dynamic = 'force-dynamic'
  * is signed for that one pledge (lib/unsubscribe.ts). The address is deleted in the same
  * statement — that is what the email and the privacy policy promise. POST is the one-click
  * unsubscribe a mail app sends from List-Unsubscribe-Post.
+ *
+ * Opening the link only asks (review, 2026-12-19): work mail scanners fetch every link in an
+ * email, and a GET that unsubscribed would quietly take people off. The page's button POSTs.
  */
+function valid(request: Request): boolean {
+  const q = new URL(request.url).searchParams
+  return /^\d+$/.test(q.get('p') ?? '') && challengeTokenValid(q.get('p') ?? '', q.get('t') ?? '')
+}
 async function stop(request: Request): Promise<boolean> {
   const q = new URL(request.url).searchParams
   const id = q.get('p') ?? ''
@@ -21,9 +28,11 @@ async function stop(request: Request): Promise<boolean> {
   return true
 }
 
-function page(ok: boolean): Response {
-  const head = ok ? 'Done — no more challenge emails.' : 'That link didn’t work.'
-  const body = ok
+function page(ok: boolean, ask = false): Response {
+  const head = ask ? 'Stop the challenge emails?' : ok ? 'Done — no more challenge emails.' : 'That link didn’t work.'
+  const body = ask
+    ? 'One tap and we’ll delete your email address. You stay counted in the 2027 challenge.<form method="post" style="margin-top:20px"><button type="submit" style="background:#1f5d8c;color:#fff;border:0;border-radius:999px;padding:14px 26px;font-size:15px;font-weight:700">Unsubscribe</button></form>'
+    : ok
     ? 'We’ve deleted your email address. You’re still counted in the 2027 challenge, and you can always add the dates to your calendar instead.'
     : 'It may have been copied only in part. Reply to any of our emails and we’ll take you off by hand.'
   return new Response(
@@ -37,10 +46,10 @@ function page(ok: boolean): Response {
 }
 
 export async function GET(request: Request) {
-  return page(await stop(request))
+  return valid(request) ? page(true, true) : page(false)
 }
 
+/* The page's button and a mail app's one-click both land here; either way it's done. */
 export async function POST(request: Request) {
-  const ok = await stop(request)
-  return new Response(null, { status: ok ? 200 : 400 })
+  return page(await stop(request))
 }

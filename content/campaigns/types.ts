@@ -39,6 +39,8 @@ export interface Template {
   lines: string[]
   /** End with the greeting the sender chose (the copy that already ends with one). */
   signOff?: boolean
+  /** The greeting that goes with it, for a finished card whose picture already says one. */
+  greeting?: string
   /** A heart after the sign-off. */
   heart?: boolean
   /**
@@ -128,6 +130,8 @@ export interface Campaign {
     ink: string
   }
   reveal: {
+    /** One plain line on the first screen: what DUB is (review, 2026-12-19). */
+    about: string
     intro: string
     /** When the card has a sender's name: {from} is replaced. */
     introFrom: string
@@ -195,7 +199,9 @@ export interface Campaign {
       eyebrow: string
       head: string
       body: string
-      /** People in → monthly price per person, in euros. Lowest first. */
+      /** The price before anybody is in, in euros a month. */
+      start: number
+      /** People in → monthly price per person, in euros. Fewest people first. */
       steps: { members: number; price: number }[]
       /** Under the ladder: what the steps are and are not. */
       small: string
@@ -235,7 +241,7 @@ export interface Campaign {
     }
     /** For somebody who has just opened one: send one back to start yours. */
     /** cta is the big line on the button; ctaSub sits on its own line beneath it. */
-    reply: { cta: string; ctaSub: string; justJoin: string }
+    reply: { cta: string; ctaSub: string; justJoin: string; ctaFresh: string }
   }
   gift: {
     /** Off until there is a way to pay for it and a way to redeem it (spec §10: build second). */

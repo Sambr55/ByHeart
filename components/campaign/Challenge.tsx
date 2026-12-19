@@ -22,7 +22,7 @@ export function Year({ campaign, tone = 'dark' }: { campaign: Campaign; tone?: '
       </p>
       <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2" aria-label="The 2027 challenge, month by month">
         <li className={'flex w-40 shrink-0 snap-start flex-col gap-1 rounded-2xl p-4 ' + card}>
-          <span className="text-xs font-bold uppercase tracking-[0.15em] opacity-70">Dec 2026 ✓</span>
+          <span className="text-xs font-bold uppercase tracking-[0.15em] opacity-70">Now · the warm-up</span>
           <span className="text-base font-bold leading-snug">Send a Christmas greeting.</span>
         </li>
         {months.map((x, i) => (
@@ -33,7 +33,7 @@ export function Year({ campaign, tone = 'dark' }: { campaign: Campaign; tone?: '
           >
             <span className="text-xs font-bold uppercase tracking-[0.15em] opacity-70">
               {x.m}
-              {i === 0 ? ' · first' : ''}
+              {' · ' + (i + 1)}
             </span>
             <span className="text-base font-bold leading-snug">{x.task}</span>
             {x.detail ? <span className="text-xs leading-snug opacity-75">{x.detail}</span> : null}
@@ -192,7 +192,7 @@ export function StartNow({ campaign, tone = 'dark' }: { campaign: Campaign; tone
     <div className={'flex flex-col gap-3 rounded-3xl p-5 ' + (tone === 'dark' ? 'bg-black/30 text-white' : 'bg-[#1a2430] text-white')}>
       <p className="font-display text-xl font-extrabold">{S.head}</p>
       <p className="text-sm text-white/80">{S.body}</p>
-      <Link href="/?s=cracker" className="tap-target flex items-center justify-center rounded-full px-6 py-3.5 text-base font-extrabold transition active:scale-95" style={{ background: T.gold, color: T.ink }}>
+      <Link href="/challenge?s=cracker" className="tap-target flex items-center justify-center rounded-full px-6 py-3.5 text-base font-extrabold transition active:scale-95" style={{ background: T.gold, color: T.ink }}>
         {S.cta}
       </Link>
     </div>

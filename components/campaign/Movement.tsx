@@ -48,18 +48,28 @@ export function Crowd({ campaign, n, tone = 'dark' }: { campaign: Campaign; n: n
   )
 }
 
+/** The price today, from the live count: the start price until the first step is reached. */
+export function priceNow(campaign: Campaign, n: number): number {
+  const d = campaign.movement.dividend
+  return [...d.steps].reverse().find((s) => n >= s.members)?.price ?? d.start
+}
+
+const eur = (x: number) => '€' + x.toFixed(2)
+
 /**
- * The ladder. Each step is "this many of us → this price each"; the steps already reached
- * are filled, the next one says how many more people it needs. On paper, so it reads as
- * the one card on the screen that is about money.
+ * THE PRICE, GOING DOWN (Sam, 2026-12-19: "let's show the price literally going down … it's
+ * already down to…"). The hero is today's price: the start price struck through once a step
+ * is reached, and how many more people bring the next drop. Below it the staircase.
  */
 export function Dividend({ campaign, n }: { campaign: Campaign; n: number | null }) {
   const T = campaign.theme
   const d = campaign.movement.dividend
   const have = n ?? 0
+  const now = priceNow(campaign, have)
   const next = d.steps.find((s) => s.members > have)
   const fmt = (x: number) => x.toLocaleString('en-GB')
   const short = (x: number) => (x >= 1000 ? x / 1000 + 'k' : String(x))
+  const ladder = [{ members: 0, price: d.start }, ...d.steps]
 
   return (
     <div className="rounded-3xl p-5" style={{ background: T.paper, color: T.ink }}>
@@ -67,39 +77,48 @@ export function Dividend({ campaign, n }: { campaign: Campaign; n: number | null
         {d.eyebrow}
       </p>
       <p className="mt-1 font-display text-2xl font-extrabold leading-tight">{d.head}</p>
-      <p className="mt-2 text-sm leading-relaxed opacity-80">{d.body}</p>
 
-      <ol className="mt-4 grid grid-cols-7 items-end gap-1" aria-label="Monthly price per person, by how many of us there are">
-        {d.steps.map((s, i) => {
+      <div className="mt-4 rounded-2xl px-4 py-3" style={{ background: '#1f5d8c', color: '#fff' }} aria-live="polite">
+        <p className="text-xs font-bold uppercase tracking-[0.15em] opacity-80">Today’s price</p>
+        <p className="mt-1 flex items-baseline gap-3">
+          {now < d.start ? <span className="text-xl font-bold line-through opacity-60">{eur(d.start)}</span> : null}
+          <span className="font-display text-4xl font-extrabold">{eur(now)}</span>
+          <span className="text-sm opacity-85">a month</span>
+        </p>
+        {now < d.start ? <p className="text-sm font-semibold">Already down {eur(d.start - now)} — and falling.</p> : null}
+        {n !== null && next ? (
+          <p className="mt-1 text-sm">
+            {fmt(have)} of us so far. <strong>{fmt(next.members - have)} more</strong> and it drops to <strong>{eur(next.price)}</strong>.
+          </p>
+        ) : null}
+      </div>
+
+      <p className="mt-3 text-sm leading-relaxed opacity-80">{d.body}</p>
+
+      <ol className="mt-4 grid grid-cols-8 items-end gap-1" aria-label="Monthly price per person, by how many of us there are">
+        {ladder.map((s, i) => {
           const reached = have >= s.members
-          const isNext = s === next
-          // Taller for the higher price, so the row reads as a staircase coming down.
-          const h = 34 + (d.steps.length - 1 - i) * 9
+          const current = s.price === now
+          const h = 30 + (ladder.length - 1 - i) * 8
           return (
             <li key={s.members} className="flex flex-col items-center gap-1">
               <span
-                className="flex w-full items-end justify-center rounded-t-lg pb-1 text-sm font-extrabold"
+                className="flex w-full items-end justify-center rounded-t-lg pb-1 text-[11px] font-extrabold"
                 style={{
                   height: h,
-                  background: reached ? '#1f5d8c' : isNext ? T.gold : '#eadfca',
-                  color: reached ? '#fff' : T.ink,
-                  outline: isNext ? '2px solid ' + T.wrap : undefined,
+                  background: current ? T.gold : reached ? '#1f5d8c' : '#eadfca',
+                  color: reached && !current ? '#fff' : T.ink,
+                  outline: current ? '2px solid ' + T.wrap : undefined,
                 }}
               >
-                €{s.price}
+                {s.price.toFixed(2).replace(/\.00$/, '')}
               </span>
-              <span className="text-[11px] font-semibold opacity-70">{short(s.members)}</span>
+              <span className="text-[10px] font-semibold opacity-70">{s.members ? short(s.members) : 'start'}</span>
             </li>
           )
         })}
       </ol>
-      <p className="mt-1 text-center text-[11px] opacity-60">people in → price a month, each</p>
-
-      {n !== null && next ? (
-        <p className="mt-3 rounded-2xl px-3 py-2 text-sm font-semibold" style={{ background: '#f1e4c8' }}>
-          {fmt(have)} of us so far. {fmt(next.members - have)} more and it’s €{next.price} a month each.
-        </p>
-      ) : null}
+      <p className="mt-1 text-center text-[11px] opacity-60">people in → € a month, each</p>
       <p className="mt-3 text-xs leading-relaxed opacity-65">{d.small}</p>
     </div>
   )

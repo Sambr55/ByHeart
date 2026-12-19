@@ -8,7 +8,7 @@ import type { Campaign, Surprise } from '@/content/campaigns/types'
 import { greetingByKey, templateById } from '@/content/campaigns/christmas-cracker'
 import { CrackerLeft, CrackerRight } from './crackerShape'
 import { count } from './ShareSheet'
-import { Crowd, Dividend, useCrowd } from './Movement'
+import { Crowd, Dividend, priceNow, useCrowd } from './Movement'
 import { Reminders, StartNow, Year } from './Challenge'
 import { Bring } from './Bring'
 import './cracker.css'
@@ -107,31 +107,22 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
             </p>
             <h1 className="font-display text-4xl font-extrabold leading-tight text-balance [text-shadow:0_2px_16px_rgba(0,0,0,0.6)]">{campaign.invitation.head}</h1>
             <p className="text-lg leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)]">{campaign.invitation.body}</p>
-            <Year campaign={campaign} />
-            {quiet ? null : (
-              <>
-                <Crowd campaign={campaign} n={crowd} />
-                <Dividend campaign={campaign} n={crowd} />
-              </>
-            )}
-            <div className="mt-2 flex flex-col gap-3">
-              {/*
-                THE ONE JOURNEY: somebody who has just opened one starts theirs by sending one
-                back (the maker enters them and gives them their number). Joining without
-                sending stays possible, quietly.
-              */}
+            {/* The action first, in the first screen (review, 2026-12-19); the why underneath. */}
+            <div className="flex flex-col gap-3">
               <Link href={'/cracker?ref=' + card.id + '&s=reply'} className={primary} style={{ background: T.gold, color: T.ink }}>
-                {/* Two lines (Sam, 2026-12-19): the act, then what it starts. */}
                 <span className="flex flex-col items-center leading-tight">
-                  <span className="text-2xl font-extrabold">{campaign.movement.reply.cta}</span>
+                  <span className="text-2xl font-extrabold">{card.generic || !card.from ? campaign.movement.reply.ctaFresh : campaign.movement.reply.cta}</span>
                   <span className="mt-1 text-base font-bold opacity-85">{campaign.movement.reply.ctaSub}</span>
                 </span>
               </Link>
-              {/* A real button, not a footnote (Sam, 2026-12-19: "the Count me in link is too recessive"). */}
+              {/* One tap counts you in — no second screen (review, 2026-12-19). */}
               <button type="button" onClick={() => setStep('pledge')} className={secondary}>
                 {campaign.movement.reply.justJoin}
               </button>
+              <p className="text-center text-sm leading-relaxed text-white/75 [text-shadow:0_1px_8px_rgba(0,0,0,0.7)]">{campaign.challenge.ctaNote}</p>
             </div>
+            <Year campaign={campaign} />
+            {quiet ? null : <Dividend campaign={campaign} n={crowd} />}
           </section>
         ) : null}
         {step === 'pledge' ? (
@@ -171,12 +162,11 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
               {g.pt}
             </p>
             <h1 className="text-2xl font-bold leading-snug">{campaign.challenge.done}</h1>
-            <Crowd campaign={campaign} n={crowd} />
             <p className="text-base leading-relaxed text-white/80">
               {campaign.challenge.start.head} {campaign.challenge.start.body}
             </p>
             <div className="mt-2 flex flex-col gap-3">
-              <Link href="/?s=cracker" className={primary} style={{ background: T.gold, color: T.ink }}>
+              <Link href="/challenge?s=cracker" className={primary} style={{ background: T.gold, color: T.ink }}>
                 Start learning now
               </Link>
               <Link href={'/cracker?ref=' + card.id} className={secondary}>
@@ -256,7 +246,7 @@ function Closed({
   return (
     <section className="mt-auto flex flex-col items-center gap-8 pt-16 text-center">
       <div className="ck-rise flex flex-col items-center gap-3">
-        <Crowd campaign={campaign} n={crowd} />
+        {quiet ? null : <p className="rounded-full bg-black/40 px-3 py-1.5 text-sm font-semibold text-white/90 backdrop-blur">{campaign.reveal.about}</p>}
         {card.to ? <p className="text-base font-semibold text-white/80">For {card.to}</p> : null}
         <h1 className="font-display text-3xl font-extrabold leading-tight text-balance">{intro}</h1>
       </div>
@@ -476,12 +466,35 @@ function Pledge({
     }
   }
 
+  /* One tap from the invitation counts you in: no second "Count me in" screen. */
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    void submit()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  if (!done && !error) {
+    return (
+      <section className="ck-rise mt-auto flex flex-col items-center gap-3 pt-24 text-center">
+        <p lang="pt-PT" className="font-display text-5xl font-extrabold" style={{ color: T.paper }}>
+          {ch.lesson.pt}
+        </p>
+        <p className="text-lg text-white/80">Counting you in…</p>
+      </section>
+    )
+  }
+
   if (done) {
+    const have = done.n ?? crowd ?? 0
+    const next = campaign.movement.dividend.steps.find((x) => x.members > have)
     return (
       <section className="ck-rise mt-auto flex flex-col gap-5 pt-24">
         <p lang="pt-PT" className="font-display text-5xl font-extrabold" style={{ color: T.paper }}>
           {ch.lesson.pt}
         </p>
+        <p className="-mt-3 text-base text-white/80">{ch.lesson.en}</p>
         {done.pt ? (
           <div className="rounded-3xl p-5" style={{ background: T.paper, color: T.ink }}>
             <div className="flex items-center justify-between gap-4">
@@ -495,8 +508,10 @@ function Pledge({
         ) : (
           <p className="text-xl font-semibold">You’re in{done.n ? ' — number ' + done.n.toLocaleString('en-GB') : ''}.</p>
         )}
-        <p className="text-lg font-semibold">{campaign.movement.joined.body}</p>
-        <Dividend campaign={campaign} n={done.n ?? crowd} />
+        <p className="text-lg font-semibold">
+          {campaign.movement.joined.body}
+          {next ? ' ' + (next.members - have).toLocaleString('en-GB') + ' more and it’s €' + next.price.toFixed(2) + ' a month — down from €' + priceNow(campaign, have).toFixed(2) + '.' : ''}
+        </p>
         <Reminders campaign={campaign} cardId={card.id} />
         <button type="button" onClick={onNext} className={primary} style={{ background: T.gold, color: T.ink }}>
           {/* Two lines, like Send one back (Sam, 2026-12-19): the ask, then why it pays. */}
@@ -517,7 +532,7 @@ function Pledge({
 
       <div className="rounded-3xl p-5" style={{ background: T.paper, color: T.ink }}>
         <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: T.wrap }}>
-          Your first lesson
+          Conta comigo
         </p>
         <div className="mt-2 flex items-center justify-between gap-4">
           <p lang="pt-PT" className="font-display text-3xl font-extrabold" style={{ color: '#1f5d8c' }}>
