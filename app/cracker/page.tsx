@@ -1,6 +1,6 @@
 import type { Metadata } from 'next'
 import { CrackerMaker } from '@/components/campaign/CrackerMaker'
-import { CHRISTMAS_CRACKER } from '@/content/campaigns/christmas-cracker'
+import { CHRISTMAS_CRACKER, activeTemplates } from '@/content/campaigns/christmas-cracker'
 
 /**
  * Make a Christmas cracker (2026-12-18). ?ref=<card> credits the cracker it came from; ?s= tags
@@ -21,7 +21,7 @@ export default async function CrackerMakerPage({ searchParams }: { searchParams:
   const q = await searchParams
   const ref = /^[a-z0-9]{6,16}$/.test(q.ref ?? '') ? q.ref! : null
   const source = (q.s ?? '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 24) || null
-  const start = CHRISTMAS_CRACKER.templates.find((x) => x.id === q.t)?.id ?? null
+  const start = activeTemplates(CHRISTMAS_CRACKER).find((x) => x.id === q.t)?.id ?? null
   const greeting = CHRISTMAS_CRACKER.greetings.find((x) => x.key === q.g)?.key ?? null
   return <CrackerMaker campaign={CHRISTMAS_CRACKER} refId={ref} source={source} start={start} startGreeting={greeting} />
 }

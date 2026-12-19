@@ -97,7 +97,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
   buddy: {
     head: 'Who’s doing it with you?',
     body: 'A partner, a friend, the family group. Send them a cracker of their own — we never see who you send it to.',
-    template: 'groups',
+    template: 'boas-festas',
   },
   movement: {
     crowd: '{n} of us are in',
@@ -174,6 +174,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
         ['boas-festas', 'Lisbon’s giant Christmas tree lit up in Praça do Comércio, a Portuguese flag flying across it.', 'Boas Festas! This time next year I will falar a língua.', ['Boas Festas! 🎄', 'This time next year I will falar a língua.'], false],
         ['this-year', 'A pin-up in a red Santa dress swinging from a Portuguese-flag bauble.', 'This year we are learning Portuguese, baby.', ['This year we are learning Portuguese, baby.'], true],
         ['meu-amor', 'A woman in a white dress kissing Father Christmas by the tree.', 'Feliz Natal, meu amor.', ['Feliz Natal, meu amor. ❤️', 'Next year we’re gonna learn some frickin’ Portuguese.'], true],
+        ['mistletoe', 'A 1950s couple in a doorway, she holds mistletoe above him and looks up for a kiss.', 'Beija-me debaixo do visco.', ['Beija-me debaixo do visco — kiss me under the mistletoe.', 'And next year I promise to learn Portuguese.'], true],
         ['santa-bebe', 'A pin-up in stockings perched on a giant green bauble, Santa hat in hand.', 'Santa Bebé, desce pela minha chaminé esta noite.', ['Santa Bebé, desce pela minha chaminé esta noite.', '(Look it up. Better still — learn it with me.)'], true],
         ['six-pack', 'A man lifting a Christmas jumper to show his stomach, jeans low.', 'You look like this. I’ll learn the Portuguese.', ['You look like this.', 'I’ll learn the Portuguese.'], true],
         ['small-packages', 'A muscular man in a red vest and Christmas briefs, holding up a phone with DUB on it.', 'The best things come in small packages.', ['The best things come in small packages. 😉', 'Let’s speak their language.'], true],
@@ -194,6 +195,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     })),
     {
       id: 'everyone',
+      retired: true,
       picture: 'A Christmas cracker over a sunlit Lisbon street, Feliz Natal in big letters.',
       audience: 'Everyone',
       headline: 'Less pointing. More talking. More living.',
@@ -203,6 +205,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'other-half',
+      retired: true,
       picture: 'A red lipstick kiss on a dark card under a sprig of mistletoe, “Fala comigo…” written in lipstick.',
       audience: 'Your other half',
       headline: 'Fala comigo…',
@@ -220,6 +223,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     */
     ...(['brogue-heel', 'brogue-brogue', 'heel-heel'] as const).map((pair) => ({
       id: 'vem-ca-' + pair,
+      retired: true,
       picture:
         'Two pairs of shoes kicked off at the foot of a bed — ' +
         { 'brogue-heel': 'brogues and heels', 'brogue-brogue': 'two pairs of brogues', 'heel-heel': 'two pairs of heels' }[pair] +
@@ -235,6 +239,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     })),
     {
       id: 'nao-incomodar',
+      retired: true,
       picture: 'A do-not-disturb sign on a hotel door handle, a Santa hat hung over it, “Não incomodar.”',
       audience: 'You two',
       headline: 'Não incomodar.',
@@ -246,6 +251,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'groups',
+      retired: true,
       picture: 'Speech bubbles on a bright red poster.',
       audience: 'WhatsApp groups',
       headline: 'Right, you lot. Let’s bloody do it.',
@@ -255,6 +261,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'friends',
+      retired: true,
       picture: 'A cartoon finger jabbing at a café menu.',
       audience: 'Friends',
       headline: 'Another year. Another menu pointed at.',
@@ -265,6 +272,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'procrastinators',
+      retired: true,
       picture: 'A handwritten letter to Father Christmas on lined paper, with a stamp.',
       audience: 'Procrastinators',
       headline: 'Dear Santa, please bring me some Portuguese.',
@@ -275,6 +283,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'lisbon-lovers',
+      retired: true,
       picture: 'Blue-and-white azulejo tiles framing the greeting.',
       audience: 'Lisbon lovers',
       headline: 'We fell in love with Lisbon. Now let’s fall in love with its language.',
@@ -284,6 +293,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'movers',
+      retired: true,
       picture: 'A yellow Lisbon tram with tinsel on its roof.',
       audience: 'We’ve moved',
       headline: 'We’ve moved to Portugal. Now let’s move into Portuguese.',
@@ -293,6 +303,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'new-arrivals',
+      retired: true,
       picture: 'Neighbours chatting in a doorway on a steep street at golden hour.',
       audience: 'New arrivals',
       headline: 'The best thing about Portugal? The Portuguese.',
@@ -302,6 +313,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'bacalhau',
+      retired: true,
       picture: 'A cod in a Santa hat on a navy background.',
       audience: 'The foodie',
       headline: 'Bacalhau again? Fine. But I’m ordering it in Portuguese.',
@@ -316,6 +328,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     */
     {
       id: 'saudades',
+      retired: true,
       picture: 'An airmail envelope sealed with a red wax heart, “Tenho saudades tuas.”',
       audience: 'Someone far away',
       headline: 'Tenho saudades tuas.',
@@ -333,6 +346,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'lugar-a-mesa',
+      retired: true,
       picture: 'A table laid for one more, a single candle lit, an empty chair, “Um lugar à mesa.”',
       audience: 'Someone we’ve lost',
       headline: 'Um lugar à mesa.',
@@ -348,6 +362,7 @@ export const CHRISTMAS_CRACKER: Campaign = {
     },
     {
       id: 'receipt',
+      retired: true,
       picture: 'A till receipt itemising someone’s Portuguese: obrigado, bica, desculpe — total, three words.',
       audience: 'Be honest',
       headline: 'My Portuguese, itemised.',
@@ -380,7 +395,7 @@ export function campaignById(id: string): Campaign | undefined {
 }
 
 export function templateById(c: Campaign, id: string | null | undefined) {
-  return c.templates.find((t) => t.id === id) ?? c.templates.find((t) => t.id === 'everyone') ?? c.templates[0]
+  return c.templates.find((t) => t.id === id) ?? c.templates.find((t) => t.id === 'boas-festas') ?? c.templates[0]
 }
 
 export function greetingByKey(c: Campaign, key: string | null | undefined) {
@@ -392,4 +407,9 @@ export function messageLines(c: Campaign, templateId: string, greetingKey: strin
   const t = templateById(c, templateId)
   const g = greetingByKey(c, greetingKey)
   return t.signOff ? [...t.lines, g.pt + (t.heart ? ' ❤️' : '')] : t.lines
+}
+
+/** The cards on offer (Sam, 2026-12-19: "just use the ones I made"); retired ones still draw for cards already sent. */
+export function activeTemplates(c: Campaign) {
+  return c.templates.filter((t) => !t.retired)
 }

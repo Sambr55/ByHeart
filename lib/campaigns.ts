@@ -44,7 +44,7 @@ export function genericCard(campaign: Campaign): Card {
     id: campaign.genericId,
     campaign,
     greeting: campaign.greetings[0].key,
-    template: 'everyone',
+    template: 'boas-festas',
     senderName: null,
     recipientName: null,
     message: null,

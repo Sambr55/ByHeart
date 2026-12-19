@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { AudioButton } from '@/components/AudioButton'
 import type { Campaign } from '@/content/campaigns/types'
-import { greetingByKey, messageLines, templateById } from '@/content/campaigns/christmas-cracker'
+import { activeTemplates, greetingByKey, messageLines, templateById } from '@/content/campaigns/christmas-cracker'
 import { ShareSheet } from './ShareSheet'
 import { Crowd, Dividend, useCrowd } from './Movement'
 import './cracker.css'
@@ -35,7 +35,7 @@ export function CrackerMaker({
 }) {
   const T = campaign.theme
   const [greeting, setGreeting] = useState(startGreeting ?? campaign.greetings[0].key)
-  const [template, setTemplate] = useState(start ?? campaign.templates[0].id)
+  const [template, setTemplate] = useState(start ?? activeTemplates(campaign)[0].id)
   const [personal, setPersonal] = useState(false)
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
@@ -78,7 +78,7 @@ export function CrackerMaker({
   const g = greetingByKey(campaign, greeting)
   const t = templateById(campaign, template)
   const lines = messageLines(campaign, template, greeting)
-  const templates = campaign.templates
+  const templates = activeTemplates(campaign)
 
   async function make() {
     setBusy(true)
@@ -341,7 +341,7 @@ export function CrackerMaker({
             <button
               type="button"
               onClick={() => {
-                setTemplate('groups')
+                setTemplate('boas-festas')
                 setSent(false)
                 window.scrollTo({ top: 0, behavior: 'smooth' })
               }}
