@@ -82,7 +82,7 @@ export function ShareSheet({
     }
     count(t.id, 'share_initiated', channel)
     onShared?.(channel)
-    const full = text + '\n\n' + t.url
+    const full = text ? text + '\n\n' + t.url : t.url
     if (channel === 'whatsapp') {
       const href = 'https://wa.me/?text=' + encodeURIComponent(full)
       if (pending) pending.location.href = href
@@ -92,7 +92,7 @@ export function ShareSheet({
       window.location.href = href
     } else if (channel === 'native') {
       try {
-        await navigator.share({ title: subject, text, url: t.url })
+        await navigator.share({ title: subject, ...(text ? { text } : {}), url: t.url })
       } catch {
         /* Dismissed the sheet. Nothing to do. */
       }

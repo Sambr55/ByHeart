@@ -68,6 +68,35 @@ function light(hex: string): boolean {
   return 0.299 * r + 0.587 * g + 0.114 * b > 150
 }
 
+/*
+  THE TEASER (Sam, 2026-12-19: "make the selected card larger and blurred, then the call to
+  action over the top: tap to reveal your Christmas message"). The card blown up to fill the
+  link preview and blurred so you can tell there's a picture but not what it says.
+*/
+const teaserCache = new Map<string, Promise<string | null>>()
+function teaser(path: string, width: number, height: number): Promise<string | null> {
+  const key = path + width + 'x' + height
+  let p = teaserCache.get(key)
+  if (!p) {
+    p = (async () => {
+      try {
+        const sharp = (await import('sharp')).default
+        const buf = await sharp(join(process.cwd(), 'public', path))
+          .resize(width, height, { fit: 'cover', position: 'centre' })
+          .blur(22)
+          .modulate({ brightness: 0.7 })
+          .jpeg({ quality: 80 })
+          .toBuffer()
+        return 'data:image/jpeg;base64,' + buf.toString('base64')
+      } catch {
+        return null
+      }
+    })()
+    teaserCache.set(key, p)
+  }
+  return p
+}
+
 const photoCache = new Map<string, Promise<string | null>>()
 function photo(path: string): Promise<string | null> {
   let p = photoCache.get(path)
@@ -100,7 +129,8 @@ async function asJpeg(png: Response): Promise<Response> {
 }
 
 export async function crackerImage(card: Card, format: Format, host: string): Promise<Response> {
-  return cardImage({ campaign: card.campaign, greeting: card.greeting, template: card.template }, format, host)
+  /* Only the link preview carries the sender's name (Sam, 2026-12-19); the pictures made to post never do. */
+  return cardImage({ campaign: card.campaign, greeting: card.greeting, template: card.template, from: format === 'og' ? card.senderName : null }, format, host)
 }
 
 /**
@@ -111,7 +141,7 @@ export async function crackerImage(card: Card, format: Format, host: string): Pr
  * picks is exactly what goes out.
  */
 export async function cardImage(
-  input: { campaign: Campaign; greeting: string; template: string },
+  input: { campaign: Campaign; greeting: string; template: string; from?: string | null },
   format: Format,
   host: string,
 ): Promise<Response> {
@@ -120,13 +150,14 @@ export async function cardImage(
   const g = greetingByKey(c, input.greeting)
   const t = templateById(c, input.template)
   const L = t.look
-  const [bold, black, script, mono, bg, wash] = await Promise.all([
+  const [bold, black, script, mono, bg, wash, tease] = await Promise.all([
     googleFont('Archivo', 700),
     googleFont('Archivo', 800),
     L.script || L.kind === 'letter' ? googleFont('Caveat', 700) : Promise.resolve(null),
     L.kind === 'receipt' ? googleFont('Space Mono', 700) : Promise.resolve(null),
     L.photo ? photo(L.photo) : Promise.resolve(null),
     L.wash ? photo(L.wash) : Promise.resolve(null),
+    L.kind === 'finished' && L.photo && format === 'og' ? teaser(L.photo, width, height) : Promise.resolve(null),
   ])
   const fonts = [
     ...(bold ? [{ name: 'Archivo', data: bold, weight: 700 as const, style: 'normal' as const }] : []),
@@ -203,8 +234,28 @@ export async function cardImage(
   const full = { position: 'absolute' as const, top: 0, left: 0, width, height, display: 'flex' }
   const theArt = art(L, artW, c.theme)
 
+  const who = input.from?.trim() || null
   let body: React.ReactNode
-  if (L.kind === 'finished') {
+  if (L.kind === 'finished' && wide && tease) {
+    /* The link preview: the card, large and blurred, and the one thing to do — tap. */
+    body = (
+      <div style={{ ...full, backgroundColor: L.bg }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={tease} width={width} height={height} style={{ position: 'absolute', top: 0, left: 0, width, height }} alt="" />
+        <div style={{ ...full, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 70px', color: '#ffffff', textAlign: 'center' }}>
+          {brand(L.accent)}
+          <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, marginTop: 22, color: 'rgba(255,255,255,0.92)' }}>
+            {(who ?? 'Someone') + ' sent you a Christmas cracker'}
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: 84, fontWeight: 800, lineHeight: 1, marginTop: 22, letterSpacing: -1, textShadow: '0 4px 24px rgba(0,0,0,0.5)' }}>
+            <span>TAP TO REVEAL</span>
+            <span style={{ marginTop: 6 }}>YOUR CHRISTMAS</span>
+            <span style={{ marginTop: 6 }}>MESSAGE</span>
+          </div>
+        </div>
+      </div>
+    )
+  } else if (L.kind === 'finished') {
     /*
       SAM'S OWN CARDS: the picture is the card, words and all, so it is shown whole — never
       cropped, nothing written over it — on a blurred wash of itself where the shape is wider.

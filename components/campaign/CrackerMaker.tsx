@@ -245,7 +245,7 @@ export function CrackerMaker({
                 <textarea value={message} onChange={(e) => setMessage(e.target.value)} maxLength={160} rows={3} className={field} placeholder="Something just for them" />
               </label>
               <p className="text-xs leading-relaxed text-[#1a2430]/65">
-                Names and your note show only on the cracker itself — never in the link, and never in the picture.
+                Your name shows on the link preview, so they know who it’s from. Their name and your note show only on the cracker itself.
               </p>
             </>
           )}
@@ -270,7 +270,14 @@ export function CrackerMaker({
               url={made.url}
               cardId={made.id}
               text={
-                lines.join('\n') +
+                /*
+                  Sam's finished cards go as the link alone (Sam, 2026-12-19): the preview is
+                  the card, blurred, saying tap to reveal — writing its line out would give the
+                  surprise away before they tap.
+                */
+                t.look.kind === 'finished'
+                  ? ''
+                  : lines.join('\n') +
                 '\n\n' +
                 (t.close
                   ? t.close
