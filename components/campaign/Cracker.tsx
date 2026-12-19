@@ -97,11 +97,15 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
         ) : null}
         {step === 'invite' ? (
           <section className="ck-rise mt-auto flex flex-col gap-5 pt-24">
-            <p className="text-sm font-bold uppercase tracking-[0.2em]" style={{ color: T.gold }}>
+            {/*
+              THE LINE THE CAMPAIGN HANGS ON (Sam, 2026-12-19: "this time next year needs to be
+              more legible — it's important"). Big, on a dark pill so no photograph can eat it.
+            */}
+            <p className="self-start rounded-2xl bg-black/55 px-4 py-2 font-display text-3xl font-extrabold leading-tight backdrop-blur" style={{ color: T.gold }}>
               {campaign.invitation.eyebrow}
             </p>
-            <h1 className="font-display text-4xl font-extrabold leading-tight text-balance">{campaign.invitation.head}</h1>
-            <p className="text-lg leading-relaxed text-white/85">{campaign.invitation.body}</p>
+            <h1 className="font-display text-4xl font-extrabold leading-tight text-balance [text-shadow:0_2px_16px_rgba(0,0,0,0.6)]">{campaign.invitation.head}</h1>
+            <p className="text-lg leading-relaxed text-white/90 [text-shadow:0_1px_10px_rgba(0,0,0,0.7)]">{campaign.invitation.body}</p>
             <Year campaign={campaign} />
             {quiet ? null : (
               <>

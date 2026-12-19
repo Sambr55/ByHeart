@@ -173,7 +173,7 @@ export function Pro() {
                 The number does not depend on who is looking.
               */}
               <p className="mt-4 text-sm font-semibold" data-testid="pro-price">
-                £{PRICING.annual.gbp} a year, or £{PRICING.monthly.gbp} a month.
+                €{PRICING.annual.eur} a year, or €{PRICING.monthly.eur} a month.
               </p>
               {!access.known ? null : access.billingReady ? (
                 <div className="mt-6 flex flex-wrap gap-3">
@@ -183,7 +183,7 @@ export function Pro() {
                         FIRST {PRICING.founding.cap} ONLY · {founding?.left} LEFT
                       </p>
                       <p className="mt-2 text-sm leading-relaxed">
-                        £{PRICING.founding.gbp} a year instead of £{PRICING.annual.gbp}. {PRICING.founding.line}
+                        €{PRICING.founding.eur} a year instead of €{PRICING.annual.eur}. {PRICING.founding.line}
                       </p>
                       <button
                         type="button"
@@ -192,7 +192,7 @@ export function Pro() {
                         disabled={busy !== null}
                         className="tap-target mt-3 rounded-full bg-accent px-5 py-3 text-xs tracking-widest text-accent-ink"
                       >
-                        FOUNDING · £{PRICING.founding.gbp} A YEAR
+                        FOUNDING · €{PRICING.founding.eur} A YEAR
                       </button>
                     </div>
                   ) : null}
@@ -207,7 +207,7 @@ export function Pro() {
                         : 'tap-target rounded-full bg-accent px-5 py-3 text-xs tracking-widest text-accent-ink'
                     }
                   >
-                    ANNUAL · £{PRICING.annual.gbp} A YEAR
+                    ANNUAL · €{PRICING.annual.eur} A YEAR
                   </button>
                   <button
                     type="button"
@@ -215,7 +215,7 @@ export function Pro() {
                     disabled={busy !== null}
                     className="tap-target rounded-full border border-line px-5 py-3 text-xs tracking-widest"
                   >
-                    MONTHLY · £{PRICING.monthly.gbp} A MONTH
+                    MONTHLY · €{PRICING.monthly.eur} A MONTH
                   </button>
                   <p className="w-full text-xs text-muted">
                     {freeWindowOpen()
