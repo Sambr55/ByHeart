@@ -11,8 +11,9 @@ export const dynamic = 'force-dynamic'
  * other id is somebody's own, with its names and message read from the database here and
  * never carried in the link.
  *
- * The preview a thread draws says the greeting and the template's line, and no name — a link
- * sent to one person passes through group chats on its way (as app/s/[id] learned).
+ * The preview a thread draws says the greeting and, since 2026-12-19, the sender's own name
+ * if they typed one (Sam's call) — never the recipient's, since a link sent to one person
+ * passes through group chats on its way (as app/s/[id] learned).
  */
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -20,8 +21,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!card) return { title: 'DUB', robots: { index: false } }
   const g = greetingByKey(card.campaign, card.greeting)
   const t = templateById(card.campaign, card.template)
-  const title = t.quiet ? t.headline + ' Someone’s thinking of you this Christmas' : g.pt + ' Someone’s sent you a Portuguese Christmas cracker'
-  const description = t.quiet ? 'A little Portuguese, sent with love. Open it — no app, no sign-up.' : t.headline + ' Pull it — no app, no sign-up.'
+  /* The sender's name where they gave one (Sam, 2026-12-19: "where we say someone, can we use the name"). */
+  const who = card.senderName?.trim() || 'Someone'
+  const title = t.quiet ? t.headline + ' ' + who + ' is thinking of you this Christmas' : g.pt + ' ' + who + ' sent you a Portuguese Christmas cracker'
+  const description = t.quiet
+    ? 'A little Portuguese, sent with love. Open it — no app, no sign-up.'
+    : t.look.kind === 'finished'
+      ? 'Tap to reveal your Christmas message — no app, no sign-up.'
+      : t.headline + ' Pull it — no app, no sign-up.'
   return {
     title,
     description,
