@@ -71,11 +71,11 @@ export function Waitlist() {
         */}
         <p className="mt-3 text-sm leading-relaxed">
           Founding memberships pay for the recording sessions — real Lisbon voices,
-          every line in the product, read by people who actually live there. £
-          {PRICING.founding.gbp} a year, locked for as long as you stay.
+          every line in the product, read by people who actually live there. €
+          {PRICING.founding.eur} a year, locked for as long as you stay.
         </p>
         <p className="mt-3 text-xs leading-relaxed text-muted">
-          {PRICING.founding.line} Afterwards it is £{PRICING.annual.gbp}, and the price rise
+          {PRICING.founding.line} Afterwards it is €{PRICING.annual.eur}, and the price rise
           is the proof the promise was kept.
         </p>
       </div>

@@ -156,7 +156,8 @@ export const CHRISTMAS_CRACKER: Campaign = {
       body: 'The family group, the neighbours, the expat chat that’s been saying “we should learn Portuguese” for three years. One message does it.',
       groupCta: 'Send it to a group chat',
       oneCta: 'Or send one person their own cracker',
-      next: 'Now bring your people →',
+      next: 'Now bring your people 🙌',
+      nextSub: '💸 More of us = cheaper for everyone',
     },
     shareLine: 'I’m number {n}. The more of us, the less we all pay — join me:',
     maker: {
@@ -172,7 +173,8 @@ export const CHRISTMAS_CRACKER: Campaign = {
       again: 'Send another',
     },
     reply: {
-      cta: 'Send one back — start your 2027 challenge',
+      cta: 'Send one back 🎁',
+      ctaSub: '✨ …and start your 2027 challenge',
       justJoin: 'Count me in — I’ll send one later',
     },
   },

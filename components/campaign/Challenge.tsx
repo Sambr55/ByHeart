@@ -17,7 +17,7 @@ export function Year({ campaign, tone = 'dark' }: { campaign: Campaign; tone?: '
   const card = tone === 'dark' ? 'bg-white/10 text-white border border-white/15' : 'bg-white text-[#1a2430] shadow-sm'
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: tone === 'dark' ? T.gold : T.wrap }}>
+      <p className={'self-start text-xs font-bold uppercase tracking-[0.2em] ' + (tone === 'dark' ? 'rounded-full bg-black/55 px-3 py-1.5 backdrop-blur' : '')} style={{ color: tone === 'dark' ? T.gold : T.wrap }}>
         The 2027 challenge · 12 little victories
       </p>
       <ol className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2" aria-label="The 2027 challenge, month by month">
