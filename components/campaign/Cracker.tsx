@@ -9,6 +9,7 @@ import { greetingByKey, templateById } from '@/content/campaigns/christmas-crack
 import { CrackerLeft, CrackerRight } from './crackerShape'
 import { ShareSheet, count } from './ShareSheet'
 import { Crowd, Dividend, useCrowd } from './Movement'
+import { Reminders, StartNow, Year } from './Challenge'
 import './cracker.css'
 
 /**
@@ -101,6 +102,7 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
             </p>
             <h1 className="font-display text-4xl font-extrabold leading-tight text-balance">{campaign.invitation.head}</h1>
             <p className="text-lg leading-relaxed text-white/85">{campaign.invitation.body}</p>
+            <Year campaign={campaign} />
             {quiet ? null : (
               <>
                 <Crowd campaign={campaign} n={crowd} />
@@ -116,7 +118,8 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
               <Link href={'/cracker?ref=' + card.id + '&s=reply'} className={primary} style={{ background: T.gold, color: T.ink }}>
                 {campaign.movement.reply.cta}
               </Link>
-              <button type="button" onClick={() => setStep('pledge')} className="text-sm font-semibold text-white/80 underline underline-offset-4">
+              {/* A real button, not a footnote (Sam, 2026-12-19: "the Count me in link is too recessive"). */}
+              <button type="button" onClick={() => setStep('pledge')} className={secondary}>
                 {campaign.movement.reply.justJoin}
               </button>
             </div>
@@ -188,7 +191,7 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
             <h1 className="text-2xl font-bold leading-snug">{campaign.challenge.done}</h1>
             <Crowd campaign={campaign} n={crowd} />
             <p className="text-base leading-relaxed text-white/80">
-              Can’t wait? DUB teaches the Portuguese for the situations you’re actually in — free to start, no card.
+              {campaign.challenge.start.head} {campaign.challenge.start.body}
             </p>
             <div className="mt-2 flex flex-col gap-3">
               <Link href="/?s=cracker" className={primary} style={{ background: T.gold, color: T.ink }}>
@@ -446,8 +449,6 @@ function Pledge({
 }) {
   const T = campaign.theme
   const ch = campaign.challenge
-  const [remind, setRemind] = useState(false)
-  const [email, setEmail] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<{ n: number | null; pt: string | null } | null>(null)
@@ -459,7 +460,7 @@ function Pledge({
       const res = await fetch('/api/cracker/pledge', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ id: card.id, email: remind ? email : '' }),
+        body: JSON.stringify({ id: card.id }),
       })
       const body = (await res.json()) as { ok: boolean; n?: number | null; pt?: string | null; reason?: string }
       if (!body.ok) setError(body.reason ?? 'That didn’t work — try again?')
@@ -495,7 +496,7 @@ function Pledge({
         )}
         <p className="text-lg font-semibold">{campaign.movement.joined.body}</p>
         <Dividend campaign={campaign} n={done.n ?? crowd} />
-        {remind && email ? <p className="text-sm text-white/75">We’ll email you on 1 January. Just the once.</p> : null}
+        <Reminders campaign={campaign} cardId={card.id} />
         <button type="button" onClick={onNext} className={primary} style={{ background: T.gold, color: T.ink }}>
           {campaign.movement.bring.next}
         </button>
@@ -521,36 +522,13 @@ function Pledge({
         </div>
         <p className="mt-1 text-base">{ch.lesson.en}</p>
 
-        <label className="mt-5 flex items-start gap-3 text-base">
-          <input type="checkbox" checked={remind} onChange={(e) => setRemind(e.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[#1f5d8c]" />
-          <span>{ch.remindAsk}</span>
-        </label>
-        {remind ? (
-          <div className="mt-3 flex flex-col gap-2">
-            <label className="text-sm font-semibold" htmlFor="ck-email">
-              <span lang="pt-PT">O teu e-mail</span> <span className="font-normal opacity-70">· your email — o teu is “your”</span>
-            </label>
-            <input
-              id="ck-email"
-              type="email"
-              inputMode="email"
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nome@exemplo.pt"
-              className="rounded-2xl border px-4 py-3 text-base"
-              style={{ borderColor: '#d8c8a6', background: '#fff', color: T.ink }}
-            />
-            <p className="text-xs leading-relaxed opacity-75">{ch.remindConsent}</p>
-          </div>
-        ) : null}
       </div>
 
       {error ? <p className="text-sm font-semibold text-[#ffd2c4]">{error}</p> : null}
       <button
         type="button"
         onClick={submit}
-        disabled={busy || (remind && !email.trim())}
+        disabled={busy}
         className={primary + ' flex-col gap-0 disabled:opacity-60'}
         style={{ background: T.gold, color: T.ink }}
       >

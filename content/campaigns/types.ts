@@ -156,9 +156,23 @@ export interface Campaign {
     cta: string
     /** ISO date the reminder goes out. */
     remindOn: string
-    remindAsk: string
-    remindConsent: string
     done: string
+    /**
+     * THE 2027 CHALLENGE, ALL TWELVE (Sam, 2026-12-19: "we are not clear what the 2027
+     * challenge is … that should be a carousel that lists out the 12 months"). The same list
+     * the website's Christmas page shows.
+     */
+    year: { m: string; short: string; task: string; detail?: string }[]
+    /** How to be nudged on the 1st of each month: email, calendar or phone (all opt-in). */
+    reminders: {
+      head: string
+      body: string
+      email: { label: string; button: string; consent: string; saved: string }
+      calendar: { label: string; done: string }
+      push: { label: string; done: string; blocked: string }
+    }
+    /** Start using DUB now — free until February (Sam, 2026-12-19). */
+    start: { head: string; body: string; cta: string }
   }
   buddy: {
     head: string
@@ -203,9 +217,6 @@ export interface Campaign {
       victory: string
       victoryBody: string
       next: string
-      remindAsk: string
-      remindConsent: string
-      remindSaved: string
       group: string
       again: string
     }

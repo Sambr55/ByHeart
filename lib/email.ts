@@ -152,18 +152,42 @@ export async function sendNudgeEmail(o: {
  * left an address for exactly this (2026-12-18, app/api/cron/pledge). The address is cleared
  * once it is sent, so there is nothing to unsubscribe from: this is the only one.
  */
-export async function sendPledgeReminder(o: { to: string; head: string; numbers: { pt: string; en: string }[]; url: string }): Promise<boolean> {
+/**
+ * THE 2027 CHALLENGE EMAILS (2026-12-18, monthly since 2026-12-19).
+ *
+ * January's carries the first ten numbers. A monthly subscriber's every email ends with the
+ * reason they are getting it and a one-tap unsubscribe (also as List-Unsubscribe, so a mail
+ * app can show its own button); an old one-off row's says it is the only one.
+ */
+function challengeFooter(o: { unsubscribe: string | null }): { text: string; html: string } {
+  if (!o.unsubscribe) {
+    const t = 'You asked for this one email when you pulled a Christmas cracker. It’s the only one, and your address has now been deleted.'
+    return { text: t, html: esc(t) }
+  }
+  const t = 'You asked for the 2027 challenge emails — one on the 1st of each month — when you pulled a Christmas cracker. Not a DUB account, nothing else.'
+  return {
+    text: t + '\nUnsubscribe (one tap, and we delete your address): ' + o.unsubscribe,
+    html: esc(t) + ` <a href="${esc(o.unsubscribe)}" style="color:#999">Unsubscribe</a> — one tap, and we delete your address.`,
+  }
+}
+
+function unsubscribeHeaders(url: string | null): Record<string, string> | undefined {
+  return url ? { 'List-Unsubscribe': '<' + url + '>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } : undefined
+}
+
+export async function sendPledgeReminder(o: { to: string; head: string; numbers: { pt: string; en: string }[]; url: string; unsubscribe?: string | null }): Promise<boolean> {
+  const foot = challengeFooter({ unsubscribe: o.unsubscribe ?? null })
   const list = o.numbers.map((x) => x.en + ' · ' + x.pt).join('\n')
   const text =
     'Feliz Ano Novo! Happy New Year.\n\n' + o.head + ' Today: the first ten.\n\n' + list +
     '\n\nSay each one out loud, then start here: ' + o.url +
-    '\n\n— DUB\n\nYou asked for this one email when you pulled a Christmas cracker. It’s the only one, and your address has now been deleted.'
+    '\n\n— DUB\n\n' + foot.text
   const rows = o.numbers
     .map((x) => `<tr><td style="padding:4px 16px 4px 0;color:#888;font-size:15px">${esc(x.en)}</td><td lang="pt-PT" style="padding:4px 0;color:#1f5d8c;font-size:20px">${esc(x.pt)}</td></tr>`)
     .join('')
   const html = `<!doctype html>
 <div style="font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:34rem;margin:0 auto;padding:32px 24px;color:#14243a">
-  <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#888;margin:0 0 24px">DUB</p>
+  <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#888;margin:0 0 24px">DUB · The 2027 challenge · January</p>
   <h1 lang="pt-PT" style="font-size:28px;line-height:1.2;margin:0 0 4px">Feliz Ano Novo!</h1>
   <p style="font-size:15px;color:#888;margin:0 0 20px">Happy New Year.</p>
   <p style="font-size:16px;line-height:1.55;color:#444;margin:0 0 20px">${esc(o.head)} Today: the first ten. Say each one out loud.</p>
@@ -171,9 +195,28 @@ export async function sendPledgeReminder(o: { to: string; head: string; numbers:
   <p style="margin:0 0 8px">
     <a href="${esc(o.url)}" style="display:inline-block;background:#1f5d8c;color:#fff;text-decoration:none;padding:14px 26px;border-radius:999px;font-size:14px;letter-spacing:.08em;text-transform:uppercase">Start counting</a>
   </p>
-  <p style="font-size:12px;line-height:1.5;color:#999;margin:36px 0 0">
-    You asked for this one email when you pulled a Christmas cracker. It’s the only one, and your address has now been deleted.
-  </p>
+  <p style="font-size:12px;line-height:1.5;color:#999;margin:36px 0 0">${foot.html}</p>
 </div>`
-  return deliver({ to: o.to, subject: 'Feliz Ano Novo! Day one: um, dois, três…', text, html })
+  return deliver({ to: o.to, subject: 'Feliz Ano Novo! Day one: um, dois, três…', text, html, headers: unsubscribeHeaders(o.unsubscribe ?? null) })
+}
+
+/** February to December: the month's challenge, the day it starts. */
+export async function sendChallengeMonth(o: { to: string; month: string; task: string; detail?: string; url: string; unsubscribe: string; last: boolean }): Promise<boolean> {
+  const foot = challengeFooter({ unsubscribe: o.unsubscribe })
+  const tail = o.last ? '\n\nThis is the last one — after today we delete your address. Obrigado for doing this with us.' : ''
+  const text =
+    o.month + '’s challenge: ' + o.task + (o.detail ? '\n\n' + o.detail : '') +
+    '\n\nStart here: ' + o.url + tail + '\n\n— DUB\n\n' + foot.text
+  const html = `<!doctype html>
+<div style="font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:34rem;margin:0 auto;padding:32px 24px;color:#14243a">
+  <p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#888;margin:0 0 24px">DUB · The 2027 challenge · ${esc(o.month)}</p>
+  <h1 style="font-size:28px;line-height:1.2;margin:0 0 16px">${esc(o.task)}</h1>
+  ${o.detail ? `<p style="font-size:16px;line-height:1.55;color:#444;margin:0 0 20px">${esc(o.detail)}</p>` : ''}
+  <p style="margin:0 0 8px">
+    <a href="${esc(o.url)}" style="display:inline-block;background:#1f5d8c;color:#fff;text-decoration:none;padding:14px 26px;border-radius:999px;font-size:14px;letter-spacing:.08em;text-transform:uppercase">Start ${esc(o.month)}’s challenge</a>
+  </p>
+  ${o.last ? '<p style="font-size:15px;line-height:1.55;color:#444;margin:24px 0 0">This is the last one — after today we delete your address. Obrigado for doing this with us.</p>' : ''}
+  <p style="font-size:12px;line-height:1.5;color:#999;margin:36px 0 0">${foot.html}</p>
+</div>`
+  return deliver({ to: o.to, subject: o.month + '’s challenge: ' + o.task, text, html, headers: unsubscribeHeaders(o.unsubscribe) })
 }

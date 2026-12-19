@@ -14,7 +14,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, reason: 'push is not switched on' }, { status: 503 })
   }
 
-  let body: { endpoint?: string; keys?: { p256dh?: string; auth?: string }; time_zone?: string }
+  let body: { endpoint?: string; keys?: { p256dh?: string; auth?: string }; time_zone?: string; purpose?: string }
   try {
     body = (await request.json()) as typeof body
   } catch {
@@ -28,6 +28,25 @@ export async function POST(request: Request) {
   const device = await ensureDevice()
   const user = await currentUser()
   const tz = typeof body.time_zone === 'string' ? body.time_zone.slice(0, 60) : 'Europe/Lisbon'
+
+  /*
+    THE 2027 CHALLENGE (2026-12-19): a phone that switched notifications on from a cracker
+    asked for one thing — a push on the 1st of each month — so it starts with no morning line
+    and no other topics. A phone already subscribed just gains the topic.
+  */
+  if (body.purpose === 'challenge') {
+    await sql`
+      insert into push_subscriptions (endpoint, device_id, user_id, p256dh, auth, time_zone, cadence, topics)
+      values (${endpoint}, ${device}, ${user?.id ?? null}, ${keys.p256dh}, ${keys.auth}, ${tz}, 'off', '{challenge}')
+      on conflict (endpoint) do update set
+        p256dh = excluded.p256dh,
+        auth = excluded.auth,
+        expired_at = null,
+        topics = case when 'challenge' = any(push_subscriptions.topics) then push_subscriptions.topics
+                      else array_append(push_subscriptions.topics, 'challenge') end
+    `
+    return NextResponse.json({ ok: true })
+  }
 
   await sql`
     insert into push_subscriptions (endpoint, device_id, user_id, p256dh, auth, time_zone)
@@ -83,7 +102,10 @@ export async function PATCH(request: Request) {
   const rows = await sql`
     update push_subscriptions
        set cadence = coalesce(${cadence}, cadence),
-           topics = coalesce(${topics ? sql.array(topics) : null}::text[], topics)
+           -- The app's switches don't know about the 2027 challenge topic, so they keep it.
+           topics = case when ${topics ? sql.array(topics) : null}::text[] is null then topics
+                         when 'challenge' = any(topics) then array_append(${topics ? sql.array(topics) : null}::text[], 'challenge')
+                         else ${topics ? sql.array(topics) : null}::text[] end
      where endpoint = ${body.endpoint}
     returning cadence, topics
   `
