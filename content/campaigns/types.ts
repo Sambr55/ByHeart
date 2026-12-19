@@ -225,7 +225,7 @@ export interface Campaign {
        * for them in the maker; a group gets one message that says what the challenge is.
        */
       one: { head: string; body: string; cta: string }
-      group: { head: string; body: string; message: string; preview: string }
+      group: { head: string; body: string; message: string; preview: string; count: string }
     }
     /** Appended to every invitation sent after joining. {n} = their number. */
     shareLine: string
