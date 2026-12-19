@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { absoluteUrl, currentUser } from '@/lib/auth'
 import { billingConfigured, checkoutUrl, foundingLeft } from '@/lib/billing'
+import { freeWindowOpen } from '@/lib/entitlements'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
@@ -8,6 +9,10 @@ export const dynamic = 'force-dynamic'
 export async function POST(request: Request) {
   const user = await currentUser()
   if (!user) return NextResponse.json({ error: 'sign in first' }, { status: 401 })
+  /* Nothing is for sale until membership opens in February (lib/entitlements FREE_UNTIL). */
+  if (freeWindowOpen()) {
+    return NextResponse.json({ error: 'Membership opens on 1 February — everything is free until then.' }, { status: 409 })
+  }
   if (!billingConfigured()) {
     return NextResponse.json(
       { error: 'Billing is not configured. Set STRIPE_SECRET_KEY and STRIPE_PRICE_PRO_MONTHLY.' },
