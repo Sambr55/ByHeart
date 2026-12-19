@@ -219,6 +219,8 @@ export const CHRISTMAS_CRACKER: Campaign = {
         ['boas-festas', 'Lisbon’s giant Christmas tree lit up in Praça do Comércio, a Portuguese flag flying across it.', 'Boas Festas! This time next year I will falar a língua.', ['Boas Festas! 🎄', 'This time next year I will falar a língua.'], false],
         ['this-year', 'A pin-up in a red Santa dress swinging from a Portuguese-flag bauble.', 'This year we are learning Portuguese, baby.', ['This year we are learning Portuguese, baby.'], true],
         ['meu-amor', 'A woman in a white dress kissing Father Christmas by the tree.', 'Feliz Natal, meu amor.', ['Feliz Natal, meu amor. ❤️', 'Next year we’re gonna learn some frickin’ Portuguese.'], true],
+        ['queres-mais-bolo', 'A grandad in a Santa hat pretending to be asleep in his armchair when asked to do the washing-up, then waking up the moment more cake is offered.', 'Queres lavar a loiça? Queres mais bolo?', ['Queres lavar a loiça? 😴', 'Queres mais bolo? 👀'], false],
+        ['unwrap', 'A woman wrapped like a present in a giant red and green satin bow, lying on a bed.', 'Desembrulha-me primeiro.', ['Desembrulha-me primeiro — unwrap me first.', 'Then we’ll learn some Portuguese.'], true],
         ['mistletoe', 'A 1950s couple in a doorway, she holds mistletoe above him and looks up for a kiss.', 'Beija-me debaixo do visco.', ['Beija-me debaixo do visco — kiss me under the mistletoe.', 'And next year I promise to learn Portuguese.'], true],
         ['santa-bebe', 'A pin-up in stockings perched on a giant green bauble, Santa hat in hand.', 'Santa Bebé, desce pela minha chaminé esta noite.', ['Santa Bebé, desce pela minha chaminé esta noite.', '(Look it up. Better still — learn it with me.)'], true],
         ['six-pack', 'A man lifting a Christmas jumper to show his stomach, jeans low.', 'You look like this. I’ll learn the Portuguese.', ['You look like this.', 'I’ll learn the Portuguese.'], true],
@@ -237,7 +239,8 @@ export const CHRISTMAS_CRACKER: Campaign = {
       ...(love ? { close: 'Learn it with me in 2027 — pull your cracker:' } : {}),
       core: true,
       greeting: id === 'boas-festas' ? 'boas-festas' : 'feliz-natal',
-      look: { kind: 'finished' as const, photo: '/cards/' + id + '.jpg', wash: '/cards/' + id + '-wash.jpg', bg: '#1a1210', ink: '#ffffff', greet: '#ffffff', accent: '#d9a441', art: 'none' as const },
+      /* A card that moves (Sam, 2026-12-19): the photo is its poster frame, for previews and stills. */
+      look: { kind: 'finished' as const, photo: '/cards/' + id + '.jpg', wash: '/cards/' + id + '-wash.jpg', ...(id === 'queres-mais-bolo' ? { video: '/cards/queres-mais-bolo.mp4' } : {}), bg: '#1a1210', ink: '#ffffff', greet: '#ffffff', accent: '#d9a441', art: 'none' as const },
     })),
     {
       id: 'everyone',

@@ -37,6 +37,7 @@ export function ShareSheet({
   subject,
   cardId,
   imageBase,
+  video,
   tone = 'dark',
   onShared,
 }: {
@@ -47,6 +48,8 @@ export function ShareSheet({
   cardId?: string
   /** /x/<id>/image — the social images, when there is a card to draw. */
   imageBase?: string
+  /** A card that moves: offer the video itself, for Instagram and anywhere a link isn't enough. */
+  video?: string
   tone?: 'dark' | 'light'
   /** A share was started (any channel): the maker uses it to say "victory 1 done". */
   onShared?: (channel: string) => void
@@ -143,7 +146,7 @@ export function ShareSheet({
           {copied ? 'Copied ✓' : text ? 'Copy message' : 'Copy link'}
         </button>
       ) : null}
-      {imageBase && made ? <SaveImage base={imageBase} id={made.id} tone={tone} /> : null}
+      {imageBase && made ? <SaveImage base={imageBase} id={made.id} tone={tone} video={video} /> : null}
     </div>
   )
 }
@@ -158,15 +161,17 @@ const SHAPES = [
  * Save the picture, for Instagram and anywhere a link is not enough. On a phone that can share
  * files the image goes to the share sheet, which is where "Save Image" lives; elsewhere it opens.
  */
-function SaveImage({ base, id, tone }: { base: string; id: string; tone: 'dark' | 'light' }) {
+function SaveImage({ base, id, tone, video }: { base: string; id: string; tone: 'dark' | 'light'; video?: string }) {
   const [busy, setBusy] = useState<string | null>(null)
   async function save(shape: string) {
-    const href = base + '/' + shape + '.jpg'
+    const href = shape === 'video' && video ? video : base + '/' + shape + '.jpg'
     count(id, 'share_initiated', 'image-' + shape)
     try {
       setBusy(shape)
       const blob = await fetch(href).then((r) => r.blob())
-      const file = new File([blob], 'dub-cracker-' + shape + '.jpg', { type: blob.type || 'image/jpeg' })
+      const file = shape === 'video'
+        ? new File([blob], 'dub-cracker.mp4', { type: blob.type || 'video/mp4' })
+        : new File([blob], 'dub-cracker-' + shape + '.jpg', { type: blob.type || 'image/jpeg' })
       if (navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file] })
       } else {
@@ -189,7 +194,12 @@ function SaveImage({ base, id, tone }: { base: string; id: string; tone: 'dark' 
       : 'tap-target rounded-full border border-[#1a2430]/20 px-3 py-2 text-xs font-semibold text-[#1a2430]'
   return (
     <div className="flex flex-wrap items-center gap-2 pt-1">
-      <span className={'text-xs ' + muted}>Save the picture:</span>
+      <span className={'text-xs ' + muted}>{video ? 'Save it:' : 'Save the picture:'}</span>
+      {video ? (
+        <button type="button" onClick={() => save('video')} className={chip}>
+          {busy === 'video' ? '…' : '▶ Video'}
+        </button>
+      ) : null}
       {SHAPES.map((s) => (
         <button key={s.key} type="button" onClick={() => save(s.key)} className={chip}>
           {busy === s.key ? '…' : s.label}

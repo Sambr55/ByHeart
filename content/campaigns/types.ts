@@ -92,6 +92,11 @@ export interface CardLook {
   photo?: string
   /** For finished cards: the blurred backdrop, under public/. */
   wash?: string
+  /**
+   * A finished card that moves (2026-12-19): an mp4 under public/, with sound. `photo` is
+   * still its poster frame — link previews, thumbnails and the post/story pictures are stills.
+   */
+  video?: string
   /** The ground, and for photo cards the gradient's dark end. */
   bg: string
   /** The headline's colour. */
