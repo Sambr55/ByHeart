@@ -128,7 +128,8 @@ export const CHRISTMAS_CRACKER: Campaign = {
   buddy: {
     head: 'Who’s doing it with you?',
     body: 'A partner, a friend, the family group. Send them a cracker of their own — we never see who you send it to.',
-    template: 'boas-festas',
+    /* The group-chat message's card (Sam, 2026-12-19: "include this image"): shown, not hidden. */
+    template: 'group',
   },
   movement: {
     crowd: '{n} of us are in',
@@ -248,6 +249,28 @@ export const CHRISTMAS_CRACKER: Campaign = {
       /* A card that moves (Sam, 2026-12-19): the photo is its poster frame, for previews and stills. */
       look: { kind: 'finished' as const, photo: '/cards/' + id + '.jpg', wash: '/cards/' + id + '-wash.jpg', ...(id === 'queres-mais-bolo' ? { video: '/cards/queres-mais-bolo.mp4' } : {}), bg: '#1a1210', ink: '#ffffff', greet: '#ffffff', accent: '#d9a441', art: 'none' as const },
     })),
+    /*
+      THE GROUP-CHAT CARD (Sam, 2026-12-19: "update the WhatsApp group message to include this
+      image"). Sam's "I'm learnin' Portuguese" pin-up, shown in the link preview rather than
+      blurred: a group message is an invitation, not a surprise. Not in the picker.
+    */
+    {
+      id: 'group',
+      retired: true,
+      picture: 'A pin-up in a Santa dress raising a glass of red: “I’m learnin’ Portuguese. Oh yes, I think so!”',
+      audience: 'Group chats',
+      headline: 'I’m learnin’ Portuguese. Oh yes, I think so!',
+      lines: ['I’m learnin’ Portuguese. Oh yes, I think so! 🍷'],
+      core: false,
+      greeting: 'feliz-natal',
+      invite: {
+        title: 'I’m learnin’ Portuguese in 2027 — who’s in? 🇵🇹',
+        description: 'The more of us, the cheaper it gets. Pull the cracker to join — free, no sign-up.',
+        head: 'Who’s in for 2027?',
+        sub: 'The more of us, the cheaper it gets. Pull the cracker to join.',
+      },
+      look: { kind: 'finished', photo: '/cards/learnin.jpg', wash: '/cards/learnin-wash.jpg', open: true, bg: '#1a1210', ink: '#ffffff', greet: '#ffffff', accent: '#d9a441', art: 'none' },
+    },
     {
       id: 'everyone',
       retired: true,

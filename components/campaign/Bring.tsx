@@ -30,6 +30,7 @@ export function Bring({
   const B = campaign.movement.bring
   const T = campaign.theme
   const crowd = useCrowd(campaign)
+  const groupCard = campaign.templates.find((x) => x.id === campaign.buddy.template)
   /* The message, with the real prices from the Dividend and the live count once it's in. */
   const d = campaign.movement.dividend
   const eur = (x: number) => '€' + x.toFixed(2)
@@ -92,6 +93,11 @@ export function Bring({
           subject="Learn Portuguese with me in 2027?"
           preview={
             <div className="whitespace-pre-line text-[15px] leading-snug text-[#111b21]">
+              {/* What WhatsApp draws above the message: the group card itself. */}
+              {groupCard?.look.photo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={'/cracker/card/og.jpg?t=' + groupCard.id + '&g=feliz-natal'} alt={groupCard.picture} width={1200} height={630} className="mb-3 w-full rounded-xl shadow" />
+              ) : null}
               {message}
               <span className="mt-1 block text-[#027eb5] underline">app.thisisdub.club/x/…</span>
             </div>
