@@ -210,15 +210,24 @@ export async function cardImage(
       cropped, nothing written over it — on a blurred wash of itself where the shape is wider.
       The link preview (og) puts the card on the left and says what it is on the right.
     */
+    /*
+      IN A FRAME (Sam, 2026-12-19: "so they don't get stretched on Insta"). The card is never
+      drawn bigger than it was made (740 × 1262), so a story shows it sharp, framed in paper
+      on the wash, with where to pull your own underneath, rather than blown up to the edges.
+    */
     const ratio = 740 / 1262
-    const margin = format === 'story' ? 0 : wide ? 30 : Math.round(48 * u)
-    const boxW = wide ? width * 0.4 : width - margin * 2
-    const boxH = height - margin * 2
-    const cardH = Math.round(Math.min(boxH, boxW / ratio))
+    const margin = wide ? 30 : Math.round(48 * u)
+    const rim = wide ? 10 : Math.max(5, Math.round(16 * u))
+    const below = format === 'story' ? 140 : 0
+    const boxW = (wide ? width * 0.4 : width - margin * 2) - rim * 2
+    const boxH = height - margin * 2 - rim * 2 - below
+    const cardH = Math.round(Math.min(1262, boxH, boxW / ratio))
     const cardW = Math.round(cardH * ratio)
     const card = bg ? (
-      // eslint-disable-next-line @next/next/no-img-element
-      <img src={bg} width={cardW} height={cardH} style={{ width: cardW, height: cardH, borderRadius: format === 'story' ? 0 : Math.round(18 * u), boxShadow: '0 24px 60px rgba(0,0,0,0.45)' }} alt="" />
+      <div style={{ display: 'flex', padding: rim, backgroundColor: '#fbf6ea', borderRadius: Math.round(10 * u) + rim, boxShadow: '0 24px 60px rgba(0,0,0,0.45)' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={bg} width={cardW} height={cardH} style={{ width: cardW, height: cardH, borderRadius: Math.round(10 * u) }} alt="" />
+      </div>
     ) : null
     body = (
       <div style={{ ...full, backgroundColor: L.bg }}>
@@ -226,10 +235,16 @@ export async function cardImage(
           // eslint-disable-next-line @next/next/no-img-element
           <img src={wash} width={width} height={height} style={{ position: 'absolute', top: 0, left: 0, width, height, objectFit: 'cover' }} alt="" />
         ) : null}
-        <div style={{ ...full, alignItems: 'center', justifyContent: wide ? 'flex-start' : 'center', padding: wide ? `0 ${margin * 2}px` : 0 }}>
+        <div style={{ ...full, flexDirection: wide ? 'row' : 'column', alignItems: 'center', justifyContent: wide ? 'flex-start' : 'center', padding: wide ? `0 ${margin * 2}px` : 0 }}>
           {card}
+          {format === 'story' ? (
+            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginTop: 48 }}>
+              {brand(L.accent)}
+              <div style={{ display: 'flex', fontSize: 30, fontWeight: 700, marginTop: 12, color: 'rgba(255,255,255,0.85)' }}>{foot}</div>
+            </div>
+          ) : null}
           {wide ? (
-            <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 64, maxWidth: width - cardW - margin * 4 - 64, color: '#ffffff' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', marginLeft: 64, maxWidth: width - cardW - rim * 2 - margin * 4 - 64, color: '#ffffff' }}>
               {brand(L.accent)}
               <div style={{ display: 'flex', fontSize: 64, fontWeight: 800, lineHeight: 1.05, marginTop: 18, letterSpacing: -1 }}>Someone’s sent you a Christmas cracker.</div>
               <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, lineHeight: 1.2, marginTop: 18, color: 'rgba(255,255,255,0.85)' }}>Pull it — there’s Portuguese inside.</div>
