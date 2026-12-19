@@ -388,17 +388,16 @@ function Revealed({ campaign, card, onNext }: { campaign: Campaign; card: Cracke
         <p className="text-xs font-bold uppercase tracking-[0.2em]" style={{ color: T.wrap }}>
           Inside your cracker
         </p>
-        <div className="mt-3 flex items-center justify-between gap-4" onClickCapture={pronounced}>
-          <p lang="pt-PT" className="font-display text-5xl font-extrabold leading-none" style={{ color: '#1f5d8c' }}>
-            {g.pt}
-          </p>
-          <AudioButton slug={g.slug} text={g.pt} screenId="cracker" />
-        </div>
+        <p lang="pt-PT" className="mt-3 font-display text-5xl font-extrabold leading-none" style={{ color: '#1f5d8c' }}>
+          {g.pt}
+        </p>
         <p className="mt-2 text-xl font-semibold">{g.en}</p>
         <p className="mt-3 text-sm leading-relaxed opacity-75">{g.note}</p>
-        <p className="mt-4 rounded-2xl px-4 py-3 text-base font-semibold" style={{ background: '#f1e4c8' }}>
-          🗣️ {campaign.reveal.sayItAloud}
-        </p>
+        {/* The speaker sits with the instruction (Sam, 2026-12-19): listen, then say it. */}
+        <div className="mt-4 flex items-center gap-3 rounded-2xl px-4 py-3" style={{ background: '#f1e4c8' }} onClickCapture={pronounced}>
+          <AudioButton slug={g.slug} text={g.pt} screenId="cracker" />
+          <p className="text-base font-semibold">{campaign.reveal.sayItAloud}</p>
+        </div>
         {card.message ? (
           <div className="mt-5 border-t pt-4" style={{ borderColor: '#e4d6b8' }}>
             <p className="text-lg leading-relaxed">“{card.message}”</p>
