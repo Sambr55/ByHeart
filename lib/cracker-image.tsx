@@ -265,8 +265,8 @@ export async function cardImage(
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={tease} width={width} height={height} style={{ position: 'absolute', top: 0, left: 0, width, height }} alt="" />
         <div style={{ ...full, flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '0 70px', color: '#ffffff', textAlign: 'center' }}>
-          {brand('#e0b04f')}
-          <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, marginTop: 22, color: 'rgba(255,255,255,0.92)' }}>
+          {/* No DUB CLUB here (Sam, 2026-12-19: "it's just a tap"). */}
+          <div style={{ display: 'flex', fontSize: 34, fontWeight: 700, color: 'rgba(255,255,255,0.92)' }}>
             {(who ?? 'Someone') + (t.quiet ? ' is thinking of you this Christmas' : ' sent you a Christmas cracker')}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: 84, fontWeight: 800, lineHeight: 1, marginTop: 22, letterSpacing: -1, textShadow: '0 4px 24px rgba(0,0,0,0.5)' }}>

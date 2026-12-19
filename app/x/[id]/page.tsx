@@ -25,8 +25,8 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const who = card.senderName?.trim() || 'Someone'
   const title = t.quiet ? t.headline + ' ' + who + ' is thinking of you this Christmas' : g.pt + ' ' + who + ' sent you a Portuguese Christmas cracker'
   const description = t.quiet
-    ? 'A little Portuguese, sent with love. Open it — no app, no sign-up.'
-    : 'Tap to reveal your Christmas message — no app, no sign-up.'
+    ? 'A little Portuguese, sent with love.'
+    : 'Tap to reveal 🎁'
   return {
     title,
     description,
