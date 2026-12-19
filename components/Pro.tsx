@@ -180,7 +180,12 @@ export function Pro() {
               <p className="mt-4 text-sm font-semibold" data-testid="pro-price">
                 €{PRICING.annual.eur} a year, or from €{PRICING.monthly.eur} a month — the monthly price falls as more of us join the 2027 challenge, and once set it never goes up.
               </p>
-              {!access.known ? null : access.billingReady ? (
+              {/*
+                NOTHING FOR SALE UNTIL FEBRUARY (2026-12-19). Everything is free until then, the
+                monthly price is whatever the 2027 challenge reaches by 31 January, and Stripe's
+                prices are still in pounds — so the buy buttons stay hidden until the window closes.
+              */}
+              {!access.known ? null : access.billingReady && !freeWindowOpen() ? (
                 <div className="mt-6 flex flex-wrap gap-3">
                   {foundingOpen ? (
                     <div className="w-full rounded border border-accent/40 p-4" data-testid="pro-founding-box">
@@ -231,9 +236,9 @@ export function Pro() {
                 </div>
               ) : (
                 <p className="mt-6 text-xs leading-relaxed text-muted">
-                  Memberships are not open yet, and everything is free while DUB is in early
-                  access. Nothing here is for sale today — this page exists so you know what is
-                  coming and what it pays for.
+                  {freeWindowOpen()
+                    ? 'Membership opens on 1 February 2027, at the price we reach together in the 2027 challenge. Until then everything is free — nothing here is for sale yet.'
+                    : 'Memberships are not open yet, and everything is free while DUB is in early access. Nothing here is for sale today — this page exists so you know what is coming and what it pays for.'}
                 </p>
               )}
               {error ? <p className="mt-3 text-xs text-accent">{error}</p> : null}
