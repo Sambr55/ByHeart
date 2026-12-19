@@ -26,9 +26,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const title = t.quiet ? t.headline + ' ' + who + ' is thinking of you this Christmas' : g.pt + ' ' + who + ' sent you a Portuguese Christmas cracker'
   const description = t.quiet
     ? 'A little Portuguese, sent with love. Open it — no app, no sign-up.'
-    : t.look.kind === 'finished'
-      ? 'Tap to reveal your Christmas message — no app, no sign-up.'
-      : t.headline + ' Pull it — no app, no sign-up.'
+    : 'Tap to reveal your Christmas message — no app, no sign-up.'
   return {
     title,
     description,

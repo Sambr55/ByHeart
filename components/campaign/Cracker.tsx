@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { AudioButton } from '@/components/AudioButton'
 import { primeAudio } from '@/engine/audio'
 import type { Campaign, Surprise } from '@/content/campaigns/types'
-import { greetingByKey, messageLines, templateById } from '@/content/campaigns/christmas-cracker'
+import { greetingByKey, templateById } from '@/content/campaigns/christmas-cracker'
 import { CrackerLeft, CrackerRight } from './crackerShape'
 import { ShareSheet, count } from './ShareSheet'
 import { Crowd, Dividend, useCrowd } from './Movement'
@@ -156,13 +156,8 @@ export function Cracker({ campaign, card }: { campaign: Campaign; card: CrackerC
                 if (!path) return null
                 return { url: window.location.origin + path, id: res.id ?? campaign.genericId }
               }}
-              text={
-                messageLines(campaign, campaign.buddy.template, card.greeting).join('\n') +
-                '\n\n' +
-                (mine
-                  ? campaign.movement.shareLine.replace('{n}', mine.toLocaleString('en-GB'))
-                  : 'The more of us, the less we all pay. Pull your cracker:')
-              }
+              /* The link alone, like every card (Sam, 2026-12-19): the preview says tap to reveal. */
+              text=""
               subject={g.pt + ' — count to 100 with me in January?'}
             />
             <Link href={'/cracker?ref=' + card.id} className={secondary}>
